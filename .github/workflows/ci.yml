@@ -1,0 +1,53 @@
+name: BINO SIGNAL CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-check:
+    name: Code and Security Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Check Python syntax
+        run: |
+          python -m compileall -q app
+          python -m py_compile geo_service.py
+          python -m py_compile telegram_bot.py
+          python -m py_compile telegram_security.py
+          python -m py_compile verification_bot.py
+
+      - name: Check JavaScript syntax
+        run: |
+          find web assets -type f -name '*.js' -print0 |
+            xargs -0 -r -n1 node --check
+
+      - name: Verify publication safety lock
+        run: |
+          grep -Fq "if data.status == 'PUBLISHED':" app/main.py
+          grep -Fq "BINO_SAFE_PUBLIC_SERIALIZER_V3362" app/main.py
+          echo "PUBLICATION SAFETY CHECK: PASS"
