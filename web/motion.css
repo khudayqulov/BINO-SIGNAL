@@ -1,0 +1,37 @@
+/* BINO SIGNAL v18: tasteful motion across resident, worker and admin panels.
+   Only opacity/transform animate; obey reduced-motion preference. */
+@keyframes gold18-rise{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes gold18-scale{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+@keyframes gold18-gentle{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+    .page:not(.hidden)> .page-header,.page:not(.hidden) > .employees-toolbar,.page:not(.hidden) > .employees-grid,
+    .staff-intro:not(.hidden),.staff-board:not(.hidden),.directory-workspace:not(.hidden),.dispatch-workspace:not(.hidden),
+    .staff-modal-overlay:not(.hidden) .profile-card,.tg-overlay:not(.hidden) .tg-card{
+        animation:gold18-rise .42s cubic-bezier(.18,.83,.32,1) both;
+    }
+    .page:not(.hidden) .employee-card,.page:not(.hidden) .my-report,.page:not(.hidden) .issue-card,
+    .staff-content #staff-issues > *, .staff-content .stat,.directory-pending-list > *,
+    #brigade-list > *, .dispatch-queue > *, .dispatch-worker-list > *,
+    .brigade-cards > *, .staff-quick-filters,.dispatch-stats > *,.directory-two > *{
+        animation:gold18-rise .38s cubic-bezier(.18,.83,.32,1) both;
+    }
+    .page:not(.hidden) .employee-card:nth-child(2),.staff-content #staff-issues > :nth-child(2),
+    .brigade-cards > :nth-child(2),.dispatch-queue > :nth-child(2),.directory-pending-list > :nth-child(2),
+    .dispatch-stats > :nth-child(2){animation-delay:55ms}
+    .page:not(.hidden) .employee-card:nth-child(3),.staff-content #staff-issues > :nth-child(3),
+    .brigade-cards > :nth-child(3),.dispatch-queue > :nth-child(3),.directory-pending-list > :nth-child(3),
+    .dispatch-stats > :nth-child(3){animation-delay:95ms}
+    .directory-form,.brigade-editor[open],.staff-page .panel-detail{animation:gold18-scale .28s ease-out both}
+    .employee-phone,.employee-card,.directory-form .directory-consent,.brigade-editor,.staff-icon-button,
+    .staff-content .worker-task,.staff-quick-filters button,.dispatch-stat,.btn,.sidebar-tab,.navbtn{
+        transition:transform .22s ease,box-shadow .24s ease,background-color .24s ease,border-color .24s ease,color .24s ease;
+    }
+    @media(hover:hover) and (pointer:fine){
+        .sidebar-tab:hover,.staff-quick-filters button:hover,.brigade-editor>summary:hover{transform:translateY(-2px)}
+        .employee-card:hover,.directory-pending-list .review-card:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(0,0,0,.10)}
+    }
+    .sidebar-tab:active,.staff-quick-filters button:active,.employee-phone:active{transform:scale(.98)}
+}
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

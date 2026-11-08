@@ -1,0 +1,49 @@
+/* Offline notes are a dark, isolated panel. Never style the legacy dashboard. */
+#bino-offline-v59 {color:#e5eaf7;font:inherit}
+#bino-offline-v59[hidden]{display:none!important}
+dialog#bino-offline-v59{border:1px solid #38445d;border-radius:22px;padding:0;background:#141b2b;color:#e5eaf7;max-width:min(750px,calc(100% - 20px));width:100%;max-height:90%;overflow:auto;box-shadow:0 26px 85px #0008}
+dialog#bino-offline-v59::backdrop{background:rgba(1,8,17,.78);backdrop-filter:blur(6px)}
+#bino-offline-v59 .bo59-card{padding:clamp(18px,3.5vw,32px);background:linear-gradient(145deg,#182338 0%,#131b2b 64%);color:#e5eaf7}
+#bino-offline-v59 .bo59-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+#bino-offline-v59 .bo59-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#83b7f6;font-weight:800}
+#bino-offline-v59 h2{font-size:clamp(22px,3.2vw,30px);margin:8px 0 10px;font-weight:800;color:#f3f6ff}
+#bino-offline-v59 h3{font-size:17px;margin:0;color:#f3f6ff}
+#bino-offline-v59 p{line-height:1.55;color:#adb9cf}
+#bino-offline-v59 button,#bino-offline-v59 select,#bino-offline-v59 textarea{font:inherit}
+#bino-offline-v59 button{cursor:pointer}
+#bino-offline-v59 button:disabled{opacity:.48;cursor:not-allowed}
+#bino-offline-v59 .bo59-x{background:#26354c;color:#d9e3f4;border:1px solid #40506b;border-radius:12px;padding:10px 14px;min-height:44px}
+#bino-offline-v59 .bo59-status{display:flex;align-items:center;gap:11px;padding:14px 16px;border:1px solid #435370;background:#23324c;border-radius:13px;margin:14px 0;flex-wrap:wrap}
+#bino-offline-v59 .bo59-status strong{flex:1;min-width:170px;color:#edf2ff}
+#bino-offline-v59 .bo59-led{height:12px;width:12px;border-radius:50%;background:#73d7b7;box-shadow:0 0 0 4px #73d7b72b}
+#bino-offline-v59 .bo59-led.bo59-offline{background:#f0a387;box-shadow:0 0 0 4px #f0a3872b}
+#bino-offline-v59 .bo59-status button{border-radius:9px;background:#344b69;color:white;border:1px solid #617493;padding:9px 13px}
+#bino-offline-v59 .bo59-notice{font-size:13px;padding:12px 14px;background:#242936;border:1px solid #474154;border-radius:11px;color:#f0d3d2}
+#bino-offline-v59 .bo59-info{background:#192b42;border-color:#324c6b;color:#b7d6f6}
+#bino-offline-v59 .bo59-form{display:grid;gap:13px;margin:22px 0}
+#bino-offline-v59 label{font-size:14px;font-weight:700;color:#d8e4fb;display:grid;gap:7px}
+#bino-offline-v59 textarea,#bino-offline-v59 select{width:100%;box-sizing:border-box;background:#0f1726;color:#fff;border-radius:12px;border:1px solid #465875;padding:13px;font-size:16px;min-height:48px}
+#bino-offline-v59 textarea{min-height:118px;resize:vertical}
+#bino-offline-v59 .bo59-primary,#bino-offline-v59 .bo59-secondary{background:#5795df;border:1px solid #78b0f1;color:#0b1930;font-weight:800;border-radius:12px;padding:12px 16px;min-height:44px}
+#bino-offline-v59 .bo59-secondary{background:#273d5c;color:#d6eaff;border-color:#5b7caa}
+#bino-offline-v59 .bo59-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#bino-offline-v59 .bo59-list{max-height:310px;overflow-y:auto;display:grid;gap:10px}
+#bino-offline-v59 .bo59-entry{padding:13px;border:1px solid #3b4c68;border-radius:13px;background:#202c42}
+#bino-offline-v59 .bo59-entry-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#bino-offline-v59 .bo59-entry-head strong{color:#f1f5ff}
+#bino-offline-v59 .bo59-entry-head small{color:#a2b5ce;margin-right:auto}
+#bino-offline-v59 .bo59-entry p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;color:#cad8ea}
+#bino-offline-v59 .bo59-remove{background:none;color:#ffb5b0;border:1px solid #95535b;border-radius:8px;padding:7px 12px}
+#bino-offline-v59 .bo59-empty{padding:12px 0}
+#bino-offline-v59 .bo59-note{font-size:13px;border-top:1px solid #37445b;padding-top:15px}
+#bino-offline-v59 .bo59-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#bino-offline-v59 #bo59-flash{color:#a7e4c5;font-size:13px}
+#bino-offline-v59 #bo59-flash.bo59-error{color:#f5aea7}
+#bino-offline-v59 .bo59-footer a{color:#99c7fa}
+#bo59-top-status{border:1px solid #405270;background:#27374f;color:#b1ebd4;padding:7px 10px;border-radius:10px;font-size:12px;cursor:pointer;min-height:40px}
+#bo59-top-status[data-offline="true"]{color:#ffb5a2;border-color:#a26964}
+#bo59-menu{display:flex;gap:8px;align-items:center}
+#bo59-menu .bo59-tag{font-size:11px;color:#92d8bd;margin-left:auto}
+#bo59-menu .bo59-tag[data-offline="true"]{color:#ffb5a2}
+#bino-offline-v59 button:focus-visible,#bo59-top-status:focus-visible,#bo59-menu:focus-visible{outline:3px solid #a9cfff;outline-offset:3px}
+@media (max-width:550px){#bino-offline-v59 .bo59-card{padding:17px}#bino-offline-v59 .bo59-header{gap:7px}#bino-offline-v59 .bo59-status{padding:11px}.bo59-top-status{font-size:11px}}

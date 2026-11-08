@@ -1,0 +1,28 @@
+/* BINO SIGNAL v105: secure click/visibility layer on top of v104 glass visuals. */
+html body.pg101.lg104 [hidden],
+html body.pg101.lg104 .hidden { display:none !important; }
+
+/* A reflection is never a click target; controls must stay above the glass film. */
+html body.pg101.lg104 :is(.staff-sidebar,.top,.topnav,.staff-topbar) {
+  position: relative;
+  isolation: isolate;
+}
+html body.pg101.lg104 :is(#worker-tabs,.topnav,.staff-topbar .topbar-actions) {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+}
+html body.pg101.lg104 :is(#worker-tabs .sidebar-tab,#worker-tabs summary,
+                          .topnav .navbtn,.topnav [data-page]) {
+  pointer-events: auto !important;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+html body.pg101.lg104 :is(.staff-sidebar,.top,.staff-topbar,.staff-board,.form-card)::before,
+html body.pg101.lg104 :is(.staff-sidebar,.top,.staff-topbar,.staff-board,.form-card)::after {
+  pointer-events: none !important;
+}
+html body.pg101.lg104 :is(#worker-tabs .sidebar-tab,.topnav [data-page]):focus-visible {
+  outline: 2px solid #ffdb90 !important;
+  outline-offset: 3px !important;
+}

@@ -1,0 +1,29 @@
+/* BINO SIGNAL v22 — employee management and review comparisons */
+.admin-employees-workspace{animation:staffDirectoryEnter .3s ease both}
+.admin-people-search{display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:1px solid var(--line,#c4c9d6);border-radius:16px;padding:0 16px;margin-bottom:20px;color:var(--muted,#5b6580)}
+.admin-people-search input{width:100%;padding:16px 0;background:transparent;color:var(--text,#1f273b);border:0;outline:0;font:inherit;font-size:16px}
+.admin-employees-layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.45fr);gap:18px;align-items:start}
+.admin-employees-list{display:grid;gap:12px;align-content:start}
+.admin-employee-card{font:inherit;width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:16px;border:1px solid var(--line,#d0d3dd);border-radius:17px;background:var(--card,#fff);color:var(--text,#262d3f);cursor:pointer;transition:transform .2s ease,border-color .2s ease;min-width:0}
+.admin-employee-card.chosen{border-color:#7b5ab4;box-shadow:inset 3px 0 #7b57b8}
+.admin-employee-card:hover{transform:translateY(-2px)}.admin-employee-card:focus-visible{outline:3px solid #8a67c7;outline-offset:3px}
+.admin-employee-photo{font-size:26px;background:#aa8fd933;border-radius:14px;padding:12px}
+.admin-employee-person{display:grid;gap:5px;min-width:0;flex:1;overflow-wrap:anywhere}.admin-employee-person strong{font-size:15px}.admin-employee-person small{font-size:12px;color:var(--muted,#5e6885)}.admin-employee-mini{font-size:12px;color:#6944a9;font-weight:750}
+.admin-employee-details{padding:clamp(16px,3vw,27px);border-radius:22px;background:var(--card,#fff);border:1px solid var(--line,#d3d6df);min-width:0;color:var(--text,#242c40)}
+.admin-employee-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.admin-employee-header>span{font-size:32px}.admin-employee-header h3{margin:0;font-size:24px}.admin-employee-header small{display:block;color:var(--muted,#66718f);margin-top:4px}.admin-employee-header .directory-status{margin-left:auto}
+.admin-employee-position{margin:15px 0;color:var(--muted,#606b88)}
+.admin-employee-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.admin-employee-stats>div{padding:14px 8px;border-radius:12px;background:var(--bg,#f1f3f7);border:1px solid var(--line,#d7dae4);display:grid;text-align:center;gap:8px}.admin-employee-stats b{font-size:18px;color:#714eae}.admin-employee-stats small{font-size:11px;color:var(--muted,#5e6885)}
+.admin-employee-clarification{font-size:12px;line-height:1.65;color:var(--muted,#616b88)}
+.admin-employee-block{margin-top:25px;padding-top:16px;border-top:1px solid var(--line,#d7dae2)}.admin-employee-block h4{margin:0 0 15px;font-size:17px}
+.admin-task{padding:12px 0;border-bottom:1px solid var(--line,#dcdfe6);display:grid;gap:6px;font-size:13px;overflow-wrap:anywhere}.admin-task>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.admin-task small{color:var(--muted,#646e8c)}.admin-task-rating{color:#704eaa;margin:3px 0;overflow-wrap:anywhere}
+.admin-review-history{padding:10px 0;border-bottom:1px solid var(--line,#dfe1e8)}
+.review-diff{margin:17px 0;padding:15px;background:var(--bg,#f2f3f7);border:1px solid var(--line,#d7dae3);border-radius:14px;overflow-wrap:anywhere}.review-diff h4{margin:10px 0;font-size:13px}.review-reason{border-left:3px solid #8867c2;padding:8px 12px;margin:10px 0;font-size:14px;font-weight:600;white-space:pre-wrap}.review-diff-row{border-top:1px solid var(--line,#ddd);padding:10px 0;font-size:12px}.review-diff-row>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:7px}.review-diff-row span{border-radius:8px;padding:8px;background:var(--card,#fff);white-space:pre-wrap}.review-diff-row span:first-child{color:var(--muted,#7a817a)}
+.directory-reason{border:1px solid var(--line,#ccd0da);padding:13px;border-radius:14px}.directory-reason-required{border-color:#7755b2;background:#8864c50d}
+html[data-theme="dark"] .admin-people-search,html[data-theme="dark"] .admin-employee-card,html[data-theme="dark"] .admin-employee-details{background:#1c2231;color:#e6e0f0;border-color:#495166}
+html[data-theme="dark"] .admin-people-search input{color:#eeeaf5}
+html[data-theme="dark"] .admin-employee-stats>div,html[data-theme="dark"] .review-diff{background:#151a27;border-color:#485066}
+html[data-theme="dark"] .review-diff-row span{background:#242a39;color:#e3ddee}
+html[data-theme="dark"] .directory-reason{color:#dfd8ec;border-color:#454d62}
+@media(max-width:920px){.admin-employees-layout{grid-template-columns:1fr}.admin-employee-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.review-diff-row>div{grid-template-columns:1fr}.admin-employee-header h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.admin-employee-card{transition:none}.admin-employees-workspace{animation:none}}

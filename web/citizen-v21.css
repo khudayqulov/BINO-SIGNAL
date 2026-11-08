@@ -1,0 +1,14 @@
+/* BINO SIGNAL v21 · resident verification and service feedback */
+.phone-verify{padding:17px;margin:12px 0 20px;border-radius:18px;background:var(--card-bg,rgba(110,62,193,.09));border:1px solid rgba(112,67,189,.38);color:inherit}
+.phone-verify #phone-verify-status{font-weight:750;margin:0 0 8px}
+.phone-verify #phone-verify-help{font-size:0.92rem;line-height:1.65;color:inherit;opacity:.9}
+.phone-code-form{margin-top:12px}.phone-code-form .row{display:flex;gap:9px;flex-wrap:wrap}.phone-code-form input{flex:1;min-width:150px}
+#report-form input[readonly]{opacity:.8;cursor:not-allowed}
+.owner-feedback-form,.owner-feedback-done{margin-top:18px;padding:20px;border:1px solid rgba(114,72,186,.43);border-radius:18px;background:rgba(104,63,176,.085);color:inherit}
+.owner-feedback-form textarea{width:100%;resize:vertical;padding:12px;margin:10px 0;border:1px solid rgba(121,108,144,.42);border-radius:12px;background:var(--viz-card,transparent);color:inherit;font-size:16px}
+.star-options{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.star-options label{cursor:pointer;display:inline-flex}.star-options input{position:absolute;opacity:0;width:1px;height:1px}
+.star-options span{display:inline-block;padding:10px 12px;border:1px solid rgba(113,69,188,.5);border-radius:12px;background:rgba(113,69,188,.07);font-weight:700;transition:transform .2s,background .2s}
+.star-options input:checked+span{background:#734aba;color:#11141e;border-color:#734aba}
+.star-options input:focus-visible+span{outline:3px solid #734aba;outline-offset:3px}
+@media(hover:hover){.star-options span:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.star-options span{transition:none}}

@@ -1,0 +1,11 @@
+# PostgreSQL drayveri — FAQAT PostgreSQL'ga o‘tishda o‘rnatiladi.
+#
+# SQLite bilan ishlash uchun kerak emas; shuning uchun asosiy requirements.txt
+# ichida emas (o‘rnatishni og‘irlashtirmaslik uchun).
+#
+#     pip install -r requirements-postgres.txt
+#     set DATABASE_URL=postgresql+psycopg://bino:parol@127.0.0.1:5432/bino
+#
+# Ko‘chirish: tools/migrate_db.py (avval --dry-run)
+
+psycopg[binary]>=3.2,<4

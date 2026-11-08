@@ -1,0 +1,55 @@
+/* v15 Brigades — Oltin Shahar UI */
+.brigade-zone{margin:24px 0 22px;padding:24px;border:1px solid var(--line,rgba(124,88,185,.26));border-radius:22px;background:var(--card,rgba(255,255,255,.75));box-shadow:0 16px 38px rgba(26,30,42,.055)}
+.brigade-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.brigade-heading h3{font-size:clamp(20px,2.3vw,28px);letter-spacing:-.03em;margin:7px 0}.brigade-heading p{max-width:620px;opacity:.72;font-size:14px;line-height:1.5}
+.brigade-count{display:grid;place-items:center;min-width:54px;height:54px;padding:12px;border-radius:17px;background:linear-gradient(135deg,#ceb8f4,#7b52c2);color:#1c2130;font-weight:900;font-size:23px}
+.brigade-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin-bottom:16px}
+.brigade-card{padding:19px;border:1px solid var(--line,rgba(146,119,194,.22));border-radius:16px;background:var(--surface,rgba(239,237,243,.55));transition:transform .2s ease,border-color .2s ease}.brigade-card:hover{transform:translateY(-2px);border-color:#8863c7}
+.brigade-card-top{display:flex;justify-content:space-between;align-items:center}.brigade-icon{font-size:28px}.brigade-state{font-size:11px;font-weight:800;padding:6px 10px;border-radius:20px;background:rgba(137,103,195,.13)}.brigade-state.is-active{background:rgba(58,80,138,.14);color:#283e7c}
+.brigade-card h4{font-size:18px;margin:12px 0 4px;overflow-wrap:anywhere}.brigade-card p{font-size:13px;opacity:.84;line-height:1.5;margin:6px 0 12px}.brigade-chips,.brigade-worker-pills{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}
+.brigade-chip,.brigade-worker-pill{display:inline-block;border:1px solid rgba(135,101,193,.29);background:rgba(139,105,197,.12);padding:6px 9px;font-size:12px;border-radius:8px}.brigade-edit-btn{width:100%}.brigade-editor{border:1px solid var(--line,rgba(129,89,198,.25));border-radius:15px;padding:0 16px;background:var(--surface,rgba(255,255,255,.5))}.brigade-editor>summary{cursor:pointer;list-style:none;font-weight:800;padding:18px 2px}.brigade-editor>summary::-webkit-details-marker{display:none}
+.brigade-editor form{padding:2px 0 18px}.brigade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.brigade-grid label{display:grid;gap:8px;font-size:13px;font-weight:700}.brigade-grid input,.brigade-grid select{width:100%;min-height:46px;border:1px solid var(--line,rgba(152,142,170,.36));border-radius:12px;padding:10px;background:var(--card,#fff);color:inherit;font-size:16px}
+.brigade-members-field{border:0;padding:18px 0 8px}.brigade-members-field legend{font-size:13px;font-weight:800}.brigade-member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:8px;margin-top:12px}
+.brigade-member-option{display:flex;align-items:center;gap:9px;border:1px solid var(--line,rgba(159,150,175,.25));border-radius:10px;padding:10px;cursor:pointer;min-width:0}.brigade-member-option span{flex:1;overflow-wrap:anywhere;font-size:13px}.brigade-member-option small{opacity:.65}.brigade-member-option input{width:18px;height:18px;accent-color:#8058c4}
+.brigade-check{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0 18px}.brigade-check input{width:18px;height:18px;accent-color:#8058c4}.brigade-actions{display:flex;gap:10px;flex-wrap:wrap}.brigade-empty{opacity:.65}.brigade-assign{background:linear-gradient(125deg,#906ccf,#b397e4)!important;color:#252a39!important;font-weight:800!important}.brigade-worker-note{border:1px solid rgba(125,80,202,.4);border-radius:14px;background:rgba(127,88,194,.1);padding:14px;margin:14px 0}.brigade-worker-note small{display:block;opacity:.73;margin:6px 0}.brigade-worker-pills{margin:9px 0}.brigade-task-chip{display:inline-block;color:#542c98;font-weight:800;font-size:12px;margin-top:6px}
+@media(max-width:700px){.brigade-zone{padding:15px;border-radius:16px}.brigade-grid{grid-template-columns:1fr}.brigade-heading{align-items:flex-start}.brigade-count{min-width:45px;height:45px}}
+@media(prefers-reduced-motion:reduce){.brigade-card{transition:none}.brigade-card:hover{transform:none}}
+
+/* v17: explicit light/dark surfaces: no white-on-light cards or inputs. */
+.staff-page .brigade-zone{background:#fbfafc;border-color:#b6a4d6;color:#242a3b;}
+.staff-page .brigade-zone .brigade-heading h3,
+.staff-page .brigade-zone .brigade-editor>summary,
+.staff-page .brigade-zone .brigade-grid label,
+.staff-page .brigade-zone .brigade-members-field legend,
+.staff-page .brigade-zone .brigade-check,
+.staff-page .brigade-zone .brigade-card h4,
+.staff-page .brigade-zone .brigade-card p{color:#262c3e;opacity:1}
+.staff-page .brigade-zone .brigade-heading p,
+.staff-page .brigade-zone .brigade-empty,
+.staff-page .brigade-zone .brigade-member-option small{color:#4b536a;opacity:1}
+.staff-page .brigade-zone .brigade-card,
+.staff-page .brigade-zone .brigade-editor,
+.staff-page .brigade-zone .brigade-member-option{background:#f1eff5;color:#242a3b;border-color:#c0b9cb}
+.staff-page .brigade-zone .brigade-grid input,
+.staff-page .brigade-zone .brigade-grid select{background:#fff;color:#1a2135;border-color:#a3aabe;opacity:1}
+.staff-page .brigade-zone .brigade-grid input::placeholder{color:#5b6580;opacity:1}
+.staff-page .brigade-zone .brigade-state{color:#3f2b62}
+html[data-theme="dark"] .staff-page .brigade-zone{background:#1b202f!important;border:1px solid #535c75!important;color:#e8e3f1!important}
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-heading h3,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-editor>summary,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-grid label,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-members-field legend,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-check,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-card h4,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-card p{color:#e8e2f1!important;opacity:1}
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-heading p,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-empty,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-member-option small{color:#cfd3dd!important;opacity:1}
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-card,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-editor,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-member-option{background:#222839!important;border-color:#58627c!important;color:#e8e2f1!important}
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-grid input,
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-grid select{background:#111728!important;color:#eeeaf4!important;border-color:#6d7897!important}
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-grid input::placeholder{color:#bcc1d0!important;opacity:1}
+html[data-theme="dark"] .staff-page .brigade-zone .brigade-state{color:#c5acf0}
+.staff-page .brigade-zone .brigade-member-option:has(input:checked){border-color:#8665be;box-shadow:inset 3px 0 #744db7}

@@ -1,0 +1,1447 @@
+/* =============================================================================
+   BINO SIGNAL вЂ” LIQUID GLASS EDITION
+   -----------------------------------------------------------------------------
+   A single, additive skin layer. It is loaded LAST on both shells, so it can
+   restyle colour, glass, light and depth without touching layout geometry:
+   no width/height/display/position overrides of structural elements, so the
+   existing responsive behaviour and every business feature stay intact.
+
+   Palette (per concept):
+     Deep Black-Green  #07110E   base
+     Deep Emerald      #0B3F2A   volume / glass tint
+     Digital Emerald   #10B981   primary accent
+     Sage Green        #74C365   secondary accent
+     Neon Lime         #39FF14   glow (sparingly)
+     Bright Turquoise  #00F5D4   glow
+     Mint Ice          #E2FADB   text + crisp edge highlight
+     White             #FFFFFF   specular
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. tokens */
+:root {
+  --lg-base: #07110e;
+  --lg-base-2: #05100c;
+  --lg-deep: #0b3f2a;
+  --lg-emerald: #10b981;
+  --lg-sage: #74c365;
+  --lg-lime: #39ff14;
+  --lg-turquoise: #00f5d4;
+  --lg-mint: #e2fadb;
+  --lg-white: #ffffff;
+
+  --lg-text: #e2fadb;
+  --lg-text-soft: rgba(226, 250, 219, 0.74);
+  --lg-muted: rgba(196, 231, 199, 0.56);
+  --lg-faint: rgba(160, 205, 172, 0.38);
+
+  --lg-line: rgba(226, 250, 219, 0.14);
+  --lg-line-soft: rgba(226, 250, 219, 0.08);
+  --lg-line-strong: rgba(226, 250, 219, 0.3);
+  --lg-line-glow: rgba(57, 255, 20, 0.45);
+
+  --lg-glass-top: rgba(226, 250, 219, 0.1);
+  --lg-glass-mid: rgba(16, 185, 129, 0.05);
+  --lg-glass-bottom: rgba(7, 17, 14, 0.34);
+  --lg-glass-solid: rgba(9, 32, 24, 0.62);
+
+  --lg-blur: 22px;
+  --lg-radius: 22px;
+  --lg-radius-sm: 14px;
+
+  --lg-shadow-vol: 0 34px 70px -32px rgba(0, 0, 0, 0.92),
+    0 12px 30px -18px rgba(0, 0, 0, 0.7);
+  --lg-glow-emerald: 0 0 42px -14px rgba(16, 185, 129, 0.55);
+  --lg-glow-lime: 0 0 34px -10px rgba(57, 255, 20, 0.4);
+  --lg-inner-light: inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(226, 250, 219, 0.06);
+
+  --lg-gradient-accent: linear-gradient(135deg, #10b981 0%, #74c365 52%, #b6f36c 100%);
+  --lg-gradient-text: linear-gradient(112deg, #e2fadb 0%, #74c365 46%, #10b981 78%, #00f5d4 100%);
+
+  /* Re-map the project's own design tokens (used by style.css and friends) so
+     the older variable-driven layers follow the new palette automatically. */
+  --ink: #e2fadb;
+  --dark: #0a1f18;
+  --deep: #061410;
+  --gold: #10b981;
+  --gold2: #74c365;
+  --goldlite: rgba(226, 250, 219, 0.1);
+  --white: #f2fdf0;
+  --paper: rgba(11, 40, 30, 0.5);
+  --bg: #07110e;
+  --line: rgba(226, 250, 219, 0.14);
+  --muted: rgba(196, 231, 199, 0.58);
+  --danger: #ff7a6b;
+  --success: #10b981;
+  --warning: #d9f36c;
+  --radius: 22px;
+  --card: rgba(10, 34, 26, 0.55);
+  --panel: rgba(9, 30, 23, 0.6);
+  --panel2: rgba(7, 22, 17, 0.72);
+  --text: #e2fadb;
+  --sub: rgba(196, 231, 199, 0.6);
+  --edge: rgba(226, 250, 219, 0.14);
+  --border: rgba(226, 250, 219, 0.14);
+  --mint: #e2fadb;
+  --good: #39ff14;
+  --gold-accent: #10b981;
+  --gold-accent-soft: rgba(16, 185, 129, 0.16);
+  --gold-bg: #07120e;
+  --gold-edge: rgba(116, 195, 101, 0.24);
+  --gold-muted: rgba(196, 231, 199, 0.6);
+  --gold-panel: rgba(9, 32, 24, 0.6);
+  --gold-panel2: rgba(6, 20, 16, 0.72);
+  --gold-text: #e2fadb;
+}
+
+/* ------------------------------------------------------- 2. the liquid scene */
+html {
+  background: var(--lg-base);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body,
+html body:not(#lg-a):not(#lg-b) {
+  background-color: var(--lg-base) !important;
+  background-image:
+    radial-gradient(60% 46% at 12% 4%, rgba(16, 185, 129, 0.2) 0%, transparent 62%),
+    radial-gradient(48% 42% at 88% 8%, rgba(0, 245, 212, 0.14) 0%, transparent 64%),
+    radial-gradient(58% 52% at 52% 108%, rgba(11, 63, 42, 0.85) 0%, transparent 70%),
+    linear-gradient(168deg, #07110e 0%, #05100c 46%, #071d15 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--lg-text);
+}
+
+/* film grain + vignette: keeps the glass from looking flat */
+body::before,
+html body:not(#lg-a):not(#lg-b)::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: 0.5 !important;
+  background-image:
+    radial-gradient(120% 90% at 50% 0%, transparent 52%, rgba(0, 0, 0, 0.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  mix-blend-mode: normal !important;
+}
+
+/* the aurora: iridescent fluid waves that glow through the glass panels */
+.lg-aurora {
+  position: fixed;
+  inset: -12vmax;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.lg-aurora span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.5;
+  will-change: transform;
+  animation: lg-drift 34s ease-in-out infinite alternate;
+}
+.lg-aurora span:nth-child(1) {
+  width: 46vmax;
+  height: 46vmax;
+  left: -6vmax;
+  top: -8vmax;
+  background: radial-gradient(circle at 40% 40%, rgba(57, 255, 20, 0.34), rgba(16, 185, 129, 0.16) 46%, transparent 68%);
+  animation-duration: 32s;
+}
+.lg-aurora span:nth-child(2) {
+  width: 40vmax;
+  height: 40vmax;
+  right: -8vmax;
+  top: 4vmax;
+  background: radial-gradient(circle at 55% 45%, rgba(0, 245, 212, 0.32), rgba(16, 185, 129, 0.12) 50%, transparent 70%);
+  animation-duration: 41s;
+  animation-delay: -6s;
+}
+.lg-aurora span:nth-child(3) {
+  width: 52vmax;
+  height: 52vmax;
+  left: 32%;
+  bottom: -22vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(116, 195, 101, 0.26), rgba(11, 63, 42, 0.32) 52%, transparent 72%);
+  animation-duration: 47s;
+  animation-delay: -14s;
+}
+.lg-aurora span:nth-child(4) {
+  width: 26vmax;
+  height: 26vmax;
+  left: 58%;
+  top: 12vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(226, 250, 219, 0.16), transparent 66%);
+  animation-duration: 27s;
+  animation-delay: -3s;
+}
+.lg-aurora span:nth-child(5) {
+  width: 30vmax;
+  height: 30vmax;
+  left: 22%;
+  top: 46%;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 245, 212, 0.14), transparent 68%);
+  animation-duration: 38s;
+  animation-delay: -19s;
+}
+
+@keyframes lg-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4vmax, -3vmax, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-3vmax, 2vmax, 0) scale(0.94);
+  }
+}
+
+/* every shell sits above the aura */
+html body:not(#lg-a):not(#lg-b) .site,
+html body:not(#lg-a):not(#lg-b) .staff-page,
+html body:not(#lg-a):not(#lg-b) .staff-content,
+html body:not(#lg-a):not(#lg-b) .staff-workspace,
+html body:not(#lg-a):not(#lg-b) main,
+html body:not(#lg-a):not(#lg-b) #main,
+html body:not(#lg-a):not(#lg-b) #workspace,
+html body:not(#lg-a):not(#lg-b) .staff-auth,
+html body:not(#lg-a):not(#lg-b) .footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* The public shell paints its own opaque background: let the aura through. */
+html body:not(#lg-a):not(#lg-b) .site {
+  background: transparent !important;
+  background-image: none !important;
+}
+html body:not(#lg-a):not(#lg-b) .staff-page,
+html body:not(#lg-a):not(#lg-b) .bs96-office {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ------------------------------------------------------------- 3. type scale */
+html body:not(#lg-a):not(#lg-b) {
+  font-family: "Inter", "SF Pro Display", -apple-system, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html body:not(#lg-a):not(#lg-b) :is(h1, h2, h3, h4, h5, h6),
+html body:not(#lg-a):not(#lg-b) :is(h1, h2, h3, h4, h5, h6) * {
+  color: var(--lg-text) !important;
+  letter-spacing: -0.022em;
+}
+
+html body:not(#lg-a):not(#lg-b) :is(p, small, li, dd, dt, figcaption) {
+  color: var(--lg-text-soft);
+}
+
+html body:not(#lg-a):not(#lg-b) .kicker,
+html body:not(#lg-a):not(#lg-b) .eyebrow,
+html body:not(#lg-a):not(#lg-b) .bs41-eyebrow,
+html body:not(#lg-a):not(#lg-b) .wp53-label,
+html body:not(#lg-a):not(#lg-b) .bs76-eyebrow {
+  color: var(--lg-sage) !important;
+  letter-spacing: 0.19em !important;
+  text-transform: uppercase;
+  font-weight: 800 !important;
+}
+
+/* .subtle is body copy, not a kicker */
+html body:not(#lg-a):not(#lg-b) .subtle {
+  color: var(--lg-muted) !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+}
+
+html body:not(#lg-a):not(#lg-b) ::selection {
+  background: rgba(57, 255, 20, 0.26);
+  color: #f4fff1;
+}
+
+html body:not(#lg-a):not(#lg-b) :focus-visible {
+  outline: 2px solid rgba(57, 255, 20, 0.6) !important;
+  outline-offset: 3px !important;
+  border-radius: 10px;
+}
+
+/* scrollbars, tuned to the palette */
+html body:not(#lg-a):not(#lg-b) * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(116, 195, 101, 0.42) transparent;
+}
+html body:not(#lg-a):not(#lg-b) ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html body:not(#lg-a):not(#lg-b) ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(116, 195, 101, 0.5), rgba(16, 185, 129, 0.34));
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html body:not(#lg-a):not(#lg-b) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------- 4. reusable glass recipe */
+html body:not(#lg-a):not(#lg-b) .lg-glass,
+html body:not(#lg-a):not(#lg-b) .stat,
+html body:not(#lg-a):not(#lg-b) .step,
+html body:not(#lg-a):not(#lg-b) .tip,
+html body:not(#lg-a):not(#lg-b) .issue-card,
+html body:not(#lg-a):not(#lg-b) .form-card,
+html body:not(#lg-a):not(#lg-b) .my-report,
+html body:not(#lg-a):not(#lg-b) .empty,
+html body:not(#lg-a):not(#lg-b) .success-card,
+html body:not(#lg-a):not(#lg-b) .gold-note,
+html body:not(#lg-a):not(#lg-b) .privacy-note,
+html body:not(#lg-a):not(#lg-b) .result-box,
+html body:not(#lg-a):not(#lg-b) .camera-shell,
+html body:not(#lg-a):not(#lg-b) .panel-detail,
+html body:not(#lg-a):not(#lg-b) .task,
+html body:not(#lg-a):not(#lg-b) .login-card,
+html body:not(#lg-a):not(#lg-b) .track-card,
+html body:not(#lg-a):not(#lg-b) .photo-preview,
+html body:not(#lg-a):not(#lg-b) .selected-building,
+html body:not(#lg-a):not(#lg-b) .v86-card,
+html body:not(#lg-a):not(#lg-b) .v86-kpi,
+html body:not(#lg-a):not(#lg-b) .bs41-card,
+html body:not(#lg-a):not(#lg-b) .bs41-hero,
+html body:not(#lg-a):not(#lg-b) .bs41-feed,
+html body:not(#lg-a):not(#lg-b) .smart63-card,
+html body:not(#lg-a):not(#lg-b) .dispatch-card,
+html body:not(#lg-a):not(#lg-b) .dispatch-stat,
+html body:not(#lg-a):not(#lg-b) .v39-analytics-card,
+html body:not(#lg-a):not(#lg-b) .wp53-hero,
+html body:not(#lg-a):not(#lg-b) .wp53-pane,
+html body:not(#lg-a):not(#lg-b) .wp74-console,
+html body:not(#lg-a):not(#lg-b) .bs92-dashboard,
+html body:not(#lg-a):not(#lg-b) .bs92-area,
+html body:not(#lg-a):not(#lg-b) .bs92-tasks,
+html body:not(#lg-a):not(#lg-b) .worker-task,
+html body:not(#lg-a):not(#lg-b) .bs76-action,
+html body:not(#lg-a):not(#lg-b) .directory-workspace,
+html body:not(#lg-a):not(#lg-b) .bs57-ops-col,
+html body:not(#lg-a):not(#lg-b) .staff-workspace,
+html body:not(#lg-a):not(#lg-b) .staff-board {
+  position: relative;
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    150deg,
+    var(--lg-glass-top) 0%,
+    var(--lg-glass-mid) 42%,
+    var(--lg-glass-bottom) 100%
+  ) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: var(--lg-radius) !important;
+  box-shadow: var(--lg-inner-light), var(--lg-shadow-vol) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(165%) !important;
+  backdrop-filter: blur(var(--lg-blur)) saturate(165%) !important;
+  color: var(--lg-text);
+}
+
+/* a thin emerald caustic line along the top edge вЂ” the "liquid" tell */
+html body:not(#lg-a):not(#lg-b) .lg-glass,
+html body:not(#lg-a):not(#lg-b) .stat,
+html body:not(#lg-a):not(#lg-b) .form-card,
+html body:not(#lg-a):not(#lg-b) .v86-card,
+html body:not(#lg-a):not(#lg-b) .bs41-card,
+html body:not(#lg-a):not(#lg-b) .bs41-hero,
+html body:not(#lg-a):not(#lg-b) .smart63-card,
+html body:not(#lg-a):not(#lg-b) .dispatch-card,
+html body:not(#lg-a):not(#lg-b) .wp53-hero,
+html body:not(#lg-a):not(#lg-b) .bs92-dashboard,
+html body:not(#lg-a):not(#lg-b) .bs76-action {
+  overflow: hidden;
+}
+
+/* nested cards must not double-stack their blur (GPU + visual mud) */
+html body:not(#lg-a):not(#lg-b) :is(.v86-card, .bs41-card, .smart63-card, .dispatch-card) :is(.v86-card, .bs41-card, .smart63-card) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.07), rgba(7, 17, 14, 0.22)) !important;
+  box-shadow: var(--lg-inner-light), 0 16px 34px -22px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* ------------------------------------------------------- 5. detached nav bar */
+/* public shell: the brand/nav column becomes a floating glass rail */
+html body:not(#lg-a):not(#lg-b) .top {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    170deg,
+    rgba(226, 250, 219, 0.12) 0%,
+    rgba(16, 185, 129, 0.07) 38%,
+    rgba(7, 17, 14, 0.45) 100%
+  ) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-right-color: rgba(226, 250, 219, 0.2) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--lg-inner-light), 0 40px 80px -40px rgba(0, 0, 0, 0.95),
+    0 0 60px -30px rgba(16, 185, 129, 0.5) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
+  backdrop-filter: blur(26px) saturate(170%) !important;
+  margin: 16px 0 16px 16px !important;
+  height: calc(100vh - 32px) !important;
+  max-height: calc(100vh - 32px) !important;
+  border-bottom: 1px solid var(--lg-line) !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .brand .symbol {
+  background: linear-gradient(150deg, rgba(226, 250, 219, 0.22), rgba(16, 185, 129, 0.3) 46%, rgba(7, 17, 14, 0.7)) !important;
+  color: var(--lg-mint) !important;
+  border: 1px solid rgba(226, 250, 219, 0.34) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 26px -12px rgba(57, 255, 20, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.3) !important;
+  text-shadow: 0 0 18px rgba(57, 255, 20, 0.45);
+}
+html body:not(#lg-a):not(#lg-b) .brand strong,
+html body:not(#lg-a):not(#lg-b) .brand strong em {
+  color: var(--lg-text) !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+html body:not(#lg-a):not(#lg-b) .brand small {
+  color: var(--lg-muted) !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .navbtn,
+html body:not(#lg-a):not(#lg-b) .sidebar-tab {
+  border-radius: 13px !important;
+  border: 1px solid transparent !important;
+  color: var(--lg-text-soft) !important;
+  background: transparent !important;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease,
+    transform 0.22s ease, box-shadow 0.22s ease;
+}
+html body:not(#lg-a):not(#lg-b) .navbtn:hover,
+html body:not(#lg-a):not(#lg-b) .sidebar-tab:hover {
+  background: rgba(226, 250, 219, 0.08) !important;
+  border-color: var(--lg-line) !important;
+  color: var(--lg-text) !important;
+  transform: translateX(2px);
+}
+html body:not(#lg-a):not(#lg-b) .navbtn.selected,
+html body:not(#lg-a):not(#lg-b) .sidebar-tab.active,
+html body:not(#lg-a):not(#lg-b) .sidebar-tab.selected,
+html body:not(#lg-a):not(#lg-b) .navbtn[aria-current="page"] {
+  background: linear-gradient(120deg, rgba(16, 185, 129, 0.34), rgba(57, 255, 20, 0.1) 72%) !important;
+  border-color: rgba(226, 250, 219, 0.34) !important;
+  color: #f4fff1 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px -14px rgba(57, 255, 20, 0.7) !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .pill,
+html body:not(#lg-a):not(#lg-b) .lang-quick-switch,
+html body:not(#lg-a):not(#lg-b) .sidebar-count,
+html body:not(#lg-a):not(#lg-b) .quick-chip,
+html body:not(#lg-a):not(#lg-b) .badge,
+html body:not(#lg-a):not(#lg-b) .bs41-button,
+html body:not(#lg-a):not(#lg-b) .staff-icon-button {
+  background: rgba(226, 250, 219, 0.08) !important;
+  border: 1px solid var(--lg-line) !important;
+  color: var(--lg-text) !important;
+  border-radius: 99px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+/* staff shell: topbar floats over the workspace */
+html body:not(#lg-a):not(#lg-b) .staff-topbar {
+  background-color: transparent !important;
+  background-image: linear-gradient(120deg, rgba(226, 250, 219, 0.11), rgba(7, 17, 14, 0.36) 70%) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--lg-inner-light), 0 26px 50px -30px rgba(0, 0, 0, 0.95) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  margin: 14px 18px 0 !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .staff-sidebar {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    175deg,
+    rgba(226, 250, 219, 0.13) 0%,
+    rgba(16, 185, 129, 0.07) 36%,
+    rgba(7, 17, 14, 0.48) 100%
+  ) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--lg-inner-light), 0 40px 80px -44px rgba(0, 0, 0, 1),
+    0 0 70px -34px rgba(16, 185, 129, 0.55) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
+  backdrop-filter: blur(26px) saturate(170%) !important;
+  margin: 16px 0 16px 16px !important;
+}
+
+/* ------------------------------------------------------------- 6. hero panel */
+html body:not(#lg-a):not(#lg-b) .hero {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(84% 110% at 10% 4%, rgba(57, 255, 20, 0.2) 0%, transparent 58%),
+    radial-gradient(66% 100% at 94% 86%, rgba(0, 245, 212, 0.22) 0%, transparent 62%),
+    repeating-linear-gradient(
+      116deg,
+      rgba(226, 250, 219, 0.05) 0px,
+      rgba(226, 250, 219, 0.05) 1px,
+      transparent 1px,
+      transparent 34px
+    ),
+    linear-gradient(146deg, rgba(226, 250, 219, 0.12) 0%, rgba(11, 63, 42, 0.55) 46%, rgba(5, 16, 12, 0.85) 100%) !important;
+  border: 1px solid rgba(226, 250, 219, 0.18) !important;
+  border-radius: 28px !important;
+  box-shadow: var(--lg-inner-light), 0 50px 90px -44px rgba(0, 0, 0, 1),
+    0 0 80px -40px rgba(16, 185, 129, 0.7) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+  backdrop-filter: blur(18px) saturate(170%) !important;
+  overflow: hidden !important;
+  color: var(--lg-text) !important;
+}
+html body:not(#lg-a):not(#lg-b) .hero::before {
+  background: radial-gradient(circle at 22% 18%, rgba(57, 255, 20, 0.18), transparent 62%) !important;
+}
+html body:not(#lg-a):not(#lg-b) .hero h1,
+html body:not(#lg-a):not(#lg-b) .hero h1 span {
+  background-image: var(--lg-gradient-text) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 12px 30px rgba(16, 185, 129, 0.28));
+}
+html body:not(#lg-a):not(#lg-b) .hero p {
+  color: var(--lg-text-soft) !important;
+}
+html body:not(#lg-a):not(#lg-b) .hero-foot,
+html body:not(#lg-a):not(#lg-b) .hero-foot span {
+  color: var(--lg-muted) !important;
+}
+html body:not(#lg-a):not(#lg-b) .hero-chip {
+  background: rgba(226, 250, 219, 0.08) !important;
+  border-color: var(--lg-line) !important;
+  color: var(--lg-mint) !important;
+}
+
+/* photo artwork inside the shells becomes an emerald duotone */
+html body:not(#lg-a):not(#lg-b) :is(.obs57-hero-art, .bs93-city-image, .bs92-city-visual, .bs41-hero-art, .auth-aside) {
+  border: 1px solid rgba(226, 250, 219, 0.16) !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(.obs57-hero-art, .bs93-city-image, .bs92-city-visual)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(160deg, rgba(11, 63, 42, 0.55), rgba(57, 255, 20, 0.12) 55%, rgba(0, 245, 212, 0.16)) !important;
+  mix-blend-mode: color !important;
+}
+
+/* --------------------------------------------------------------- 7. buttons */
+html body:not(#lg-a):not(#lg-b) .btn,
+html body:not(#lg-a):not(#lg-b) .wp53-btn,
+html body:not(#lg-a):not(#lg-b) .bs41-primary,
+html body:not(#lg-a):not(#lg-b) .bs41-text-button,
+html body:not(#lg-a):not(#lg-b) .wp53-text-btn {
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease,
+    border-color 0.25s ease, color 0.25s ease;
+}
+
+html body:not(#lg-a):not(#lg-b) .btn-gold,
+html body:not(#lg-a):not(#lg-b) .wp53-btn.primary,
+html body:not(#lg-a):not(#lg-b) .bs41-primary {
+  background-image: var(--lg-gradient-accent) !important;
+  background-color: var(--lg-emerald) !important;
+  border: 1px solid rgba(226, 250, 219, 0.42) !important;
+  color: #04150e !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 6px rgba(4, 21, 14, 0.28),
+    0 14px 30px -14px rgba(57, 255, 20, 0.75), 0 0 26px -12px rgba(0, 245, 212, 0.6) !important;
+}
+html body:not(#lg-a):not(#lg-b) .btn-gold:hover,
+html body:not(#lg-a):not(#lg-b) .bs41-primary:hover {
+  filter: brightness(1.06) saturate(1.05);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 20px 40px -16px rgba(57, 255, 20, 0.8),
+    0 0 34px -10px rgba(0, 245, 212, 0.7) !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .btn-light,
+html body:not(#lg-a):not(#lg-b) .btn-outline,
+html body:not(#lg-a):not(#lg-b) .btn-glass,
+html body:not(#lg-a):not(#lg-b) .wp53-btn,
+html body:not(#lg-a):not(#lg-b) .bs41-text-button,
+html body:not(#lg-a):not(#lg-b) .bs41-button,
+html body:not(#lg-a):not(#lg-b) .wp53-text-btn {
+  background-color: rgba(226, 250, 219, 0.06) !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.16), rgba(7, 17, 14, 0.3)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.24) !important;
+  color: var(--lg-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -18px rgba(0, 0, 0, 0.9) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+html body:not(#lg-a):not(#lg-b) .btn-light:hover,
+html body:not(#lg-a):not(#lg-b) .btn-outline:hover,
+html body:not(#lg-a):not(#lg-b) .btn-glass:hover,
+html body:not(#lg-a):not(#lg-b) .wp53-btn:hover,
+html body:not(#lg-a):not(#lg-b) .bs41-text-button:hover,
+html body:not(#lg-a):not(#lg-b) .bs41-button:hover {
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.24), rgba(16, 185, 129, 0.16)) !important;
+  border-color: rgba(226, 250, 219, 0.42) !important;
+  color: #f6fff3 !important;
+  transform: translateY(-1px);
+}
+
+html body:not(#lg-a):not(#lg-b) :is(.btn, .wp53-btn, .sidebar-tab, .navbtn, .quick-chip):active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* ---------------------------------------------------------------- 8. inputs */
+html body:not(#lg-a):not(#lg-b) :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea,
+    .auth-input-row input,
+    .form-card input,
+    .form-card select,
+    .form-card textarea
+  ) {
+  background-color: rgba(4, 18, 13, 0.55) !important;
+  background-image: linear-gradient(160deg, rgba(226, 250, 219, 0.05), rgba(4, 18, 13, 0.2)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.16) !important;
+  border-radius: 13px !important;
+  color: var(--lg-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -8px 20px -14px rgba(0, 0, 0, 0.8) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+html body:not(#lg-a):not(#lg-b) :is(input, select, textarea):hover {
+  border-color: rgba(226, 250, 219, 0.28) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(input, select, textarea):focus {
+  border-color: rgba(57, 255, 20, 0.5) !important;
+  box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 24px -10px rgba(57, 255, 20, 0.6) !important;
+  outline: none !important;
+}
+html body:not(#lg-a):not(#lg-b) ::placeholder {
+  color: rgba(196, 231, 199, 0.42) !important;
+}
+html body:not(#lg-a):not(#lg-b) select option {
+  background: #08211a;
+  color: var(--lg-text);
+}
+html body:not(#lg-a):not(#lg-b) :is(.auth-input-row, .address-entry) {
+  background: transparent !important;
+  border: 0 !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(.input-icon, .auth-input-row svg) {
+  color: var(--lg-muted) !important;
+  stroke: var(--lg-muted) !important;
+}
+
+/* --------------------------------------------------------- 9. states/badges */
+html body:not(#lg-a):not(#lg-b) .badge {
+  font-weight: 800 !important;
+  letter-spacing: 0.02em;
+}
+html body:not(#lg-a):not(#lg-b) .badge.high {
+  background: rgba(255, 122, 107, 0.16) !important;
+  border-color: rgba(255, 122, 107, 0.44) !important;
+  color: #ffb3a8 !important;
+}
+html body:not(#lg-a):not(#lg-b) .badge.medium {
+  background: rgba(217, 243, 108, 0.14) !important;
+  border-color: rgba(217, 243, 108, 0.4) !important;
+  color: #e8fba4 !important;
+}
+html body:not(#lg-a):not(#lg-b) .badge.low {
+  background: rgba(0, 245, 212, 0.12) !important;
+  border-color: rgba(0, 245, 212, 0.34) !important;
+  color: #9dfbe9 !important;
+}
+html body:not(#lg-a):not(#lg-b) .tip {
+  background-image: linear-gradient(140deg, rgba(57, 255, 20, 0.1), rgba(11, 63, 42, 0.42)) !important;
+  border-color: rgba(57, 255, 20, 0.3) !important;
+  color: var(--lg-text) !important;
+}
+html body:not(#lg-a):not(#lg-b) .required {
+  color: #ff9ad5 !important;
+}
+html body:not(#lg-a):not(#lg-b) .helper,
+html body:not(#lg-a):not(#lg-b) .issue-meta {
+  color: var(--lg-muted) !important;
+}
+html body:not(#lg-a):not(#lg-b) .message {
+  color: #ffd0c9 !important;
+}
+
+/* tables / lists in dashboards */
+html body:not(#lg-a):not(#lg-b) :is(th, td) {
+  border-color: var(--lg-line) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(thead th) {
+  color: var(--lg-sage) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 11px !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(tr:hover td) {
+  background: rgba(226, 250, 219, 0.05) !important;
+}
+
+/* ------------------------------------------------------- 10. charts & maps */
+html body:not(#lg-a):not(#lg-b) :is(.v86-chart, .v86-bars, .analytics-chart, .bs41-feed) svg text {
+  fill: var(--lg-muted) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(.v86-chart, .v86-bars) svg :is(path, rect, line, polyline) {
+  stroke-opacity: 0.95;
+}
+html body:not(#lg-a):not(#lg-b) .leaflet-container,
+html body:not(#lg-a):not(#lg-b) .map {
+  background: #061410 !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: var(--lg-radius) !important;
+  box-shadow: var(--lg-inner-light), 0 24px 50px -30px rgba(0, 0, 0, 0.95) !important;
+}
+html body:not(#lg-a):not(#lg-b) .leaflet-tile-pane {
+  filter: grayscale(0.55) brightness(0.82) contrast(1.06) sepia(0.12) hue-rotate(72deg) saturate(1.25);
+}
+html body:not(#lg-a):not(#lg-b) .leaflet-bar a,
+html body:not(#lg-a):not(#lg-b) .leaflet-control-attribution {
+  background: rgba(7, 22, 17, 0.82) !important;
+  color: var(--lg-text-soft) !important;
+  border-color: var(--lg-line) !important;
+}
+html body:not(#lg-a):not(#lg-b) .map-toolbar {
+  color: var(--lg-muted) !important;
+}
+
+/* ------------------------------------------------------- 11. auth / sign-in */
+html body:not(#lg-a):not(#lg-b) .staff-auth,
+html body:not(#lg-a):not(#lg-b) #login-view {
+  background: transparent !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-form,
+html body:not(#lg-a):not(#lg-b) .staff-auth .auth-card,
+html body:not(#lg-a):not(#lg-b) .auth-card {
+  background-color: transparent !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.12), rgba(11, 63, 42, 0.4) 46%, rgba(5, 16, 12, 0.62)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.2) !important;
+  border-radius: 28px !important;
+  box-shadow: var(--lg-inner-light), 0 50px 90px -44px rgba(0, 0, 0, 1),
+    0 0 70px -34px rgba(16, 185, 129, 0.55) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-form :is(h1, h2) {
+  background-image: var(--lg-gradient-text) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
+/* ---------------------------------------------------------- 12. depth/motion */
+html body:not(#lg-a):not(#lg-b) :is(.stat, .step, .issue-card, .v86-card, .bs41-card, .smart63-card, .dispatch-card, .task, .form-card) {
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.32s ease,
+    border-color 0.32s ease;
+}
+html body:not(#lg-a):not(#lg-b) :is(.stat, .step, .issue-card, .v86-card, .bs41-card, .smart63-card, .dispatch-card, .task, .form-card):hover {
+  border-color: rgba(226, 250, 219, 0.3) !important;
+  box-shadow: var(--lg-inner-light), 0 44px 80px -36px rgba(0, 0, 0, 1),
+    0 0 46px -22px rgba(16, 185, 129, 0.65) !important;
+  transform: translateY(-2px);
+}
+
+/* the stat numbers get the liquid-metal treatment */
+html body:not(#lg-a):not(#lg-b) .stat strong,
+html body:not(#lg-a):not(#lg-b) .v86-kpi strong,
+html body:not(#lg-a):not(#lg-b) .dispatch-stat strong {
+  background-image: var(--lg-gradient-text) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* footer */
+html body:not(#lg-a):not(#lg-b) .footer {
+  background: transparent !important;
+  border-top: 1px solid var(--lg-line) !important;
+  color: var(--lg-muted) !important;
+}
+html body:not(#lg-a):not(#lg-b) .footer b {
+  color: var(--lg-mint) !important;
+}
+
+/* toast */
+html body:not(#lg-a):not(#lg-b) #toast {
+  background-color: rgba(9, 32, 24, 0.88) !important;
+  background-image: linear-gradient(140deg, rgba(226, 250, 219, 0.14), rgba(7, 17, 14, 0.5)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.28) !important;
+  border-radius: 16px !important;
+  color: var(--lg-text) !important;
+  box-shadow: var(--lg-inner-light), 0 30px 60px -26px rgba(0, 0, 0, 1),
+    0 0 40px -18px rgba(57, 255, 20, 0.55) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* --------------------------------------------------------- 13. responsive */
+@media (max-width: 1120px) {
+  html body:not(#lg-a):not(#lg-b) .top {
+    margin: 10px 10px 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    border-radius: 20px !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .staff-sidebar {
+    margin: 10px 10px 0 !important;
+    border-radius: 20px !important;
+  }
+}
+
+@media (max-width: 750px) {
+  :root {
+    --lg-blur: 16px;
+    --lg-radius: 18px;
+    --lg-radius-sm: 12px;
+  }
+  html body:not(#lg-a):not(#lg-b) .top {
+    margin: 8px 8px 0 !important;
+    border-radius: 16px !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .hero {
+    border-radius: 22px !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .staff-topbar {
+    margin: 8px 8px 0 !important;
+    border-radius: 16px !important;
+  }
+  /* blur is expensive on low-end phones: keep the look, drop the cost */
+  html body:not(#lg-a):not(#lg-b) :is(.v86-card, .bs41-card, .smart63-card, .dispatch-card, .task, .issue-card) {
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    backdrop-filter: blur(12px) saturate(140%) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-aurora span {
+    animation: none !important;
+  }
+  html body:not(#lg-a):not(#lg-b) * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* print / export stays legible on paper */
+@media print {
+  .lg-aurora,
+  html body:not(#lg-a):not(#lg-b)::before {
+    display: none !important;
+  }
+  html body:not(#lg-a):not(#lg-b) {
+    background: #fff !important;
+    color: #111 !important;
+  }
+}
+
+/* ============================================================================
+   14. LEGACY PALETTE NEUTRALISER
+   ----------------------------------------------------------------------------
+   The v90-v96 layers hard-code amber/violet/coral accents. These rules retint
+   exactly those decorative spots (found by sweeping computed colours in the
+   live DOM) so no amber pixel survives the glass re-skin.
+   ========================================================================== */
+
+/* decorative accent bars that used to be blue/violet */
+html body:not(#lg-a):not(#lg-b) .stat::before,
+html body:not(#lg-a):not(#lg-b) .step::before,
+html body:not(#lg-a):not(#lg-b) .v86-kpi::before {
+  background-image: linear-gradient(90deg, #10b981, #39ff14) !important;
+  border-radius: 99px !important;
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.55) !important;
+  opacity: 0.9 !important;
+}
+
+/* headline / label accents that used to be amber */
+html body:not(#lg-a):not(#lg-b) :is(.bs76-citizen-card, .step, .bs90-shortcut, .bs90-action, .issue-card,
+    .panel-detail, .v86-card, .bs41-card, .smart63-card, .dispatch-card, .wp53-pane, .my-report) :is(strong, b, h3, h4) {
+  color: var(--lg-text) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(.bs76-citizen-card, .step, .bs90-shortcut) em,
+html body:not(#lg-a):not(#lg-b) .bs76-card-symbol,
+html body:not(#lg-a):not(#lg-b) .spark,
+html body:not(#lg-a):not(#lg-b) .obs57-art-meta b,
+html body:not(#lg-a):not(#lg-b) .bs90-recent-more,
+html body:not(#lg-a):not(#lg-b) .bs93-city-map,
+html body:not(#lg-a):not(#lg-b) .bs41-text-button,
+html body:not(#lg-a):not(#lg-b) .wp53-text-btn {
+  color: var(--lg-sage) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(.bs90-recent-more, .bs93-city-map):hover {
+  color: #b6f36c !important;
+  text-shadow: 0 0 18px rgba(57, 255, 20, 0.5);
+}
+
+/* amber numerals / values inside dashboards */
+html body:not(#lg-a):not(#lg-b) :is(.v86-kpi, .dispatch-stat, .wp53-metrics, .bs90-shortcut) :is(b, strong, span) {
+  color: var(--lg-text) !important;
+}
+
+/* emoji glyphs painted amber by an ancestor colour declaration */
+html body:not(#lg-a):not(#lg-b) :is(.bs76-card-symbol, .stats, .wp53-metric-ico, .bs76-action-icon) {
+  color: var(--lg-sage) !important;
+}
+
+/* hero artwork labels + form micro-icons that kept the old accent */
+html body:not(#lg-a):not(#lg-b) :is(.obs57-rail, .obs57-art-meta, .obs57-cartography) :is(span, b, strong) {
+  color: var(--lg-muted) !important;
+}
+html body:not(#lg-a):not(#lg-b) .obs57-art-meta strong {
+  color: var(--lg-mint) !important;
+  text-shadow: 0 0 22px rgba(57, 255, 20, 0.35);
+}
+html body:not(#lg-a):not(#lg-b) .bs90-shortcut {
+  color: var(--lg-text-soft) !important;
+}
+html body:not(#lg-a):not(#lg-b) .address-entry > span,
+html body:not(#lg-a):not(#lg-b) summary {
+  color: var(--lg-sage) !important;
+}
+
+/* ============================================================================
+   15. LIQUID LAYER — organic fluid glass inside the hero surfaces
+   ========================================================================== */
+.lg-fluid {
+  position: absolute;
+  inset: -18% -10%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0.85;
+  mix-blend-mode: screen;
+}
+.lg-fluid i {
+  position: absolute;
+  display: block;
+  filter: blur(46px);
+  opacity: 0.7;
+  animation: lg-morph 24s ease-in-out infinite alternate;
+  will-change: transform, border-radius;
+}
+.lg-fluid i:nth-child(1) {
+  width: 52%;
+  height: 78%;
+  left: -6%;
+  top: 6%;
+  background: conic-gradient(from 200deg at 50% 50%, rgba(57, 255, 20, 0.5), rgba(16, 185, 129, 0.24) 38%, rgba(0, 245, 212, 0.34) 66%, rgba(57, 255, 20, 0.5));
+  border-radius: 46% 54% 62% 38% / 52% 44% 56% 48%;
+  animation-duration: 26s;
+}
+.lg-fluid i:nth-child(2) {
+  width: 44%;
+  height: 66%;
+  right: 2%;
+  top: 18%;
+  background: conic-gradient(from 40deg at 50% 50%, rgba(0, 245, 212, 0.42), rgba(226, 250, 219, 0.12) 40%, rgba(16, 185, 129, 0.4) 72%, rgba(0, 245, 212, 0.42));
+  border-radius: 58% 42% 38% 62% / 44% 58% 42% 56%;
+  animation-duration: 31s;
+  animation-delay: -7s;
+}
+.lg-fluid i:nth-child(3) {
+  width: 34%;
+  height: 48%;
+  left: 38%;
+  bottom: -8%;
+  background: radial-gradient(circle at 50% 50%, rgba(226, 250, 219, 0.4), rgba(57, 255, 20, 0.18) 46%, transparent 70%);
+  border-radius: 52% 48% 44% 56% / 58% 46% 54% 42%;
+  animation-duration: 21s;
+  animation-delay: -12s;
+}
+@keyframes lg-morph {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    border-radius: 46% 54% 62% 38% / 52% 44% 56% 48%;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) rotate(8deg) scale(1.08);
+    border-radius: 58% 42% 38% 62% / 44% 58% 42% 56%;
+  }
+  100% {
+    transform: translate3d(-2%, 3%, 0) rotate(-6deg) scale(0.96);
+    border-radius: 40% 60% 52% 48% / 60% 40% 60% 40%;
+  }
+}
+html body:not(#lg-a):not(#lg-b) .hero > .lg-fluid {
+  border-radius: 28px !important;
+}
+/* keep the copy above the fluid glass */
+html body:not(#lg-a):not(#lg-b) :is(.hero, .bs41-hero) > :is(.hero-left, .hero-right, .bs41-hero-copy) {
+  position: relative;
+  z-index: 2;
+}
+
+/* photographic panels: green duotone instead of the amber night shot */
+html body:not(#lg-a):not(#lg-b) :is(.bs93-city-image, .bs92-city-visual, .obs57-hero-art, .bs41-hero-art, .auth-aside-visual) {
+  filter: grayscale(0.55) sepia(0.42) hue-rotate(74deg) saturate(1.55) brightness(0.72) contrast(1.05) !important;
+}
+
+/* liquid numerals */
+html body:not(#lg-a):not(#lg-b) :is(.stat strong, .v86-kpi strong, .dispatch-stat strong) {
+  background-image: linear-gradient(158deg, #f2fdf0 0%, #b6f36c 42%, #10b981 74%, #00f5d4 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 8px 22px rgba(16, 185, 129, 0.35));
+}
+
+/* ============================================================================
+   16. HERO REFINEMENT — legibility first, then the floating glass composition
+   ========================================================================== */
+html body:not(#lg-a):not(#lg-b) .hero {
+  background-image:
+    radial-gradient(70% 100% at 6% 0%, rgba(57, 255, 20, 0.16) 0%, transparent 56%),
+    radial-gradient(58% 90% at 98% 90%, rgba(0, 245, 212, 0.18) 0%, transparent 60%),
+    repeating-linear-gradient(
+      118deg,
+      rgba(226, 250, 219, 0.028) 0px,
+      rgba(226, 250, 219, 0.028) 1px,
+      transparent 1px,
+      transparent 46px
+    ),
+    linear-gradient(150deg, rgba(11, 63, 42, 0.75) 0%, rgba(6, 26, 20, 0.9) 52%, rgba(4, 14, 10, 0.96) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(226, 250, 219, 0.06),
+    inset 0 -80px 120px -60px rgba(0, 0, 0, 0.9), 0 50px 90px -44px rgba(0, 0, 0, 1),
+    0 0 90px -46px rgba(16, 185, 129, 0.8) !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .hero h1,
+html body:not(#lg-a):not(#lg-b) .hero h1 span {
+  -webkit-text-fill-color: #f4fff1 !important;
+  color: #f4fff1 !important;
+  background-image: none !important;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+html body:not(#lg-a):not(#lg-b) .hero h1 span {
+  background-image: linear-gradient(102deg, #e2fadb 0%, #b6f36c 34%, #39ff14 68%, #00f5d4 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  filter: drop-shadow(0 10px 34px rgba(57, 255, 20, 0.35));
+}
+html body:not(#lg-a):not(#lg-b) .hero p {
+  color: rgba(226, 250, 219, 0.82) !important;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* the decorative right-hand plate becomes a nested glass lens */
+html body:not(#lg-a):not(#lg-b) .obs57-art-inner {
+  background-color: transparent !important;
+  background-image: radial-gradient(120% 120% at 30% 0%, rgba(226, 250, 219, 0.13), rgba(11, 63, 42, 0.32) 46%, rgba(4, 14, 10, 0.55)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.2) !important;
+  border-radius: 24px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 30px 60px -34px rgba(0, 0, 0, 0.95),
+    0 0 60px -28px rgba(0, 245, 212, 0.55) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+  backdrop-filter: blur(16px) saturate(165%) !important;
+}
+html body:not(#lg-a):not(#lg-b) .obs57-rail :is(span, b),
+html body:not(#lg-a):not(#lg-b) .obs57-art-meta :is(span, strong) {
+  color: var(--lg-muted) !important;
+  letter-spacing: 0.22em !important;
+}
+html body:not(#lg-a):not(#lg-b) .obs57-art-meta strong {
+  color: #e9ffe2 !important;
+}
+html body:not(#lg-a):not(#lg-b) .obs57-map-pin {
+  color: #39ff14 !important;
+  text-shadow: 0 0 24px rgba(57, 255, 20, 0.9);
+}
+html body:not(#lg-a):not(#lg-b) .obs57-map-road {
+  background: linear-gradient(90deg, transparent, rgba(57, 255, 20, 0.5), transparent) !important;
+}
+html body:not(#lg-a):not(#lg-b) .obs57-map-site {
+  background: rgba(226, 250, 219, 0.85) !important;
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.9) !important;
+}
+
+/* cards: a whisper of sheen along the top edge */
+html body:not(#lg-a):not(#lg-b) :is(.stat, .v86-card, .bs41-card, .smart63-card, .dispatch-card, .step, .issue-card) {
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.13) 0%, rgba(16, 185, 129, 0.05) 38%, rgba(7, 17, 14, 0.42) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(226, 250, 219, 0.05), 0 30px 60px -34px rgba(0, 0, 0, 0.95),
+    0 0 34px -22px rgba(16, 185, 129, 0.55) !important;
+}
+
+/* ============================================================================
+   17. STAFF SIGN-IN — replace the warm bronze split screen with glass
+   ========================================================================== */
+html body:not(#lg-a):not(#lg-b) .auth-copy {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(80% 70% at 10% 0%, rgba(16, 185, 129, 0.2), transparent 62%),
+    radial-gradient(70% 80% at 90% 100%, rgba(0, 245, 212, 0.14), transparent 66%),
+    linear-gradient(160deg, rgba(11, 63, 42, 0.7) 0%, rgba(6, 26, 20, 0.86) 52%, rgba(4, 14, 10, 0.95) 100%) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-copy::after {
+  background-image: linear-gradient(120deg, rgba(226, 250, 219, 0.06), transparent 40%) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-mark {
+  background: linear-gradient(150deg, rgba(226, 250, 219, 0.24), rgba(16, 185, 129, 0.34) 46%, rgba(7, 17, 14, 0.7)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.34) !important;
+  color: #f4fff1 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 12px 28px -14px rgba(57, 255, 20, 0.7) !important;
+  text-shadow: 0 0 20px rgba(57, 255, 20, 0.5);
+}
+html body:not(#lg-a):not(#lg-b) .auth-logo :is(strong, em, small) {
+  color: var(--lg-text) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-logo em {
+  color: var(--lg-sage) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-logo small,
+html body:not(#lg-a):not(#lg-b) .auth-overline {
+  color: var(--lg-muted) !important;
+  letter-spacing: 0.2em !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-copy h1 {
+  color: #f4fff1 !important;
+  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.5);
+}
+html body:not(#lg-a):not(#lg-b) .auth-copy h1 span {
+  background-image: linear-gradient(102deg, #e2fadb, #b6f36c 40%, #39ff14 78%, #00f5d4) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-copy p {
+  color: rgba(226, 250, 219, 0.78) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-deco span {
+  background: rgba(226, 250, 219, 0.06) !important;
+  border: 1px solid rgba(226, 250, 219, 0.18) !important;
+  border-radius: 16px !important;
+  color: var(--lg-sage) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+html body:not(#lg-a):not(#lg-b) .auth-deco small {
+  color: var(--lg-muted) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-city-lines {
+  opacity: 0.35 !important;
+  filter: hue-rotate(72deg) saturate(1.4) brightness(0.9) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-right {
+  background: transparent !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-form-icon {
+  background: rgba(226, 250, 219, 0.08) !important;
+  border: 1px solid rgba(226, 250, 219, 0.22) !important;
+  border-radius: 18px !important;
+  color: var(--lg-sage) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-form-icon svg {
+  stroke: var(--lg-sage) !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-form > .lg-fluid {
+  opacity: 0.4 !important;
+}
+html body:not(#lg-a):not(#lg-b) .auth-form > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================================
+   18. STAFF WORKSPACE — let the emerald field through the content column
+   ========================================================================== */
+html body:not(#lg-a):not(#lg-b) :is(.staff-content, .staff-workspace, #workspace, .wp53-sections, .bs96-office .staff-content) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html body:not(#lg-a):not(#lg-b) :is(.wp73-legacy-wrap, .wp73-week-toggle, .wp73-legacy-toggle, .placeholder,
+    .wp53-metric, .staff-search, .bs76-admin-group, .dispatch-form, .onboard-card, .directory-card,
+    .bs41-columns > *, .bs57-ops-col > *, .wp74-finder, .wp74-shortcut, .bs92-task, .bs92-area-item) {
+  background-color: transparent !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.11) 0%, rgba(16, 185, 129, 0.05) 42%, rgba(7, 17, 14, 0.34) 100%) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: var(--lg-radius) !important;
+  box-shadow: var(--lg-inner-light), 0 26px 54px -32px rgba(0, 0, 0, 0.95) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  color: var(--lg-text) !important;
+}
+
+/* inner dividers / rows must not paint their own slab colour */
+html body:not(#lg-a):not(#lg-b) :is(.wp53-pane, .wp73-legacy-wrap, .staff-board) :is(.wp53-card-head, .wp53-split, .wp53-row, .wp53-day, .wp53-days) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: var(--lg-line) !important;
+  color: var(--lg-text) !important;
+}
+
+/* secondary buttons inside the workspace (bronze in the old skin) */
+html body:not(#lg-a):not(#lg-b) :is(.wp53-cta, .wp53-ghost) {
+  background-color: rgba(226, 250, 219, 0.08) !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.18), rgba(7, 17, 14, 0.34)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.26) !important;
+  color: var(--lg-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -16px rgba(0, 0, 0, 0.9) !important;
+}
+html body:not(#lg-a):not(#lg-b) .wp53-cta {
+  background-image: var(--lg-gradient-accent) !important;
+  color: #04150e !important;
+  border-color: rgba(226, 250, 219, 0.42) !important;
+}
+
+/* ============================================================================
+   19. WORKSPACE SLABS — the last opaque navy surfaces
+   ========================================================================== */
+html body:not(#lg-a):not(#lg-b) .staff-main {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html body:not(#lg-a):not(#lg-b) :is(.staff-main, .staff-sidebar) :is(
+    .staff-footer, .staff-identity, .staff-search-label, .sidebar-subtitle, .sidebar-section-toggle,
+    .wp53-task-info, .wp73-legacy-wrap summary, .wp73-week-toggle summary, .staff-v41-map-wrap > div
+  ),
+html body:not(#lg-a):not(#lg-b) .wp53-metrics > article {
+  background-color: transparent !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.12) 0%, rgba(16, 185, 129, 0.05) 44%, rgba(7, 17, 14, 0.36) 100%) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  color: var(--lg-text) !important;
+}
+
+html body:not(#lg-a):not(#lg-b) .wp53-metrics > article {
+  position: relative;
+  overflow: hidden;
+}
+html body:not(#lg-a):not(#lg-b) .wp53-metrics > article::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 18% !important;
+  bottom: 18% !important;
+  width: 3px !important;
+  border-radius: 0 4px 4px 0 !important;
+  background-image: linear-gradient(180deg, #39ff14, #10b981) !important;
+  box-shadow: 0 0 16px rgba(57, 255, 20, 0.7) !important;
+}
+
+/* active navigation, whatever class the SPA uses */
+html body:not(#lg-a):not(#lg-b) :is(.sidebar-tab, .sidebar-subtitle, .navbtn):is(.active, .is-active, .selected) {
+  background-image: linear-gradient(120deg, rgba(16, 185, 129, 0.38), rgba(57, 255, 20, 0.12) 74%) !important;
+  border: 1px solid rgba(226, 250, 219, 0.34) !important;
+  border-radius: 14px !important;
+  color: #f4fff1 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 24px -14px rgba(57, 255, 20, 0.7) !important;
+}
+
+/* sidebar section headers keep their label but lose the slab */
+html body:not(#lg-a):not(#lg-b) .sidebar-subtitle {
+  color: var(--lg-sage) !important;
+  letter-spacing: 0.14em !important;
+}
+
+/* ============================================================================
+   20. MOBILE — floating glass dock + calmer field
+   ========================================================================== */
+html body:not(#lg-a):not(#lg-b) .bs93-city-panel :is(a, button, .bs93-city-map, .bs93-city-cta) {
+  background-color: rgba(226, 250, 219, 0.08) !important;
+  background-image: linear-gradient(120deg, rgba(226, 250, 219, 0.16), rgba(7, 17, 14, 0.36)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.26) !important;
+  border-radius: 14px !important;
+  color: var(--lg-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+@media (max-width: 900px) {
+  html body:not(#lg-a):not(#lg-b) .bs76-mobile-citizen {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    top: auto !important;
+    z-index: 90 !important;
+    display: flex !important;
+    padding: 8px !important;
+    gap: 8px !important;
+    border: 1px solid rgba(226, 250, 219, 0.24) !important;
+    border-radius: 22px !important;
+    background-color: transparent !important;
+    background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.16) 0%, rgba(11, 63, 42, 0.55) 48%, rgba(5, 16, 12, 0.72) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 24px 50px -20px rgba(0, 0, 0, 0.95),
+      0 0 40px -18px rgba(57, 255, 20, 0.5) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+    backdrop-filter: blur(24px) saturate(175%) !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .bs76-mobile-citizen button {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 1px solid transparent !important;
+    border-radius: 15px !important;
+    color: var(--lg-text) !important;
+    box-shadow: none !important;
+    min-height: 50px !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .bs76-mobile-citizen button:is(.active, .is-active, .selected) {
+    background-image: linear-gradient(120deg, rgba(16, 185, 129, 0.42), rgba(57, 255, 20, 0.14)) !important;
+    border-color: rgba(226, 250, 219, 0.32) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 20px -12px rgba(57, 255, 20, 0.75) !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .bs76-mobile-citizen button :is(small, span) {
+    color: var(--lg-text) !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .bs76-mobile-citizen button span {
+    filter: saturate(1.1);
+  }
+
+  /* keep the last content row reachable above the dock */
+  html body:not(#lg-a):not(#lg-b) .site {
+    padding-bottom: 92px !important;
+  }
+
+  /* the hero field is calmer on a phone-sized canvas */
+  html body:not(#lg-a):not(#lg-b) .hero .lg-fluid {
+    opacity: 0.45 !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .hero .lg-fluid i {
+    filter: blur(38px) !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .hero {
+    background-image:
+      radial-gradient(80% 80% at 10% 0%, rgba(57, 255, 20, 0.12) 0%, transparent 58%),
+      radial-gradient(70% 80% at 96% 90%, rgba(0, 245, 212, 0.14) 0%, transparent 62%),
+      linear-gradient(160deg, rgba(11, 63, 42, 0.8) 0%, rgba(6, 22, 17, 0.92) 55%, rgba(4, 14, 10, 0.97) 100%) !important;
+  }
+
+  /* the header rail becomes a single wrapped glass bar */
+  html body:not(#lg-a):not(#lg-b) .top {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    max-height: none !important;
+    row-gap: 6px !important;
+  }
+  html body:not(#lg-a):not(#lg-b) .topnav {
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+  html body:not(#lg-a):not(#lg-b) .topnav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* keep the fluid layer behind the sign-in form controls */
+html body:not(#lg-a):not(#lg-b) .auth-form > *:not(.lg-fluid) {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 900px) {
+  html body:not(#lg-a):not(#lg-b) .topnav {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    row-gap: 4px !important;
+  }
+}
+
+/* numbered step chips inside cards were white-on-white after the re-skin */
+html body:not(#lg-a):not(#lg-b) .stepno {
+  background-color: rgba(16, 185, 129, 0.24) !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.34), rgba(16, 185, 129, 0.5)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.4) !important;
+  border-radius: 12px !important;
+  color: #04150e !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 16px -8px rgba(57, 255, 20, 0.7) !important;
+}
+html body:not(#lg-a):not(#lg-b) .form-card h2 {
+  color: var(--lg-text) !important;
+}
+html body:not(#lg-a):not(#lg-b) .form-card label,
+html body:not(#lg-a):not(#lg-b) .filter-bar label {
+  color: var(--lg-text-soft) !important;
+}
+html body:not(#lg-a):not(#lg-b) .form-card input[type="file"] {
+  background-color: rgba(4, 18, 13, 0.5) !important;
+  color: var(--lg-text-soft) !important;
+}
+
+/* ============================================================================
+   21. WORKER CONSOLE leftovers (olive/graphite gradients from v70-v81)
+   ========================================================================== */
+html body:not(#lg-a):not(#lg-b) :is(#wp75-next, .wp75-next, #v81-task-toggle, .v81-task-alert,
+    .wp53-task-info, .wp74-tool, .wp70-tool, .wp71-card, .wp53-next, .bs92-task-card) {
+  background-color: transparent !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.12) 0%, rgba(16, 185, 129, 0.05) 44%, rgba(7, 17, 14, 0.36) 100%) !important;
+  border: 1px solid var(--lg-line) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+  color: var(--lg-text) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(#wp75-next, .wp75-next, #v81-task-toggle, .wp53-task-info) :is(h3, h4, strong, b) {
+  color: #f4fff1 !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(#wp75-next, .wp75-next, #v81-task-toggle, .wp53-task-info) :is(p, small, span) {
+  color: var(--lg-text-soft) !important;
+}
+
+/* nested alert tile + next-task action row still shipped amber gradients */
+html body:not(#lg-a):not(#lg-b) :is(#v81-task-list, #v81-task-alert, #wp75-next) :is(button, a, .v81-task-item) {
+  background-color: rgba(226, 250, 219, 0.07) !important;
+  background-image: linear-gradient(150deg, rgba(226, 250, 219, 0.16), rgba(7, 17, 14, 0.34)) !important;
+  border: 1px solid rgba(226, 250, 219, 0.24) !important;
+  border-radius: 14px !important;
+  color: var(--lg-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(#v81-task-list, #v81-task-alert) :is(strong, b, small, span, p) {
+  color: var(--lg-text-soft) !important;
+}
+html body:not(#lg-a):not(#lg-b) :is(#v81-task-list, #v81-task-alert) :is(strong, b) {
+  color: #f4fff1 !important;
+}
+
+/* map tiles read as a dark emerald survey layer instead of a pale rectangle */
+html body:not(#lg-a):not(#lg-b) .leaflet-tile-pane {
+  filter: grayscale(0.6) brightness(0.62) contrast(1.12) sepia(0.22) hue-rotate(74deg) saturate(1.35) !important;
+}
+html body:not(#lg-a):not(#lg-b) .leaflet-container .leaflet-control-attribution {
+  background: rgba(4, 14, 10, 0.7) !important;
+  color: rgba(196, 231, 199, 0.6) !important;
+}

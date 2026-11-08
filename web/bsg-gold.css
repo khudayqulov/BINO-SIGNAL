@@ -1,0 +1,684 @@
+/* =============================================================================
+   BINO SIGNAL — "OLTIN SHAHAR" THEME (bsg = bino signal gold)
+   -----------------------------------------------------------------------------
+   Editorial gold: charcoal canvas, hairline borders, serif display type,
+   2px corners, engraved gold accents. Applies to the citizen site AND the
+   staff / admin cabinets with one stylesheet.
+
+   The legacy layers (bs90-bs96) hard-code their palette with !important and
+   id-anchored selectors, so the rules below carry a deliberate specificity
+   boost: :not(#bsg-1):not(#bsg-2) adds two ids that match nothing, which lets
+   this file win without editing 45 old stylesheets.
+
+   Only skin properties are overridden (colour, border, radius, shadow, type) —
+   never layout geometry, so every screen keeps working.
+   ========================================================================== */
+
+:root {
+  --bsg-bg: #0a0b0d;
+  --bsg-bg-2: #07080a;
+  --bsg-panel: #121417;
+  --bsg-panel-2: #171a1e;
+  --bsg-gold: #c8a24a;
+  --bsg-gold-soft: #e8cf94;
+  --bsg-gold-deep: #a17a41;
+  --bsg-cream: #f2e8d5;
+  --bsg-ink: #e9e4d8;
+  --bsg-muted: #8d897e;
+  --bsg-line: #25272b;
+  --bsg-line-soft: #1c1e21;
+  --bsg-danger: #d98b7a;
+  --bsg-green: #9ec48a;
+  --bsg-blue: #8fb0c8;
+
+  --bsg-serif: Georgia, "Times New Roman", "PT Serif", serif;
+  --bsg-sans: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  --bsg-ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+
+/* ---------------------------------------------------------------- 1. canvas */
+html body:not(#bsg-1):not(#bsg-2) {
+  background-color: var(--bsg-bg) !important;
+  background-image:
+    radial-gradient(70% 45% at 50% -10%, rgba(200, 162, 74, 0.07), transparent 70%),
+    linear-gradient(180deg, #0a0b0d, #07080a 70%) !important;
+  color: var(--bsg-ink) !important;
+  font-family: var(--bsg-sans) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.site, .staff-page, .staff-content, .staff-main, #workspace) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ------------------------------------------------------------ 2. typography */
+html body:not(#bsg-1):not(#bsg-2) :is(h1, h2, h3) {
+  font-family: var(--bsg-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--bsg-cream) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(h4, h5, h6, strong, b) {
+  color: var(--bsg-cream) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(p, small, li, dd, dt, span, label) {
+  color: var(--bsg-ink);
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.kicker, .eyebrow, .bs41-eyebrow, .wp53-label,
+    .bs76-eyebrow, .auth-overline, .label, .subtle) {
+  font-family: var(--bsg-sans) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.22em !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: var(--bsg-gold) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .subtle {
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+  color: var(--bsg-muted) !important;
+  font-size: 12px !important;
+}
+
+/* --------------------------------------------------------------- 3. header */
+html body:not(#bsg-1):not(#bsg-2) .top {
+  background: rgba(10, 11, 13, 0.9) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--bsg-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+  backdrop-filter: blur(16px) saturate(120%) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .brand .symbol {
+  background: transparent !important;
+  border: 1px solid var(--bsg-gold) !important;
+  border-radius: 2px !important;
+  color: var(--bsg-gold-soft) !important;
+  font-family: var(--bsg-serif) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .brand strong {
+  font: 600 15px/1.1 var(--bsg-sans) !important;
+  letter-spacing: 0.16em !important;
+  color: var(--bsg-cream) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .brand small {
+  font: 400 9px/1 var(--bsg-sans) !important;
+  letter-spacing: 0.3em !important;
+  color: var(--bsg-muted) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn, .sidebar-tab) {
+  border-radius: 2px !important;
+  border: 1px solid transparent !important;
+  color: var(--bsg-muted) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn, .sidebar-tab):hover {
+  color: var(--bsg-cream) !important;
+  border-color: var(--bsg-line) !important;
+  background: rgba(200, 162, 74, 0.04) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn.selected, .sidebar-tab.active,
+    .sidebar-tab.is-active, .sidebar-tab.selected) {
+  color: var(--bsg-gold-soft) !important;
+  border-color: rgba(200, 162, 74, 0.5) !important;
+  background: rgba(200, 162, 74, 0.07) !important;
+  box-shadow: none !important;
+}
+
+/* ------------------------------------------------------------- 4. surfaces */
+html body:not(#bsg-1):not(#bsg-2) :is(
+    .stat, .step, .issue-card, .form-card, .my-report, .tip, .empty, .success-card,
+    .gold-note, .privacy-note, .result-box, .camera-shell, .panel-detail, .task,
+    .login-card, .track-card, .photo-preview, .selected-building,
+    .v86-card, .v86-kpi, .bs41-card, .bs41-hero, .bs41-feed, .smart63-card,
+    .dispatch-card, .dispatch-stat, .v39-analytics-card, .wp53-hero, .wp53-pane,
+    .wp53-metric, .wp74-console, .wp74-finder, .wp74-shortcut, .bs92-dashboard,
+    .bs92-area, .bs92-tasks, .worker-task, .bs76-action, .bs76-admin-group,
+    .directory-workspace, .bs57-ops-col, .staff-board, .staff-workspace,
+    .wp73-legacy-wrap, .wp73-week-toggle, .placeholder, .staff-identity,
+    .staff-search-label, .sidebar-subtitle, #wp75-next, .wp75-next, #v81-task-toggle
+  ) {
+  background-color: var(--bsg-panel) !important;
+  background-image: none !important;
+  border: 1px solid var(--bsg-line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--bsg-ink) !important;
+}
+
+/* nested panels sit slightly lighter, like a printed plate */
+html body:not(#bsg-1):not(#bsg-2) :is(.v86-card, .bs41-card, .smart63-card, .dispatch-card, .wp53-pane) :is(
+    .v86-card, .bs41-card, .smart63-card, .task, .worker-task, .dispatch-stat) {
+  background-color: var(--bsg-panel-2) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.panel-detail, .staff-sidebar, .staff-topbar) {
+  border-color: var(--bsg-line) !important;
+}
+
+/* ---------------------------------------------------------------- 5. hero */
+html body:not(#bsg-1):not(#bsg-2) .hero {
+  background-color: #0b0c0e !important;
+  background-image:
+    radial-gradient(58% 70% at 78% 40%, rgba(200, 162, 74, 0.13), transparent 66%),
+    radial-gradient(40% 60% at 12% 0%, rgba(200, 162, 74, 0.05), transparent 70%),
+    linear-gradient(160deg, #101215, #0a0b0d 62%) !important;
+  border: 1px solid var(--bsg-line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  color: var(--bsg-ink) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero::before {
+  background: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -20% !important;
+  background: radial-gradient(38% 38% at 68% 42%, rgba(200, 162, 74, 0.16), transparent 66%) !important;
+  filter: blur(30px) !important;
+  animation: bsg-breathe 18s ease-in-out infinite alternate !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero h1 {
+  font-size: clamp(42px, 4.6vw, 66px) !important;
+  line-height: 1.04 !important;
+  color: var(--bsg-cream) !important;
+  text-shadow: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero h1 span {
+  display: inline !important;
+  font-style: italic !important;
+  color: var(--bsg-gold-soft) !important;
+  -webkit-text-fill-color: var(--bsg-gold-soft) !important;
+  background: none !important;
+  filter: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero p {
+  color: var(--bsg-muted) !important;
+  font-size: 15.5px !important;
+  line-height: 1.8 !important;
+  max-width: 470px !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero .eyebrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero .eyebrow::before {
+  content: "" !important;
+  width: 34px !important;
+  height: 1px !important;
+  background: var(--bsg-gold) !important;
+  opacity: 0.7 !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero-foot,
+html body:not(#bsg-1):not(#bsg-2) .hero-foot span {
+  color: var(--bsg-muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+}
+
+/* replace the old map artwork with the golden arches */
+html body:not(#bsg-1):not(#bsg-2) :is(.obs57-art-inner, .obs57-rail, .obs57-cartography, .obs57-art-meta) {
+  display: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero-right {
+  position: relative !important;
+  display: grid !important;
+  place-items: end center !important;
+  min-height: 380px !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero-right::before,
+html body:not(#bsg-1):not(#bsg-2) .hero-right::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  border: 1px solid rgba(200, 162, 74, 0.42) !important;
+  border-bottom: 0 !important;
+  border-radius: 170px 170px 0 0 !important;
+  width: 300px !important;
+  height: 380px !important;
+  background: linear-gradient(180deg, rgba(200, 162, 74, 0.13), rgba(200, 162, 74, 0.02) 62%, transparent) !important;
+  animation: bsg-arch 1.4s var(--bsg-ease) both !important;
+  pointer-events: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero-right::after {
+  width: 224px !important;
+  height: 300px !important;
+  border-radius: 130px 130px 0 0 !important;
+  border-color: rgba(200, 162, 74, 0.24) !important;
+  background: linear-gradient(180deg, rgba(200, 162, 74, 0.08), transparent 70%) !important;
+  animation-delay: 0.16s !important;
+}
+
+/* ------------------------------------------------------------- 6. controls */
+html body:not(#bsg-1):not(#bsg-2) :is(.btn, .wp53-btn, .bs41-button, .bs41-primary, .bs41-text-button) {
+  border-radius: 2px !important;
+  font-family: var(--bsg-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.btn-gold, .bs41-primary, .wp53-cta) {
+  background: linear-gradient(160deg, #d8b566, #b98f38) !important;
+  background-color: var(--bsg-gold) !important;
+  border: 0 !important;
+  color: #1a1408 !important;
+  box-shadow: 0 10px 30px -14px rgba(200, 162, 74, 0.75) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.btn-light, .btn-outline, .btn-glass, .wp53-btn,
+    .wp53-ghost, .bs41-text-button, .bs76-action) {
+  background: transparent !important;
+  border: 1px solid var(--bsg-line) !important;
+  color: var(--bsg-ink) !important;
+  box-shadow: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.btn-light, .btn-outline, .btn-glass, .wp53-btn,
+    .wp53-ghost, .bs41-text-button):hover {
+  border-color: rgba(200, 162, 74, 0.55) !important;
+  color: var(--bsg-gold-soft) !important;
+  background: rgba(200, 162, 74, 0.05) !important;
+}
+
+/* inputs */
+html body:not(#bsg-1):not(#bsg-2) :is(input:not([type="checkbox"]):not([type="radio"]),
+    select, textarea) {
+  background-color: #0e1013 !important;
+  background-image: none !important;
+  border: 1px solid var(--bsg-line) !important;
+  border-radius: 2px !important;
+  color: var(--bsg-ink) !important;
+  box-shadow: none !important;
+  font-family: var(--bsg-sans) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(input, select, textarea):focus {
+  border-color: var(--bsg-gold) !important;
+  box-shadow: 0 0 0 3px rgba(200, 162, 74, 0.12) !important;
+  outline: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) ::placeholder {
+  color: #6c6a63 !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) select option {
+  background: #0e1013;
+  color: var(--bsg-ink);
+}
+
+/* ---------------------------------------------------------- 7. status chips */
+html body:not(#bsg-1):not(#bsg-2) :is(.badge, .pill, .quick-chip, .chip, .tag) {
+  border-radius: 2px !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--bsg-line) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  color: var(--bsg-muted) !important;
+  box-shadow: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .badge.high {
+  color: #e8a08d !important;
+  border-color: rgba(217, 139, 122, 0.45) !important;
+  background: rgba(217, 139, 122, 0.08) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .badge.medium {
+  color: var(--bsg-gold-soft) !important;
+  border-color: rgba(200, 162, 74, 0.45) !important;
+  background: rgba(200, 162, 74, 0.08) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .badge.low {
+  color: var(--bsg-blue) !important;
+  border-color: rgba(143, 176, 200, 0.4) !important;
+  background: rgba(143, 176, 200, 0.07) !important;
+}
+
+/* ------------------------------------------------------------ 8. statistics */
+html body:not(#bsg-1):not(#bsg-2) .stat {
+  border-top: 2px solid rgba(200, 162, 74, 0.55) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.stat strong, .v86-kpi strong, .dispatch-stat strong,
+    .wp53-metrics article strong) {
+  font-family: var(--bsg-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--bsg-cream) !important;
+  -webkit-text-fill-color: var(--bsg-cream) !important;
+  background: none !important;
+  background-image: none !important;
+  filter: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.stat span, .stat small, .v86-kpi span, .dispatch-stat small) {
+  color: var(--bsg-muted) !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  font-size: 10.5px !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .stat::before,
+html body:not(#bsg-1):not(#bsg-2) .step::before,
+html body:not(#bsg-1):not(#bsg-2) .v86-kpi::before {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------ 9. staff shell */
+html body:not(#bsg-1):not(#bsg-2) .staff-sidebar {
+  background-color: #0c0e10 !important;
+  background-image: linear-gradient(180deg, #0d0f12, #090a0c) !important;
+  border-right: 1px solid var(--bsg-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .staff-topbar {
+  background-color: rgba(10, 11, 13, 0.94) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--bsg-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.staff-identity, .staff-search-label, .sidebar-subtitle) {
+  background: transparent !important;
+  border-color: var(--bsg-line) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.sidebar-subtitle, .staff-search-label) {
+  color: var(--bsg-gold) !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  font-size: 10px !important;
+}
+
+/* dashboard hero keeps the editorial tone without the photo */
+html body:not(#bsg-1):not(#bsg-2) :is(.wp53-hero, .bs41-hero, .bs92-dashboard) {
+  background-image:
+    radial-gradient(60% 80% at 85% 30%, rgba(200, 162, 74, 0.14), transparent 68%),
+    linear-gradient(150deg, #121417, #0b0c0e) !important;
+  border: 1px solid var(--bsg-line) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.bs92-city-visual, .bs93-city-image, .bs41-hero-art) {
+  filter: grayscale(1) sepia(0.5) brightness(0.62) contrast(1.05) !important;
+  border: 1px solid var(--bsg-line) !important;
+  border-radius: 2px !important;
+}
+
+/* --------------------------------------------------------------- 10. login */
+html body:not(#bsg-1):not(#bsg-2) .auth-copy {
+  background-color: #0b0c0e !important;
+  background-image:
+    radial-gradient(70% 60% at 80% 30%, rgba(200, 162, 74, 0.16), transparent 66%),
+    linear-gradient(160deg, #101215, #080909) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .auth-mark {
+  background: transparent !important;
+  border: 1px solid var(--bsg-gold) !important;
+  border-radius: 2px !important;
+  color: var(--bsg-gold-soft) !important;
+  box-shadow: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .auth-form {
+  background-color: var(--bsg-panel) !important;
+  background-image: none !important;
+  border: 1px solid var(--bsg-line) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 40px 80px -50px #000 !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .auth-form h2 {
+  font-family: var(--bsg-serif) !important;
+  font-size: 30px !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .auth-copy h1 span {
+  color: var(--bsg-gold-soft) !important;
+  font-style: italic !important;
+  -webkit-text-fill-color: var(--bsg-gold-soft) !important;
+  background: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .auth-deco span {
+  border-radius: 2px !important;
+  border-color: var(--bsg-line) !important;
+  background: transparent !important;
+  color: var(--bsg-gold) !important;
+}
+
+/* ------------------------------------------------------------ 11. chrome */
+html body:not(#bsg-1):not(#bsg-2) :is(.footer, .staff-footer) {
+  border-top: 1px solid var(--bsg-line) !important;
+  background: transparent !important;
+  color: var(--bsg-muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) #toast {
+  background-color: #121417 !important;
+  background-image: none !important;
+  border: 1px solid rgba(200, 162, 74, 0.5) !important;
+  border-radius: 2px !important;
+  color: var(--bsg-cream) !important;
+  box-shadow: 0 24px 50px -26px #000 !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.timeline, .issue-foot, .row, .detail-line) {
+  border-color: var(--bsg-line) !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.map, .leaflet-container) {
+  border: 1px solid var(--bsg-line) !important;
+  border-radius: 2px !important;
+  background: #0d0f12 !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .leaflet-tile-pane {
+  filter: grayscale(0.9) sepia(0.35) brightness(0.62) contrast(1.05) !important;
+}
+
+/* --------------------------------------------------------- 12. animations */
+@keyframes bsg-breathe {
+  from { opacity: 0.55; transform: scale(0.98); }
+  to { opacity: 0.9; transform: scale(1.06); }
+}
+
+@keyframes bsg-arch {
+  from { opacity: 0; transform: translateX(-50%) scale(0.86); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+@keyframes bsg-shine {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+/* gold sweep across the primary button on hover */
+html body:not(#bsg-1):not(#bsg-2) :is(.btn-gold, .bs41-primary, .wp53-cta)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%) !important;
+  transform: translateX(-120%) !important;
+  pointer-events: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.btn-gold, .bs41-primary, .wp53-cta):hover::after {
+  animation: bsg-shine 0.75s var(--bsg-ease) !important;
+}
+
+/* nav underline that draws itself */
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn, .sidebar-tab) {
+  position: relative !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn, .sidebar-tab)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 3px !important;
+  height: 1px !important;
+  background: var(--bsg-gold) !important;
+  transform: scaleX(0) !important;
+  transform-origin: 0 50% !important;
+  transition: transform 0.28s var(--bsg-ease) !important;
+  pointer-events: none !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn, .sidebar-tab):hover::after,
+html body:not(#bsg-1):not(#bsg-2) :is(.navbtn.selected, .sidebar-tab.active,
+    .sidebar-tab.is-active, .sidebar-tab.selected)::after {
+  transform: scaleX(1) !important;
+}
+
+/* cards: hairline turns gold, a 3px lift — never a jump */
+html body:not(#bsg-1):not(#bsg-2) :is(.stat, .step, .issue-card, .v86-card, .bs41-card,
+    .smart63-card, .dispatch-card, .task) {
+  transition: border-color 0.25s var(--bsg-ease), transform 0.25s var(--bsg-ease) !important;
+}
+
+@media (hover: hover) {
+  html body:not(#bsg-1):not(#bsg-2) :is(.stat, .step, .issue-card, .v86-card, .bs41-card,
+      .smart63-card, .dispatch-card, .task):hover {
+    border-color: rgba(200, 162, 74, 0.45) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+
+/* third ring, stars and the plate caption (injected by bsg-gold.js) */
+html body:not(#bsg-1):not(#bsg-2) .bsg-ring3 {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 152px !important;
+  height: 224px !important;
+  border: 1px solid rgba(200, 162, 74, 0.16) !important;
+  border-bottom: 0 !important;
+  border-radius: 90px 90px 0 0 !important;
+  pointer-events: none !important;
+  animation: bsg-arch 1.4s var(--bsg-ease) 0.32s both !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .bsg-stars {
+  position: absolute !important;
+  top: 26px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  color: var(--bsg-gold) !important;
+  font-size: 18px !important;
+  letter-spacing: 0.42em !important;
+  opacity: 0 !important;
+  animation: bsg-fade-in 1s var(--bsg-ease) 0.5s forwards !important;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .bsg-cap {
+  position: absolute !important;
+  bottom: -34px !important;
+  left: 0 !important;
+  right: 0 !important;
+  text-align: center !important;
+  border-top: 1px solid var(--bsg-line) !important;
+  padding-top: 12px !important;
+  font-size: 10px !important;
+  letter-spacing: 0.34em !important;
+  text-transform: uppercase !important;
+  color: var(--bsg-muted) !important;
+}
+
+@keyframes bsg-fade-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ------------------------------------------------------- 14. hero entrance */
+@keyframes bsg-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero .eyebrow,
+html body:not(#bsg-1):not(#bsg-2) .hero h1,
+html body:not(#bsg-1):not(#bsg-2) .hero p,
+html body:not(#bsg-1):not(#bsg-2) .hero .hero-actions,
+html body:not(#bsg-1):not(#bsg-2) .hero .hero-foot {
+  animation: bsg-up 0.75s var(--bsg-ease) both;
+}
+
+html body:not(#bsg-1):not(#bsg-2) .hero .eyebrow { animation-delay: 0.05s; }
+html body:not(#bsg-1):not(#bsg-2) .hero h1 { animation-delay: 0.14s; }
+html body:not(#bsg-1):not(#bsg-2) .hero p { animation-delay: 0.24s; }
+html body:not(#bsg-1):not(#bsg-2) .hero .hero-actions { animation-delay: 0.34s; }
+html body:not(#bsg-1):not(#bsg-2) .hero .hero-foot { animation-delay: 0.44s; }
+
+/* ------------------------------------------------------------- 13. motion */
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#bsg-1):not(#bsg-2) .hero::after,
+  html body:not(#bsg-1):not(#bsg-2) .hero-right::before,
+  html body:not(#bsg-1):not(#bsg-2) .hero-right::after,
+  html body:not(#bsg-1):not(#bsg-2) :is(.btn-gold, .bs41-primary, .wp53-cta)::after {
+    animation: none !important;
+  }
+}
+
+@media print {
+  html body:not(#bsg-1):not(#bsg-2) {
+    background: #fff !important;
+    color: #111 !important;
+  }
+}

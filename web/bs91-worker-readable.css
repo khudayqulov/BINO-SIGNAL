@@ -1,0 +1,275 @@
+/* BINO SIGNAL v91 | Worker readability + day-to-day ergonomics
+   Presentation only. Scoped strictly to authorized worker mode; admin and
+   public pages are not affected. Loaded LAST to resolve legacy theme clashes. */
+
+html body.bs91-worker-layout.wp53-worker-mode{
+  --bs91-bg:#edf2f8;
+  --bs91-paper:#ffffff;
+  --bs91-ink:#162944;
+  --bs91-muted:#405b79;
+  --bs91-line:#d7e2ef;
+  --bs91-blue:#1758cc;
+  --bs91-blue-hover:#0b419d;
+  background:var(--bs91-bg)!important;
+  color:var(--bs91-ink)!important;
+  color-scheme:light;
+  font-family:Inter,'Segoe UI',Arial,sans-serif;
+  font-size:14px;
+}
+html body.bs91-worker-layout.wp53-worker-mode :is(button,input,select,textarea){font-family:inherit}
+html body.bs91-worker-layout.wp53-worker-mode .staff-workspace{
+  grid-template-columns:240px minmax(0,1fr)!important;
+  min-height:100vh!important;
+  background:var(--bs91-bg)!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-main{
+  min-width:0!important;background:var(--bs91-bg)!important;color:var(--bs91-ink)!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-content{
+  width:100%!important;max-width:1380px!important;
+  margin:0 auto!important;padding:18px clamp(14px,2.3vw,30px) 38px!important;
+}
+/* Stable, legible sidebar */
+html body.bs91-worker-layout.wp53-worker-mode .staff-sidebar{
+  background:#111f34!important;border-right:1px solid #2b425f!important;
+  color:#f6f9ff!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-brand small,
+html body.bs91-worker-layout.wp53-worker-mode .staff-identity small,
+html body.bs91-worker-layout.wp53-worker-mode .sidebar-foot small{color:#b8cce0!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-identity{background:#1b304b!important;border-color:#385371!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-tab{
+  color:#edf5ff!important;border-radius:11px!important;
+  font-size:13px!important;min-height:46px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-tab.is-active{
+  color:#fff!important;background:#1e5ac1!important;border:1px solid #4081ed!important;
+  box-shadow:inset 3px 0 0 #8ad9ef!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-tab:hover:not(.is-active){background:#29425f!important;color:white!important}
+html body.bs91-worker-layout.wp53-worker-mode .sidebar-count{background:#35526e!important;color:#fff!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp73-sidebar-more>summary{color:#d3e7f9!important}
+html body.bs91-worker-layout.wp53-worker-mode .v81-task-toggle{background:#203952!important;color:#eff8ff!important;border-color:#45637c!important}
+html body.bs91-worker-layout.wp53-worker-mode .v81-task-copy strong,
+html body.bs91-worker-layout.wp53-worker-mode .v81-task-copy small{color:#f0f8ff!important}
+/* Header no longer navy with navy text. Language button remains functional. */
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar{
+  background:#fff!important;color:#152944!important;border-bottom:1px solid var(--bs91-line)!important;
+  box-shadow:0 2px 9px #173b6808!important;
+  min-height:63px!important;padding:10px 22px!important;gap:12px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar h1{
+  color:#17365f!important;font-size:18px!important;font-weight:800!important;
+  letter-spacing:-.02em!important;line-height:1.24!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar .topbar-kicker{color:#43658a!important;font-size:10px!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar :is(.staff-icon-button,.staff-logout,.staff-lang-trigger){
+  background:#edf3fb!important;color:#17365f!important;border:1px solid #cbdced!important;
+  box-shadow:none!important;min-height:41px!important;border-radius:10px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar .staff-logout{font-weight:750!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar :is(.staff-icon-button,.staff-logout,.staff-lang-trigger):hover{
+  background:#dae9ff!important;border-color:#8cb6ed!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-topbar-language .active-lang-flag{display:none!important}
+/* One compact introduction, not two oversized banners */
+html body.bs91-worker-layout.wp53-worker-mode .wp53{
+  --wp-ink:#152d50!important;--wp-muted:#4b6381!important;
+  --wp-border:#d7e3f2!important;--wp-surface:#fff!important;
+  color:var(--bs91-ink)!important;margin-bottom:9px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero{
+  min-height:0!important;margin:0 0 12px!important;
+  padding:15px 21px!important;border-radius:15px!important;
+  background:#fff!important;border:1px solid #d5e1f0!important;
+  border-left:5px solid #2264d4!important;color:#182f52!important;
+  box-shadow:0 2px 12px #15447a09!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero::before{display:none!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero h2,
+html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero h2 span{
+  margin:4px 0 4px!important;color:#17345e!important;
+  font-size:clamp(21px,2.25vw,27px)!important;line-height:1.15!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero .wp53-eyebrow{
+  color:#185aad!important;letter-spacing:.08em!important;font-weight:850!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero p{
+  color:#415e80!important;font-size:13px!important;margin:0!important;line-height:1.5!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-shift{color:#275b88!important}
+/* Main task console: white surface, readable dark lettering */
+html body.bs91-worker-layout.wp53-worker-mode #wp74-console{
+  background:#fff!important;border:1px solid var(--bs91-line)!important;
+  color:var(--bs91-ink)!important;border-radius:18px!important;
+  padding:20px clamp(16px,2vw,24px)!important;
+  box-shadow:0 4px 20px #193c6710!important;margin-bottom:12px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-console-head{margin-bottom:13px!important}
+html body.bs91-worker-layout.wp53-worker-mode #wp74-title{
+  color:#172f54!important;font-size:clamp(19px,2.3vw,25px)!important;
+  line-height:1.25!important;margin:3px 0 4px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp74-kicker,#wp74-step-label){color:#185cad!important}
+html body.bs91-worker-layout.wp53-worker-mode #wp74-help-line{
+  color:#415a78!important;font-size:13px!important;line-height:1.5!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-count{
+  color:#19528f!important;background:#e7f0fc!important;
+  border:1px solid #c4daef!important;font-weight:800!important;
+}
+/* The main recommended task is clearly legible, including the empty state. */
+html body.bs91-worker-layout.wp53-worker-mode .wp75-next{
+  background:linear-gradient(115deg,#eaf2ff,#f4f8ff)!important;
+  border:1px solid #c7dbf4!important;border-left:5px solid #2867d1!important;
+  box-shadow:none!important;border-radius:15px!important;
+  color:#19375d!important;margin:0 0 14px!important;
+  padding:16px 18px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-eyebrow{color:#16529f!important;font-size:11px!important;letter-spacing:.1em!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-next-heading{
+  color:#172f56!important;font-size:clamp(19px,2.2vw,26px)!important;margin:8px 0 5px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp75-location,.wp75-hint){color:#365874!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-badge{background:#fff!important;border-color:#bad1e8!important;color:#174a84!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-chip{background:#fff!important;color:#274b73!important;border-color:#ceddec!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-primary{
+  color:#fff!important;background:#1c5ecb!important;border-color:#1754bb!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-secondary,
+html body.bs91-worker-layout.wp53-worker-mode .wp75-tertiary{
+  color:#174a8b!important;background:#fff!important;border-color:#aec7e8!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp75-next-actions button:disabled{
+  opacity:1!important;background:#dbe7f2!important;border-color:#d1dce8!important;
+  color:#52677b!important;cursor:not-allowed!important;
+}
+/* Search / action tiles */
+html body.bs91-worker-layout.wp53-worker-mode .wp74-finder label,
+html body.bs91-worker-layout.wp53-worker-mode #wp74-search-label{color:#213f64!important;font-size:13px!important}
+html body.bs91-worker-layout.wp53-worker-mode #wp74-search{
+  background:#f8fbff!important;color:#132c4e!important;border:1px solid #bbcee1!important;
+  font-size:15px!important;min-height:47px!important;border-radius:11px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode #wp74-search::placeholder{color:#526e8d!important;opacity:1!important}
+html body.bs91-worker-layout.wp53-worker-mode #wp74-search:focus{border-color:#2967c9!important;box-shadow:0 0 0 3px #a5c6fb70!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-clear{background:#e8f1fc!important;color:#204d83!important;border-color:#c2d6e9!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-results{background:#fff!important;border-color:#b9cde4!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-result{color:#1b3659!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-result:hover{background:#ecf3ff!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-no-match,
+html body.bs91-worker-layout.wp53-worker-mode .wp74-selected{color:#405c7a!important;font-size:12px!important;margin:10px 0!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcuts{gap:10px!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut{
+  min-height:91px!important;background:#f7faff!important;border:1px solid #cddcf0!important;
+  color:#193c69!important;border-radius:13px!important;padding:13px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut>span{
+  color:#1a58a5!important;background:#e3effb!important;border-color:#cedef0!important;
+  width:32px!important;height:32px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut strong{color:#17345e!important;font-size:13px!important;font-weight:800!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut small{color:#446180!important;font-size:12px!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut:hover:not(:disabled){background:#e8f2ff!important;border-color:#86b4ed!important;transform:translateY(-1px)}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut:disabled{opacity:.72!important;cursor:not-allowed!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-underactions button{
+  color:#174b85!important;background:#eaf3ff!important;border-color:#c5d8ed!important;
+  min-height:40px!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-steps{color:#456580!important;border-color:#d7e5f3!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-feedback{color:#23608d!important}
+/* Additional work details, forms, list and media tools also obey the same contrast. */
+html body.bs91-worker-layout.wp53-worker-mode .wp53-pane,
+html body.bs91-worker-layout.wp53-worker-mode .wp53-metrics article{
+  background:#fff!important;color:#1b3556!important;border-color:#d4e2f1!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-card-head h3{color:#17365e!important}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp53-card-head p,.wp53-label,.wp53-metrics small){color:#496783!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-metrics strong{color:#153c6b!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 :is(input,select,textarea){
+  background:#f7fbff!important;color:#162f51!important;border-color:#b9cce1!important;
+  color-scheme:light!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53 :is(input,select,textarea)::placeholder{color:#647d96!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-task-info{background:#eff5fd!important;border-color:#d0dfef!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-task-info strong{color:#1b395f!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-task-info small{color:#3e5c78!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-status-line span{background:#dceafd!important;color:#1c5494!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-btn{background:#1b5ecb!important;color:#fff!important;border-color:#1554b9!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-muted-btn{background:#e4eefc!important;color:#174b8c!important;border-color:#bed2ed!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-text-btn{color:#1d5ca4!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-message{color:#1d538a!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-message.wp53-error{color:#aa2939!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-option{background:#f2f7fc!important;border-color:#d3e0ef!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-option>summary{color:#224d7b!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp74-option[open]>summary{border-color:#cfdeed!important}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp73-week-toggle,.wp73-legacy-wrap){
+  background:#fff!important;border-color:#d4e1f0!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp73-week-toggle,.wp73-legacy-wrap)>summary{
+  background:#f4f8fd!important;color:#1f3d62!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp73-week-toggle,.wp73-legacy-wrap)>summary strong{color:#1a3c66!important}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp73-week-toggle,.wp73-legacy-wrap)>summary small{color:#466784!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp73-summary-icon{background:#e2effb!important;border-color:#b9d2eb!important;color:#1e609f!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp73-summary-arrow{color:#285a93!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp73-week-toggle>.wp53-week{
+  background:#fff!important;border-color:#d6e5f2!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-day{border-bottom-color:#e0e8f1!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-day-name{color:#2e4b6c!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-empty{color:#526b85!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp53-plan-chip{background:#e7f1ff!important;color:#22538e!important;border-color:#c1d5ec!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp73-legacy-wrap>.staff-board{
+  background:#fff!important;border-color:#d4e1f0!important;color:#183354!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-board .board-description{color:#435c78!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-board .board-heading h2{color:#1a3960!important}
+html body.bs91-worker-layout.wp53-worker-mode :is(.wp70-photo-card,.wp70-chat-launch){
+  background:#fff!important;border-color:#d3e1ef!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .wp70-tool-copy strong{color:#1c385d!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp70-tool-copy small{color:#4c6780!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp70-tool-icon{background:#e5f0fd!important;color:#275c96!important;border-color:#c0d8ed!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp70-photo-body{background:#f7faff!important;color:#1b3555!important}
+html body.bs91-worker-layout.wp53-worker-mode .wp70-photo-body :is(input,select){background:#fff!important;color:#173455!important;border-color:#c4d7e9!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-board .staff-find-row :is(input,select){background:#fff!important;color:#172f51!important;border-color:#c5d8e8!important}
+html body.bs91-worker-layout.wp53-worker-mode .staff-content :is(.panel-detail,.worker-task,.placeholder,.empty){
+  background:#fff!important;color:#183759!important;border-color:#d5e2f0!important;
+}
+html body.bs91-worker-layout.wp53-worker-mode .staff-footer{background:#edf2f8!important;color:#536c87!important}
+html body.bs91-worker-layout.wp53-worker-mode :is(button,a,input,select,textarea,summary):focus-visible{
+  outline:3px solid #2c7cea!important;outline-offset:3px!important;
+}
+/* Layout is comfortable on laptops, tablets and phones, without sideways scroll. */
+@media (max-width:1060px){
+  html body.bs91-worker-layout.wp53-worker-mode .staff-workspace{grid-template-columns:204px minmax(0,1fr)!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:730px){
+  html body.bs91-worker-layout.wp53-worker-mode .staff-workspace{grid-template-columns:minmax(0,1fr)!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-content{padding:12px 11px 26px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-topbar{padding:9px 12px!important;gap:6px!important;flex-wrap:wrap!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-topbar h1{font-size:15px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-sidebar{padding:10px 12px!important}
+  html body.bs91-worker-layout.wp53-worker-mode #worker-tabs{display:flex!important;flex-direction:row!important;overflow-x:auto!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-sidebar #worker-tabs .sidebar-tab{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero{padding:12px 14px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp53 .wp53-hero h2{font-size:21px!important}
+  html body.bs91-worker-layout.wp53-worker-mode #wp74-console{padding:14px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp75-next{padding:13px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut{min-height:89px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-topbar-language .active-lang-flag{display:none!important}
+}
+@media (max-width:420px){
+  html body.bs91-worker-layout.wp53-worker-mode .staff-topbar .topbar-actions{gap:4px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .staff-topbar :is(.staff-icon-button,.staff-lang-trigger){min-width:35px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp74-console-head{flex-direction:column!important;gap:8px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  html body.bs91-worker-layout.wp53-worker-mode .wp74-shortcut{padding:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body.bs91-worker-layout.wp53-worker-mode *,
+  html body.bs91-worker-layout.wp53-worker-mode *::before,
+  html body.bs91-worker-layout.wp53-worker-mode *::after{animation:none!important;transition:none!important}
+}

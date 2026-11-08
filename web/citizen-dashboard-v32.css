@@ -1,0 +1,29 @@
+/* Dark/gold resident dashboard, consistent with v31 Night Edition. */
+.citizen-account-v32{
+    border:1px solid rgba(149,108,220,.32);border-radius:24px;padding:clamp(17px,3vw,30px);margin-bottom:26px;
+    background:linear-gradient(140deg,rgba(27,35,56,.95),rgba(11,15,27,.98) 70%);
+    box-shadow:0 24px 72px rgba(0,0,0,.22),0 0 36px rgba(109,65,185,.10);
+    color:#ede9f4;
+}
+.citizen-v32-title{display:flex;align-items:center;gap:17px;flex-wrap:wrap;min-width:0}
+.citizen-v32-icon{display:grid;place-items:center;width:57px;height:57px;border:1px solid #624398;border-radius:18px;background:linear-gradient(135deg,#3c2b58,#2a2e3b);font-size:27px;flex:0 0 auto}
+.citizen-v32-title>div:nth-child(2){flex:1;min-width:180px}
+.citizen-v32-title h2{font-size:clamp(20px,2.7vw,27px);margin:0 0 7px;color:#c1a4f2}
+.citizen-v32-title p{color:#c4c8d5;margin:0;line-height:1.6}
+.citizen-v32-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px;align-items:end}
+.citizen-v32-form label{display:grid;gap:8px;color:#ded6eb;font-weight:600;min-width:0}
+.citizen-v32-form input,.citizen-v32-edit input,.citizen-v32-claim input{background:#141926;color:#ebe6f3;border:1px solid #545d77;border-radius:13px;min-width:0;width:100%;padding:12px 14px;font:inherit;font-size:16px}
+.citizen-v32-form input:focus,.citizen-v32-edit input:focus,.citizen-v32-claim input:focus{outline:2px solid #885fcf;outline-offset:1px}
+.citizen-v32-form button{min-height:48px}
+.citizen-v32-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:25px 0}
+.citizen-v32-stats>div{border:1px solid rgba(149,108,220,.22);border-radius:17px;padding:17px;background:rgba(6,10,21,.44);display:grid;gap:8px}
+.citizen-v32-stats span{color:#b4baca;font-size:13px}.citizen-v32-stats strong{font-size:29px;color:#a77eee}
+.citizen-v32-edit{border-top:1px solid #474e63;padding-top:16px}
+.citizen-v32-edit summary{cursor:pointer;color:#aa86e7;font-weight:700}
+.citizen-v32-edit form,.citizen-v32-claim form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}
+.citizen-v32-edit label,.citizen-v32-claim label{display:grid;gap:7px;min-width:min(240px,100%);flex:1}
+.citizen-v32-claim{border-bottom:1px solid #4e566d;margin:10px 0 18px;padding-bottom:18px}
+.citizen-v32-listheading{margin:24px 0 12px}.citizen-v32-listheading h2{font-size:24px;margin:3px 0;color:#c2ade6}
+@media(max-width:620px){.citizen-v32-form{grid-template-columns:1fr}.citizen-v32-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.citizen-v32-title{align-items:flex-start}.citizen-account-v32{padding:17px;border-radius:18px}}
+@media(prefers-reduced-motion:no-preference){.citizen-account-v32{animation:citizen-v32-intro .42s ease-out both}.citizen-v32-stats>div{transition:transform .2s ease,box-shadow .2s ease}.citizen-v32-stats>div:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(110,65,188,.12)}}
+@keyframes citizen-v32-intro{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}

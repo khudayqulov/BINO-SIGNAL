@@ -1,0 +1,114 @@
+/* BINO SIGNAL v29 — Oltin sahar / new daylight style and unobtrusive UI motion */
+html:not([data-theme="dark"]) {
+  --bg:#e9ecf2; --paper:#f3f5f9; --white:#ffffff; --ink:#18213a;
+  --dark:#121d3b; --line:#d5d9e5; --muted:#59637d;
+  --gold:#643ea6; --gold2:#9a73de; --goldlite:#eeeaf4;
+  --radius:22px;
+}
+html:not([data-theme="dark"]) body{
+  background:
+    radial-gradient(ellipse at 10% 5%,rgba(152,167,210,.35),transparent 45%),
+    radial-gradient(ellipse at 95% 42%,rgba(183,150,240,.29),transparent 38%),
+    #ebedf3;
+  color:#19233c;
+}
+html:not([data-theme="dark"]) .top{
+  background:rgba(255,255,255,.92);border-bottom:1px solid #cbd0de;
+  box-shadow:0 12px 32px rgba(39,54,93,.06);backdrop-filter:blur(16px);
+}
+html:not([data-theme="dark"]) .site{background:transparent;}
+html:not([data-theme="dark"]) .hero{
+  background:linear-gradient(120deg,#142040 0%,#1c2e61 53%,#424a5e 100%);
+  box-shadow:0 21px 60px rgba(23,36,71,.18);border:1px solid #ffffff50;
+}
+html:not([data-theme="dark"]) .hero-medal{background:radial-gradient(circle at 35% 15%,#704dad30,#141f3c 74%);border-color:#aa86e8}
+html:not([data-theme="dark"]) .hero-chip{background:rgba(201,177,241,.15)}
+html:not([data-theme="dark"]) .stat,
+html:not([data-theme="dark"]) .step,
+html:not([data-theme="dark"]) .form-card,
+html:not([data-theme="dark"]) .issue-card,
+html:not([data-theme="dark"]) .panel-detail,
+html:not([data-theme="dark"]) .my-report,
+html:not([data-theme="dark"]) .employee-card,
+html:not([data-theme="dark"]) .admin-employee-details,
+html:not([data-theme="dark"]) .admin-employee-card,
+html:not([data-theme="dark"]) .directory-workspace {
+  border:1px solid #d0d5e2;background:#fff;
+  box-shadow:0 14px 36px rgba(23,36,71,.045);
+}
+html:not([data-theme="dark"]) .stat{border-top:0;border-left:4px solid #8e6bcb;}
+html:not([data-theme="dark"]) .step{border-bottom:4px solid #bdc5db;}
+html:not([data-theme="dark"]) .btn-gold,html:not([data-theme="dark"]) .sidebar-tab.is-active{background:linear-gradient(110deg,#c9b0f5,#875ecd);color:#18223b;border-color:#7650b7}
+html:not([data-theme="dark"]) .btn-light{background:#f0f2f7;color:#1c2b55;border-color:#ced3e2}
+html:not([data-theme="dark"]) .tip,html:not([data-theme="dark"]) .gold-note{background:#f1eef6;color:#47277d;border-color:#c0a7ea}
+html:not([data-theme="dark"]) input,html:not([data-theme="dark"]) textarea,html:not([data-theme="dark"]) select{accent-color:#223b7e;}
+html:not([data-theme="dark"]) .form-card input:not([type=checkbox]):not([type=radio]),html:not([data-theme="dark"]) .form-card textarea,html:not([data-theme="dark"]) .form-card select{background:#f6f7fa;color:#1a233c;border-color:#d3d7e4}
+/* Staff workspace: new translucent paper treatment in daylight */
+html:not([data-theme="dark"]) .staff-page{background:linear-gradient(130deg,#edf0f6,#eff1f7 55%,#ece8f3);}
+html:not([data-theme="dark"]) .staff-main,html:not([data-theme="dark"]) .staff-workspace{background:transparent;color:#1a233c}
+html:not([data-theme="dark"]) .staff-sidebar{background:linear-gradient(165deg,#162346,#1d2d57 65%,#473763)}
+html:not([data-theme="dark"]) .auth-right{background:#f1f3f8}
+html:not([data-theme="dark"]) .auth-form{box-shadow:0 24px 65px #1924431c;border:1px solid #cbd1e0}
+html:not([data-theme="dark"]) .directory-heading .kicker,html:not([data-theme="dark"]) .page-header .kicker{color:#4e2d88}
+/* Universal ease-in, not disruptive for long lists or reduced-motion users */
+@keyframes bs29-reveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bs29-pulse{0%,100%{opacity:.8}50%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .page:not(.hidden) .page-header,.page:not(.hidden) .stats,
+  .staff-workspace:not(.hidden),.directory-workspace:not(.hidden),
+  .admin-onboard-workspace:not(.hidden),.dispatch-workspace:not(.hidden),
+  .employee-expanded,.my-report-expanded,.admin-employee-details:not(:empty),
+  .auth-form,.sms-v29{animation:bs29-reveal .32s ease both}
+  .btn,.navbtn,.view-tab,.sidebar-tab,.employee-card,.my-report,
+  .employee-compact-arrow,.my-report-compact-arrow,.admin-employee-card{
+    transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,border-color .22s ease,color .22s ease;
+  }
+  @media(hover:hover){.btn:not(:disabled):hover,.view-tab:hover{transform:translateY(-2px)}
+    .employee-disclosure:hover,.my-report-disclosure:hover{box-shadow:0 15px 38px rgba(23,36,71,.12);}}
+}
+@media(prefers-reduced-motion:reduce){.employee-expanded,.my-report-expanded,.sms-v29{animation:none!important;transition:none!important}}
+/* Employees: small compact cards show personal details only when opened */
+.employees-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:15px;align-items:start}
+.employee-disclosure{padding:0!important;overflow:hidden;border-radius:22px!important;min-width:0}
+.employee-compact{display:flex;align-items:center;gap:12px;min-height:103px;padding:17px 16px;cursor:pointer;list-style:none;}
+.employee-compact::-webkit-details-marker,.my-report-compact::-webkit-details-marker{display:none}
+.employee-compact-info,.my-report-compact-info{flex:1;min-width:0;display:grid;gap:3px}
+.employee-compact-info strong,.my-report-compact-info strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere;color:var(--ink)}
+.employee-compact-info small,.my-report-compact-info small{font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.employee-compact-score{white-space:nowrap;font-weight:850;color:#6843a9;font-size:13px}
+.employee-compact-arrow,.my-report-compact-arrow{color:var(--muted);font-size:19px}
+.employee-disclosure[open] .employee-compact-arrow,.my-report-disclosure[open] .my-report-compact-arrow{transform:rotate(180deg)}
+.employee-expanded{border-top:1px solid var(--line);padding:18px 19px 24px;display:grid;gap:13px;}
+.employee-expanded>p{margin:0;color:var(--muted);font-size:13px}
+.employee-expanded .employee-scorebar{grid-template-columns:repeat(3,minmax(0,1fr))}
+.employee-expanded .v25-rating-card{max-width:100%;min-width:0}
+.employee-compact:focus-visible,.my-report-compact:focus-visible{outline:3px solid #7e55c4;outline-offset:-3px}
+html[data-theme="dark"] .employee-compact-info strong,html[data-theme="dark"] .my-report-compact-info strong{color:#dbd3e9}
+html[data-theme="dark"] .employee-expanded{border-color:#434b5f}
+/* My requests: collapsed status previews; open to inspect the timeline & review. */
+.my-issues{display:grid;gap:14px}
+.my-report-disclosure{padding:0!important;overflow:hidden;border-radius:19px;min-width:0}
+.my-report-compact{display:flex;align-items:center;gap:14px;min-height:82px;padding:18px 20px;cursor:pointer;list-style:none}
+.my-report-compact-icon{font-size:24px;display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:13px;background:#eef0f6}
+.my-report-compact-status{font-size:11px;white-space:normal;text-align:center;padding:6px 10px;border-radius:19px;background:#e8ebf2;color:#29375d;font-weight:800}
+.my-report-expanded{padding:2px 21px 24px;border-top:1px solid var(--line)}
+html[data-theme="dark"] .my-report-compact-icon{background:#252c40}
+html[data-theme="dark"] .my-report-compact-status{background:#2e364c;color:#dbe0ee}
+/* Archive lives outside current staff, but keeps the historical work ledger. */
+.admin-employee-view-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 15px}
+.view-tab{min-height:44px;border-radius:13px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:10px 16px;font-weight:800}
+.view-tab.is-active{background:var(--goldlite);border-color:#906ccf;color:#422477}
+html[data-theme="dark"] .view-tab{background:#1c2335;border-color:#424a5e;color:#d9cdee}
+html[data-theme="dark"] .view-tab.is-active{background:#35294b;border-color:#8f6ec9;color:#c8aef5}
+/* SMS OTP verification card */
+.sms-v29{padding:18px;border:1px solid #bcc4db;border-radius:17px;background:linear-gradient(130deg,#f2f3f8,#f2eff7);margin-top:12px;display:grid;gap:9px}
+.sms-v29 strong{font-size:14px;color:#1e2c53}
+.sms-v29 p{font-size:13px;margin:0;color:#353e57}
+.sms-v29 small{font-size:11px;color:#5f6985}
+.sms-v29-actions{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+.sms-v29-code{flex:1 1 140px;max-width:220px;font-weight:750;font-size:12px;color:#242e47}
+.sms-v29-code input{margin-top:5px;display:block;width:100%;min-height:43px;border:1px solid #c4cadb;border-radius:12px;padding:9px 11px;background:white;color:#1c253c;font-size:16px}
+html[data-theme="dark"] .sms-v29{background:linear-gradient(120deg,#1e2436,#281e3a);border-color:#4c3e64}
+html[data-theme="dark"] .sms-v29 strong,html[data-theme="dark"] .sms-v29 p,html[data-theme="dark"] .sms-v29-code{color:#dfd7ec}
+html[data-theme="dark"] .sms-v29-code input{background:#1a2032;color:#e6e0f0;border-color:#545d77}
+@media(max-width:560px){.my-report-compact{padding:15px 12px;gap:9px}.my-report-compact-status{font-size:10px}.my-report-compact-icon{width:40px;height:40px}.employee-expanded .employee-scorebar{gap:5px}.view-tab{flex:1}}

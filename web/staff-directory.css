@@ -1,0 +1,42 @@
+/* Directory complements the shared Zarafshon gold design without changing task management. */
+.directory-nav{width:100%;text-align:left;margin-top:7px;display:flex;gap:10px;align-items:center;min-height:47px}
+.directory-nav.is-active{background:linear-gradient(100deg,#6e4fa452,#8360c022);color:#c9aff5;box-shadow:inset 3px 0 #9b77da}
+.directory-workspace{animation:staffDirectoryEnter .35s ease both}
+@keyframes staffDirectoryEnter{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.directory-heading{margin-bottom:22px}.directory-heading h2{font-size:clamp(24px,3vw,36px);margin:8px 0;color:var(--text,#1f273b)}
+.directory-heading p{font-size:14px;max-width:740px;line-height:1.65;color:var(--muted,#677290)}
+.directory-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,.85fr);gap:18px;align-items:start}
+.directory-form,.directory-notice,.review-card,.directory-empty{background:var(--card,#fff);border:1px solid var(--line,#dadde5);border-radius:21px;padding:clamp(18px,3vw,30px);box-shadow:0 8px 28px #12192c10}
+.directory-profile-top{display:flex;align-items:center;gap:16px;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line,#e1e3e9)}
+.directory-avatar,.review-avatar{width:74px;height:74px;min-width:74px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:linear-gradient(130deg,#e5e0ef,#8461c1);color:#293042;overflow:hidden}
+.directory-avatar img,.employee-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.directory-profile-top strong{display:block;font-size:18px}.directory-profile-top small{display:block;color:var(--muted,#646e8c);font-size:11px;line-height:1.5;margin-top:7px}
+.directory-status{display:inline-block;font-size:11px;font-weight:800;margin-top:6px;background:#dcd3ea;color:#473665;border-radius:18px;padding:6px 10px}
+.directory-status[data-status="PUBLISHED"]{background:#dbe0ee;color:#26396e}.directory-status[data-status="REJECTED"]{background:#ffe1db;color:#a34939}
+.directory-form label{display:block;font-size:13px;font-weight:800;margin:15px 0;color:var(--text,#252c40)}
+.directory-form input:not([type=file]),.directory-form textarea{display:block;margin-top:7px;width:100%;background:var(--bg,#f6f7fa);color:var(--text,#252c40);border:1px solid var(--line,#dbdee5);border-radius:12px;padding:13px;font:inherit;font-size:16px;resize:vertical}
+.directory-form input[type=file]{width:100%;padding:12px 0;font-size:13px}.directory-form label small{display:block;font-size:11px;color:var(--muted,#66718f);margin-top:4px}
+.directory-form input:focus-visible,.directory-form textarea:focus-visible{outline:2px solid #7f60b5;outline-offset:2px}
+.directory-actions,.review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.directory-actions .btn,.review-actions .btn{min-height:47px}.directory-form .message{min-height:25px;margin-top:14px}.directory-form .message.error{color:#aa3d38}
+.directory-notice{background:linear-gradient(152deg,#232d49,#171e32);border-color:#515a72;color:#fff}
+.directory-notice-icon{display:grid;place-items:center;width:50px;height:50px;border-radius:13px;background:#9773d4;color:#2c303d;font-size:32px}
+.directory-notice h3{color:#d4c0f7;font-size:22px;line-height:1.3;margin:18px 0 10px}.directory-notice p,.directory-rule{font-size:13px;line-height:1.75;color:#e8ebf2}.directory-rule{padding-top:14px;margin-top:14px;border-top:1px solid #ffffff29}
+.directory-pending-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:17px}
+.review-card{min-width:0}.review-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.review-head h3{margin:0 0 3px;font-size:17px}.review-head small{color:var(--muted,#737d9b)}.review-head .directory-status{margin-left:auto}
+.review-avatar{width:58px;height:58px;min-width:58px;font-size:26px}.review-card dl{display:grid;grid-template-columns:110px 1fr;gap:10px;margin:22px 0 0;align-items:start;overflow-wrap:anywhere}.review-card dt{font-size:12px;color:var(--muted,#6d7998);font-weight:700}.review-card dd{margin:0;font-size:13px;line-height:1.6}
+.directory-empty{grid-column:1/-1;padding:45px;text-align:center;color:var(--muted,#677290)}
+html[data-theme="dark"] .directory-form,html[data-theme="dark"] .review-card,html[data-theme="dark"] .directory-empty{background:#1d2230;border-color:#41485b;color:#e0d9ed}
+html[data-theme="dark"] .directory-heading h2,html[data-theme="dark"] .directory-form label{color:#e3dcee}
+html[data-theme="dark"] .directory-form input:not([type=file]),html[data-theme="dark"] .directory-form textarea{background:#151a27;border-color:#485066;color:#fff}
+html[data-theme="dark"] .directory-profile-top{border-color:#474e63}
+@media(max-width:870px){.directory-two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.directory-workspace{animation:none}}
+
+.review-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* v18 — Separate consent for publicly visible WORK contact. */
+.directory-form label.directory-consent{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid var(--line,#d6d9e2);border-radius:14px;background:var(--bg,#f3f4f8);line-height:1.5;cursor:pointer}
+.directory-form label.directory-consent input[type=checkbox]{appearance:auto;display:block;flex:0 0 20px;width:20px;height:20px;min-height:20px;margin:2px 0 0;padding:0;accent-color:#7a5ab1;border-radius:4px}
+.directory-form .directory-consent span{font-size:13px;font-weight:650}
+html[data-theme="dark"] .directory-form .directory-consent{background:#151a27;color:#e2dbed;border-color:#4a5269}

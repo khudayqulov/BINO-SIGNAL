@@ -1,0 +1,75 @@
+/* BINO SIGNAL v50 · BLUEPRINT / AURORA. Blue, violet & cool neutral UI. */
+:root {
+  --ink:#1b2945; --dark:#131f36; --deep:#0d1425;
+  --gold:#8977dd; --gold2:#bca9ff; --goldlite:#edeaff;
+  --bg:#edf1f9; --paper:#f5f7fc; --white:#ffffff;
+  --line:#dce4f2; --muted:#65748e;
+  --bs30-gold:#9789ed; --bs30-gold-light:#e1daff;
+  --bs30-forest:#101e34;
+  --bs31-night:#0a1021; --bs31-panel:#16243c;
+  --bs31-gold:#bba6ff; --bs31-softgold:rgba(169,142,252,.16);
+}
+html, body { accent-color: #8f84ff; }
+html:not([data-theme="dark"]) {
+  --bg:#eef2fa; --paper:#f6f8ff; --white:#fff; --ink:#1a2b49;
+  --dark:#101d34; --line:#dae2f2; --muted:#65748e;
+  --gold:#8473d9; --gold2:#b8a5fc; --goldlite:#f0edff;
+}
+html[data-theme="dark"] {
+  --bg:#0b1324; --paper:#101d33; --white:#17253e;
+  --ink:#ecf0ff; --dark:#111d32; --deep:#0a1120;
+  --line:#2d3d59; --muted:#a0aecb;
+  --gold:#a998fa; --gold2:#cabdff; --goldlite:#292443;
+}
+/* Brand: periwinkle and crystal-blue rather than old green/gold. */
+.brand strong em, .staff-brand em, .auth-logo em {color:#b9a6ff;}
+.symbol, .staff-brand-icon, .auth-mark {
+  background:linear-gradient(135deg,#2a4070,#6a54b8);color:#ece7ff;
+  border-color:rgba(184,164,255,.55);
+}
+.btn-gold, .staff-page .btn-gold,
+.staff-page .sidebar-tab.is-active, html:not([data-theme="dark"]) .staff-page .sidebar-tab.is-active {
+  background:linear-gradient(105deg,#c3b5ff,#929cff);
+  color:#17223e; border-color:rgba(186,177,255,.75);
+  box-shadow:0 5px 17px rgba(104,87,184,.18);
+}
+.btn-gold:hover, .staff-page .sidebar-tab.is-active:hover { filter:brightness(1.05); }
+.staff-page .staff-sidebar, html:not([data-theme="dark"]) .staff-page .staff-sidebar {
+  background:linear-gradient(172deg,#172744 0%,#15223b 54%,#101a30 100%);
+  border-right-color:#5a628d; color:#eef0ff;
+}
+.staff-page .sidebar-section-toggle {
+  color:#d7ceff; border-color:rgba(177,162,255,.30);
+  background:rgba(154,140,240,.09);
+}
+.staff-page .sidebar-section-toggle:hover, .staff-page .sidebar-section-toggle[aria-expanded="true"] {
+  background:rgba(154,140,240,.16);border-color:rgba(186,171,255,.53);
+}
+.staff-page .sidebar-tab:not(.is-active):hover, .staff-page .sidebar-tab:not(.is-active):focus-visible {
+  background:rgba(162,155,248,.15);color:#f3f0ff;
+}
+.staff-page .online-dot {background:#7daaff;box-shadow:0 0 0 3px #7daaff22;}
+/* Keep recognisable task severity: red for rejected/urgent, blue for resolved, violet for in-progress. */
+.badge[data-status="RESOLVED"], .task-state[data-status="RESOLVED"],
+.my-report-compact-status[data-status="RESOLVED"] { background:#dceaff;color:#1d4787;border-color:#98b8ea; }
+.badge[data-status="IN_PROGRESS"], .task-state[data-status="IN_PROGRESS"],
+.my-report-compact-status[data-status="IN_PROGRESS"] {background:#eee4ff;color:#623a9a;border-color:#d2b3fb;}
+html[data-theme="dark"] .badge[data-status="RESOLVED"],
+html[data-theme="dark"] .task-state[data-status="RESOLVED"],
+html[data-theme="dark"] .my-report-compact-status[data-status="RESOLVED"] {background:#183459;color:#b4d7ff;border-color:#426baf;}
+html[data-theme="dark"] .badge[data-status="IN_PROGRESS"],
+html[data-theme="dark"] .task-state[data-status="IN_PROGRESS"],
+html[data-theme="dark"] .my-report-compact-status[data-status="IN_PROGRESS"] {background:#30254c;color:#e0c3ff;border-color:#7551a8;}
+.staff-page .staff-content .worker-task[data-status="RESOLVED"],
+.issue-card[data-status="RESOLVED"] {border-left-color:#5e9af5;}
+.staff-page .staff-content .worker-task[data-status="IN_PROGRESS"],
+.issue-card[data-status="IN_PROGRESS"] {border-left-color:#a987f4;}
+#issues-map, #location-map, #staff-v41-map {border-color:#7183ac;}
+.map-v41-bottom {border-color:#515d83;background:#17243d;color:#eee8ff;}
+/* Focus must remain clearly visible across both themes. */
+:where(button,input,select,textarea,a,summary):focus-visible {
+  outline:3px solid #a7a1ff; outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .staff-page .sidebar-section-toggle {transition:none;}
+}

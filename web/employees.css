@@ -1,0 +1,38 @@
+.employees-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:20px 0 24px;flex-wrap:wrap}
+.employees-toolbar label{display:flex;align-items:center;gap:11px;min-width:min(100%,340px);flex:1;border:1px solid var(--line,#d8dbe4);border-radius:14px;background:var(--card,#fff);padding:4px 15px}
+.employees-toolbar input{height:48px;width:100%;background:transparent;color:var(--text,#22293b);border:0;outline:0;min-width:0;font-size:16px}
+.employees-counter{color:var(--muted,#626d8a);font-size:13px}
+.employees-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:18px}
+.employee-card{background:var(--card,#fff);border:1px solid var(--line,#dcdfe7);padding:24px;border-radius:22px;box-shadow:0 12px 34px #181e2e12;transition:transform .22s,border-color .22s;min-width:0}
+.employee-card:hover{transform:translateY(-3px);border-color:#8e6cca}.employee-top{display:flex;gap:15px;align-items:center;margin-bottom:20px}
+.employee-avatar{height:78px;width:78px;min-width:78px;display:grid;place-items:center;background:linear-gradient(135deg,#d0baf7,#9275c5);border-radius:18px;font-size:38px;overflow:hidden}
+.employee-top h2{font-size:clamp(18px,2.2vw,22px);margin:8px 0 3px;line-height:1.2;overflow-wrap:anywhere;color:var(--text,#1e273f)}.employee-top p{font-size:13px;color:var(--muted,#5e6885);margin:0}
+.employee-verified{color:#3c4d7d;font-size:10px;font-weight:850;background:#dbe0ed;padding:6px 9px;border-radius:20px}
+.employee-org{padding:14px;border-radius:12px;background:var(--bg,#f3f0f7);font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.employee-specialty{padding:17px 0 0;font-size:13px}.employee-specialty strong{font-size:11px;color:#6948a1;text-transform:uppercase;letter-spacing:.07em}.employee-specialty p{margin:7px 0;line-height:1.6}
+.employee-schedule{font-size:12px;color:var(--muted,#606a87);padding:13px 0 0}.employee-about{line-height:1.65;font-size:13px;border-top:1px solid var(--line,#e2e5eb);padding-top:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.employees-empty{grid-column:1/-1;padding:46px 18px;text-align:center;border:1px dashed #997ace;border-radius:21px;background:var(--card,#fff);color:var(--muted,#5b6580)}
+.employees-footnote{font-size:12px;color:var(--muted,#5f6986);margin:27px 0}
+html[data-theme="dark"] .employee-card,html[data-theme="dark"] .employees-toolbar label,html[data-theme="dark"] .employees-empty{background:#1d222f;border-color:#41485c;color:#dee2ec}
+html[data-theme="dark"] .employee-org{background:#151a28}html[data-theme="dark"] .employee-top h2{color:#e4deef}
+@media(prefers-reduced-motion:reduce){.employee-card{transition:none}}
+
+/* v17: legible employee finder in dark mode, including typed text and placeholder. */
+.employees-toolbar input{color:#1e273f!important;-webkit-text-fill-color:#1e273f!important;caret-color:#714fac;opacity:1}
+.employees-toolbar input::placeholder{color:#5c6681;opacity:1;-webkit-text-fill-color:#5c6681}
+.employees-toolbar label:focus-within{border-color:#8460c1;box-shadow:0 0 0 3px rgba(129,88,200,.18)}
+html[data-theme="dark"] .employees-toolbar label{background:#1e2436;border-color:#57617b}
+html[data-theme="dark"] .employees-toolbar input{color:#eae5f2!important;-webkit-text-fill-color:#eae5f2!important;caret-color:#a17ce1}
+html[data-theme="dark"] .employees-toolbar input::placeholder{color:#bfc4d2!important;-webkit-text-fill-color:#bfc4d2!important;opacity:1}
+html[data-theme="dark"] .employees-counter{color:#d5d8e1}
+
+/* v18 — public work contact button, no private phone leakage. */
+.employee-phone{display:flex;align-items:center;gap:12px;margin-top:15px;padding:13px 15px;min-height:64px;border:1px solid #9775d1;border-radius:14px;color:#273047;background:linear-gradient(105deg,#f0edf6,#e1daed);text-decoration:none;overflow-wrap:anywhere}
+.employee-phone>span:first-child{display:grid;place-items:center;width:38px;min-width:38px;height:38px;border-radius:12px;background:#9470d1;color:#252a39;font-size:21px}
+.employee-phone small,.employee-phone strong{display:block}.employee-phone small{font-size:11px;font-weight:600;color:#5b526c}.employee-phone strong{font-size:15px;letter-spacing:.02em;margin-top:4px;color:#222837}
+.employee-call-arrow{margin-left:auto;min-width:18px;font-size:20px;font-weight:700}
+.employee-phone:focus-visible{outline:3px solid #9370cf;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.employee-phone:hover{border-color:#6745a3;background:#d3bef6;transform:translateY(-2px)}}
+html[data-theme="dark"] .employee-phone{color:#ddd5eb;background:linear-gradient(110deg,#272d3d,#313645);border-color:#6a4e9a}
+html[data-theme="dark"] .employee-phone small{color:#bcc2d4}
+html[data-theme="dark"] .employee-phone strong{color:#e8e3f1}

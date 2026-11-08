@@ -1,0 +1,84 @@
+/* BINO SIGNAL v31 – only the Oltin Shahar night design.
+   All glow layers are decorative and cannot capture clicks. */
+:root, html[data-theme="dark"] {
+    color-scheme: dark;
+    --bs31-night: #0c0f18;
+    --bs31-panel: #1b202f;
+    --bs31-gold: #9471d1;
+    --bs31-softgold: rgba(145,108,210, .21);
+}
+html[data-theme="dark"],html[data-theme="dark"] body {background-color:var(--bs31-night);}
+/* Dark mode is the only available mode; the browser must not override controls with light UI. */
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select {
+    color-scheme: dark;
+}
+html[data-theme="dark"] :is(.staff-topbar,.staff-board,.panel-detail,.stat,.form-card,.dispatch-card,
+    .brigade-card,.directory-workspace,.directory-form,.employee-card,.issue-card,.my-report,
+    .admin-employee-card,.admin-employee-details,.auth-form,.first-login-card,.sms-v29) {
+    border-color:rgba(147,112,207,.29);
+}
+html[data-theme="dark"] :is(.staff-content .stat,.staff-board,.form-card,.dispatch-card,
+    .directory-workspace,.employee-card,.issue-card,.my-report,.admin-employee-card,
+    .admin-employee-details,.auth-form,.first-login-card) {
+    box-shadow: 0 10px 35px rgba(0,0,0,.26), 0 0 25px rgba(133,87,212,.07);
+}
+/* A subtle continuous golden shadow BEHIND large panels and cards, not over their text. */
+@keyframes bs31-aura {
+    0%,100% {box-shadow:0 9px 26px rgba(0,0,0,.26),0 0 0 1px rgba(135,97,201,.055),0 0 18px rgba(132,88,207,.09);}
+    50% {box-shadow:0 13px 35px rgba(0,0,0,.34),0 0 0 1px rgba(135,97,201,.15),0 0 33px rgba(137,92,216,.21);}
+}
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme="dark"] :is(.staff-board,.staff-content > .stats > .stat,.staff-intro,
+        .form-card,.dispatch-card,.directory-workspace,.auth-form,.first-login-card,
+        .issue-card,.employee-card,.my-report,.admin-employee-card,.admin-employee-details) {
+        animation: bs31-aura 7s ease-in-out infinite;
+    }
+    html[data-theme="dark"] :is(.staff-board,.dispatch-card,.form-card,.auth-form):nth-of-type(2n) {
+        animation-delay: -3.5s;
+    }
+}
+/* Floating light, aligned to the exact point of interaction on the screen. */
+.bs31-tap-wave {
+    position: fixed;
+    width: 16px;height:16px;
+    left:0;top:0;
+    border:2px solid rgba(189,158,243,.92);
+    border-radius:9999px;
+    background:radial-gradient(circle,rgba(164,121,238,.24),transparent 65%);
+    box-shadow:0 0 22px rgba(142,90,232,.4);
+    pointer-events:none;
+    z-index:99999;
+    transform: translate(-50%, -50%) scale(.2);
+    animation:bs31-tap-pop .55s cubic-bezier(.16,.67,.32,1) forwards;
+}
+@keyframes bs31-tap-pop {
+    0% {opacity: .95;transform:translate(-50%,-50%) scale(.25);}
+    75% {opacity: .55;transform:translate(-50%,-50%) scale(2.65);}
+    100% {opacity: 0;transform:translate(-50%,-50%) scale(3.4);}
+}
+html[data-theme="dark"] :is(button,a,summary,.sidebar-tab,.employee-card,.issue-card,.my-report) {
+    -webkit-tap-highlight-color:rgba(141,97,216,.18);
+}
+html[data-theme="dark"] :is(button,a,summary):focus-visible {
+    outline: 2px solid #b999f0;outline-offset:3px;
+}
+/* Keep status labels semantic (green / red / amber) rather than overwriting with gold. */
+@media (prefers-reduced-motion:reduce){
+    html[data-theme="dark"] :is(.staff-board,.staff-content > .stats > .stat,.staff-intro,
+        .form-card,.dispatch-card,.directory-workspace,.auth-form,.first-login-card,
+        .issue-card,.employee-card,.my-report,.admin-employee-card,.admin-employee-details) {
+        animation:none!important;
+    }
+    .bs31-tap-wave{display:none!important;}
+}
+/* Dark-only hero action: enough contrast on a dark green banner. */
+html[data-theme="dark"] .btn-glass {
+    color:#d4c2f4;
+    background:rgba(152,113,220,.12);
+    border-color:rgba(165,127,231,.42);
+}
+html[data-theme="dark"] .btn-glass:hover {background:rgba(152,113,220,.20);}
+html[data-theme="dark"] .staff-page .subtle,
+html[data-theme="dark"] .staff-page .filter-count {
+    color:#b8becd;
+}

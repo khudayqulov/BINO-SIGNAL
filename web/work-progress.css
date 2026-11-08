@@ -1,0 +1,15 @@
+/* v19 · citizen timeline and worker work-updates */
+.owner-assignee{display:flex;gap:14px;align-items:flex-start;padding:17px 18px;margin:15px 0;border:1px solid rgba(114,71,188,.36);border-radius:16px;background:linear-gradient(100deg,rgba(121,80,193,.12),rgba(121,80,193,.035));color:var(--ink,#12192c)}
+.owner-assignee-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:rgba(105,58,187,.2);font-size:21px}
+.owner-assignee-copy{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}.owner-assignee-copy small{font-size:12px;opacity:.85}.owner-assignee-copy strong{font-size:17px}.owner-assignee-copy span{font-size:13px;opacity:.85}.owner-staff-link{font-weight:700;color:var(--gold,#5b2fa6);font-size:13px;margin-top:5px}
+.owner-assignee.waiting{border-style:dashed;opacity:.87}
+.owner-last-update{padding:15px 17px;border-left:4px solid #815ac4;border-radius:11px;background:rgba(129,88,200,.12);margin:14px 0}.owner-last-update p{line-height:1.6;margin:8px 0 0;overflow-wrap:anywhere}
+.owner-work-history{margin-top:22px}.owner-work-history h4{margin:0 0 15px;font-size:17px}.owner-work-history .timeline{padding-left:30px}
+.owner-work-history .timeline li{padding:8px 4px 15px 14px}.owner-work-history .timeline li.owner-progress-item{padding:13px;border-radius:12px;border:1px solid rgba(119,78,191,.35);background:rgba(119,78,191,.09);margin:8px 0}
+.owner-timeline-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.owner-timeline-head time{font-size:12px;opacity:.75}.owner-work-history .timeline p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.my-report{overflow-wrap:anywhere}
+.work-progress-form{background:rgba(129,87,203,.11);border:1px solid rgba(129,87,203,.4);border-radius:16px;padding:20px;margin-bottom:18px}
+.work-progress-form h3{margin:0 0 8px}.work-progress-form p{line-height:1.6}.work-progress-form textarea{display:block;width:100%;min-height:95px;font:inherit}
+.work-progress-form button{margin-top:12px}.timeline .progress-item{background:rgba(123,82,194,.12);border-radius:10px;padding:12px}
+@media(max-width:560px){.owner-assignee{padding:12px;gap:10px}.owner-timeline-head{display:block}.owner-timeline-head time{display:block;margin-top:5px}.work-progress-form{padding:14px}}
+@media(prefers-reduced-motion:reduce){.owner-assignee,.owner-last-update,.work-progress-form{animation:none;transition:none}}

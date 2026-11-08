@@ -1,0 +1,254 @@
+/* BINO SIGNAL v95 — XODIM / OLTIN SHAHAR PREMIUM
+ * Single targeted dark theme loaded AFTER v94. Only .wp53-worker-mode.
+ * No JS/API/login/DB changes. Corrects old light-mode worker accordion overrides.
+ */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode {
+  --w95-bg:#0c1114;--w95-elev:#182127;--w95-deep:#121a1e;
+  --w95-elev2:#202b30;--w95-edge:#465049;--w95-gold:#eac579;
+  --w95-text:#f6f2e8;--w95-muted:#cad3cf;--w95-soft:#aebdb7;
+  color-scheme:dark!important;color:var(--w95-text)!important;
+  background:var(--w95-bg)!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-workspace:not(.hidden),
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-main{
+  background:#0c1114!important;color:#f4f0e8!important;
+}
+/* Give the employee's entire screen a consistent Obsidian + Golden edge */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-sidebar{
+  background:linear-gradient(180deg,#101619 0%,#111b1e 62%,#0b1114 100%)!important;
+  border-right:1px solid #514634!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-sidebar :is(.sidebar-tab,.staff-brand small,.sidebar-foot){color:#d2ddd7!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .sidebar-tab:is(.is-active,.active,[aria-current='page']){
+  background:linear-gradient(100deg,#453722,#2b2b23)!important;
+  color:#ffe3a8!important;border:1px solid #98763e!important;
+  box-shadow:inset 3px 0 #f0c66e!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .sidebar-tab:hover:not(.is-active):not(.active){
+  background:#252e2e!important;color:#f4d69b!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-topbar{
+  background:#11191d!important;border-bottom:1px solid #4a4337!important;
+  color:#f5e6c8!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content{
+  padding-bottom:34px!important;
+}
+/* 1: Replace the outdated weekly light accordion explicitly. */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap{
+  display:block!important;min-width:0!important;overflow:hidden!important;
+  background:linear-gradient(140deg,#192329,#131b20)!important;
+  border:1px solid #48544a!important;border-radius:16px!important;
+  box-shadow:0 10px 30px #0000001b!important;
+  margin:13px 0!important;color:#eff4ee!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle[hidden],
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap[hidden]{display:none!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:14px!important;padding:16px 19px!important;min-height:82px!important;
+  margin:0!important;background:linear-gradient(115deg,#202b2f,#172025 80%)!important;
+  color:#f7ead0!important;border:0!important;border-radius:0!important;
+  text-align:left!important;list-style:none!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary::-webkit-details-marker,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary::-webkit-details-marker{display:none!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary .wp73-summary-icon,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary .wp73-summary-icon{
+  display:grid!important;place-items:center!important;flex:0 0 46px!important;
+  width:46px!important;height:46px!important;border-radius:13px!important;
+  background:#483b27!important;color:#f4cc85!important;
+  border:1px solid #907244!important;font-size:23px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary>span:nth-child(2),
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary>span:nth-child(2){
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  gap:3px!important;min-width:0!important;align-items:flex-start!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary strong,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary strong{
+  font-weight:800!important;font-size:16px!important;line-height:1.35!important;
+  color:#f8e7c4!important;margin:0!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary small,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary small{
+  color:#c2d1c9!important;font-size:12px!important;line-height:1.45!important;
+  margin:0!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary .wp73-summary-arrow,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary .wp73-summary-arrow{
+  margin-left:auto!important;color:#eac67f!important;font-size:20px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle[open]>summary,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap[open]>summary{
+  border-bottom:1px solid #4e4c3c!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>.wp53-week,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>.staff-board{
+  background:#161f24!important;border:0!important;border-radius:0!important;
+  padding:18px!important;margin:0!important;color:#eef2ec!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle .wp53-week :is(h3,strong),
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap .staff-board :is(h2,h3,strong){color:#f2dfb8!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle .wp53-week :is(p,small){color:#c8d2cd!important}
+/* 2: Photos and live support are equally important tools, not mismatched white cards. */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-worker-tools{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:14px!important;margin:15px 0!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-worker-tools[hidden]{display:none!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-photo-details,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-open-chat{
+  width:100%!important;height:auto!important;min-width:0!important;
+  background:linear-gradient(126deg,#1b272b,#141f24)!important;
+  border:1px solid #526052!important;border-radius:16px!important;
+  color:#f8f1e3!important;box-shadow:0 9px 22px #03050633!important;
+  opacity:1!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-photo-details>summary,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-open-chat{
+  display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+  gap:13px!important;min-height:91px!important;padding:16px 19px!important;
+  color:#f8f1e3!important;text-align:left!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-photo-details>summary{
+  background:transparent!important;border:0!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details,#wp70-open-chat) .wp70-tool-icon{
+  width:49px!important;height:49px!important;flex:0 0 49px!important;
+  display:grid!important;place-items:center!important;
+  background:#4b3c27!important;border:1px solid #947342!important;
+  color:#ffe4a9!important;border-radius:14px!important;font-size:23px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details,#wp70-open-chat) .wp70-tool-copy{
+  display:flex!important;flex-direction:column!important;gap:4px!important;
+  flex:1 1 auto!important;min-width:0!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details,#wp70-open-chat) .wp70-tool-copy strong{
+  display:block!important;font-size:16px!important;font-weight:800!important;
+  line-height:1.3!important;color:#f8e5bd!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details,#wp70-open-chat) .wp70-tool-copy small{
+  display:block!important;font-size:12px!important;line-height:1.45!important;
+  color:#c9d5cf!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details,#wp70-open-chat) :is(.wp70-chevron,.wp70-chat-arrow){
+  color:#efc77f!important;font-size:20px!important;flex:0 0 auto!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details>summary,#wp70-open-chat):hover{
+  background:#28332e!important;border-color:#c39a56!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-photo-details[open]{
+  border-color:#b18b4d!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-photo-details .wp70-photo-body{
+  background:#141f23!important;color:#e8efe9!important;
+  border-top:1px solid #4d5146!important;
+}
+/* 3: Make workflow actions readable and visually alive without slow animations. */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcuts{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut{
+  min-height:107px!important;display:flex!important;align-items:flex-start!important;
+  justify-content:center!important;flex-direction:column!important;gap:6px!important;
+  padding:15px!important;border-radius:15px!important;
+  background:linear-gradient(150deg,#25302f,#1a2629)!important;
+  border:1px solid #586052!important;color:#f3eddf!important;
+  box-shadow:none!important;text-align:left!important;
+  transition:border-color .15s ease,background .15s ease!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut>span{
+  width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+  background:#4b3b25!important;border:1px solid #997744!important;
+  color:#f8cd7e!important;border-radius:10px!important;font-size:18px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut strong{
+  color:#f7e8c9!important;font-size:14px!important;font-weight:750!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut small{
+  color:#ccd7d0!important;font-size:12px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut:not(:disabled):hover{
+  background:#354036!important;border-color:#cfac6a!important;transform:none!important;
+}
+/* 4: Remaining worker panels, captions and pills on a dark, accessible foundation. */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp53-pane,.wp53-next,.wp74-search-box,.wp74-task-card,.bs92-tasks,.bs92-area){
+  background-color:#192328!important;color:#edf2ec!important;
+  border-color:#48574d!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp53-tag,.wp53-eyebrow,.wp53-label){color:#ebc77d!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp53-foot,.wp74-feedback,.wp74-steps,.wp53-card-head p){color:#cad6cf!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp74-underactions button,.wp53-text-btn,.wp53-link){
+  background:#293331!important;color:#f4dfb5!important;border:1px solid #6d6955!important;
+  border-radius:9px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp74-underactions button,.wp53-text-btn,.wp53-link):hover{
+  background:#3c3b2c!important;border-color:#d3ad69!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp53-message,.wp53-guidance,.wp70-guidance){color:#d3dfd9!important}
+/* No pale footer (v53 and v91 override the original). */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-footer{
+  display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;
+  gap:9px!important;background:#111a1d!important;color:#cbd2c9!important;
+  border-top:1px solid #554c37!important;padding:16px 28px!important;
+  font-size:12px!important;min-height:54px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-footer span{
+  color:#d7c29b!important;
+}
+/* Keep employee login clean, and leave admin functionality / admin theme alone. */
+@media(max-width:850px){
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:680px){
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp70-worker-tools{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary,
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary{min-height:75px!important;padding:12px!important;gap:10px!important}
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-week-toggle>summary .wp73-summary-icon,
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>summary .wp73-summary-icon{flex-basis:42px!important;width:42px!important;height:42px!important}
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 :is(#wp70-photo-details>summary,#wp70-open-chat){min-height:78px!important;padding:12px 14px!important}
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut{min-height:99px!important;padding:12px!important}
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp73-legacy-wrap>.staff-board{padding:13px!important}
+  html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-footer{padding:13px 16px!important}
+}
+@media(prefers-reduced-motion:reduce){html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut{transition:none!important}}
+/* 5: Inputs, task filters and small collapsible controls must not inherit white/blue. */
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content #wp73-legacy-wrap :is(input,select,textarea){
+  color:#f0f4ee!important;background:#0e191e!important;
+  border:1px solid #56675c!important;border-radius:10px!important;
+  box-shadow:none!important;min-height:44px!important;font-size:14px!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content :is(input,textarea)::placeholder{
+  color:#b4c6be!important;opacity:1!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content select option{
+  color:#f0f4ee!important;background:#152025!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp74-date-option>summary,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp74-map-option>summary{
+  min-height:44px!important;background:#24302e!important;color:#e9d49f!important;
+  border:1px solid #61705f!important;border-radius:10px!important;
+  display:flex!important;align-items:center!important;gap:8px!important;
+  padding:12px 14px!important;font-size:13px!important;font-weight:700!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp74-date-option>summary span,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode #wp53 #wp74-map-option>summary span{color:#f2daa2!important}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content .board-description{
+  color:#c8d6cd!important;line-height:1.55!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content #wp73-legacy-wrap :is(.kicker,.staff-search-label,.staff-select-label){
+  color:#e9c77f!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content #wp73-legacy-wrap :is(.quick-chip,.btn-light){
+  background:#28352f!important;color:#f0e9da!important;
+  border:1px solid #6c705d!important;
+}
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content #wp73-legacy-wrap .quick-chip.active,
+html body.bs94-ui.bs91-worker-layout.wp53-worker-mode .staff-content #wp73-legacy-wrap .quick-chip[aria-pressed="true"]{
+  background:#51402b!important;color:#fce3ad!important;border-color:#c49a55!important;
+}

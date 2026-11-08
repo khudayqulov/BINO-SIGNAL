@@ -1,0 +1,76 @@
+# Environment and secrets
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.ssh/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Node.js
+node_modules/
+dist/
+build/
+
+# Private runtime data
+data/
+uploads/
+proofs/
+logs/
+backups/
+.bino-security-backups/
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.bak
+*.bak.*
+*.backup
+*.zip
+*.tar
+*.tar.gz
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# BINO_SIGNAL_EXTRA_PROTECTION
+
+# Server backups and runtime
+/.backups/
+/runtime/
+*.bak_security_*
+*.bak_*
+*.backup_*
+*.old
+*.orig
+
+# Credentials and certificates
+*.crt
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+
+# Server-generated files
+*.pid
+*.sock
+*.sqlite-journal

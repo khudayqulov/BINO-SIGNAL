@@ -1,0 +1,60 @@
+/* BINO SIGNAL v72: clearer role-based navigation, comfortable legibility, compact cards. */
+:root {--bs72-accent:#8aa8fb; --bs72-soft:#a3b8dd;}
+.staff-page .bs72-nav-finder{margin:-10px 0 0;padding:0 3px;}
+.staff-page .bs72-nav-finder[hidden], .staff-page .bs72-quick[hidden]{display:none!important;}
+.staff-page #bs72-menu-search{background:#111927;border:1px solid #41546a;color:#ecf2ff;border-radius:12px;width:100%;padding:11px 12px;min-height:44px;font-size:14px;}
+.staff-page #bs72-menu-search:focus-visible{outline:2px solid #9bb8fd;outline-offset:2px;}
+.staff-page .sidebar-tab.bs72-filter-hidden{display:none!important;}
+.staff-page .bs72-empty{font-size:13px;color:#d1daec;padding:8px 10px;}
+.staff-page .bs72-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#192536;border:1px solid #3b5069;border-radius:16px;padding:11px 13px;margin-bottom:20px;}
+.staff-page .bs72-quick strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aac5ea;margin-right:10px;}
+.staff-page .bs72-quick-btn{min-height:40px;border:1px solid #47637c;background:#25354a;color:#eff6ff;border-radius:10px;padding:8px 13px;font-weight:700;font-size:12px;}
+.staff-page .bs72-quick-btn:hover{background:#334963;border-color:#83a8e6;}
+.staff-page .bs72-quick-btn[hidden]{display:none!important;}
+.staff-page .bs72-quick-btn:focus-visible{outline:2px solid #c0d4ff;outline-offset:2px;}
+/* Harmonize very tall cards and avoid truncated form labels. */
+.staff-page .staff-content .bs41-card,.staff-page .staff-content .smart63-card{min-width:0;}
+.staff-page .staff-content button,.staff-page .staff-content select{touch-action:manipulation;}
+.staff-page .staff-content input,.staff-page .staff-content textarea,.staff-page .staff-content select{font-size:max(14px,1rem);}
+.staff-page .staff-content :is(.bs41-hero,.wp53-hero){box-shadow:none;}
+.staff-page .staff-content :is(.bs41-map-row-text small,.staff-address,.issue-location-v71){line-height:1.45;}
+/* Transparent legend prevents mistaking all rows for GPS pins. */
+.bs72-map-note{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px;font-size:12px;color:#d9e5f5;background:#1b2b3b;border:1px solid #41556e;border-radius:14px;padding:11px 15px;margin:0 0 13px;}
+.bs72-map-note span{white-space:nowrap;}
+.bs72-location-warning{color:#ffcf9f;background:#48301e70;padding:10px 12px;border:1px solid #926b46;border-radius:10px;font-size:13px;}
+#bs41-map-count{white-space:normal;line-height:1.45;}
+#bs41-map-list .bs41-map-row{min-height:60px;}
+#bs41-map-list .bs41-map-row-text small{font-size:12px;}
+/* Public navigation with clear verbs. */
+.topnav{flex-wrap:wrap;gap:6px;}
+.topnav .navbtn{min-height:41px;border-radius:11px;white-space:nowrap;}
+.issue-location-v71{font-weight:750;letter-spacing:0;overflow-wrap:anywhere;}
+@media(max-width:760px){
+ .staff-page .bs72-quick{padding:10px;gap:7px;}
+ .staff-page .bs72-quick strong{width:100%;}
+ .staff-page .bs72-quick-btn{flex:1 0 auto;}
+ .staff-page .bs72-nav-finder{margin:0;}
+ .staff-page #worker-tabs:not([hidden]){flex-direction:column;max-height:320px;overflow:auto;}
+ .staff-page #worker-tabs .sidebar-tab{justify-content:flex-start;width:100%;min-height:43px;}
+ .bs72-map-note span{white-space:normal;}
+ .bs41-map-layout{grid-template-columns:minmax(0,1fr)!important;}
+ .bs41-map-surface{min-height:320px!important;}
+ #bs41-city-map{height:350px;}
+ .topnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+ .topnav .navbtn{flex:0 0 auto;min-height:44px;font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce){.staff-page .bs72-quick-btn{transition:none!important;}}
+
+.bs72-map-edit{margin:12px 0;display:grid;gap:10px;border:1px solid #576d86;border-radius:14px;padding:14px;background:#1d293a;}
+.bs72-map-edit label{display:grid;gap:6px;color:#c7d9ee;font-size:12px;font-weight:700;}
+.bs72-map-edit :is(input,textarea){width:100%;border-radius:9px;padding:10px;border:1px solid #54667a;background:#0d1928;color:#f5f8ff;font:inherit;font-size:14px;min-width:0;}
+.bs72-coord-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.bs72-pick-status{color:#d0dfef;font-size:12px;}
+
+/* Clear, consistent admin/worker card layout without changing forms or permissions. */
+.staff-page :is(.bs41-card,.bs41-map-side,.smart63-card,.wp53-pane,.staff-board){border-radius:17px!important;}
+.staff-page :is(.bs41-card,.bs41-map-side,.smart63-card,.wp53-pane){border-color:#3a4a5e!important;}
+.staff-page .bs41-cardhead h3{font-weight:750;}
+.staff-page :is(.bs41-button,.wp53-btn,.smart63-button){min-height:42px;}
+.staff-page .staff-content label{line-height:1.4;}
+.staff-page .sidebar-tab:focus-visible{outline:2px solid #c2d6fc;outline-offset:2px;}

@@ -1,0 +1,204 @@
+/* BINO SIGNAL v30 • Sidebar stays visible + distinct lifecycle colors.
+   Gold = brand/action; green = resolved; amber = in progress; red = rejected. */
+:root {
+  --bs30-gold: #7950bf;
+  --bs30-gold-light: #ceb8f4;
+  --bs30-forest: #11182b;
+  --bs30-resolved: #203672;
+  --bs30-active: #421393;
+  --bs30-rejected: #b33840;
+}
+
+/* Desktop: sidebar stays in sight while only the right-hand document scrolls.
+   If navigation itself is too tall it independently scrolls instead of being cut off. */
+@media (min-width:731px) {
+  .staff-page .staff-workspace {
+    align-items: stretch;
+  }
+  .staff-page .staff-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #685190 #182037;
+    z-index: 40;
+    box-sizing: border-box;
+  }
+  .staff-page .staff-sidebar::-webkit-scrollbar { width: 7px; }
+  .staff-page .staff-sidebar::-webkit-scrollbar-thumb { background: #6d5695; border-radius: 12px; }
+  .staff-page .staff-sidebar::-webkit-scrollbar-track { background: #182037; }
+}
+
+/* Gold City palette: warm gold in a restrained emerald frame. */
+.staff-page .staff-sidebar,
+html:not([data-theme="dark"]) .staff-page .staff-sidebar {
+  background: linear-gradient(169deg, #19223b 0%, #151e35 49%, #141a2a 100%);
+  border-right: 1px solid #8763c656;
+  box-shadow: 4px 0 22px #080d1a17;
+}
+.staff-page .staff-brand { border-bottom-color: #9770db36; }
+.staff-page .staff-brand-icon {
+  background: linear-gradient(140deg, #b797ee25, #5b359c20);
+  border-color: #8d6aca;
+  color: #b392ed;
+}
+.staff-page .staff-brand em { color: #a47aee; }
+.staff-page .staff-identity {
+  background: linear-gradient(110deg, #b797ed19, #ffffff07);
+  border: 1px solid #9a79d342;
+}
+.staff-page .staff-identity-icon { background: #ac8ce440; color: #c4aaf2; }
+.staff-page .sidebar-subtitle { color: #ac92d9; }
+.staff-page .sidebar-tab { color: #dfe2eb; }
+.staff-page .sidebar-tab:not(.is-active):hover,
+.staff-page .sidebar-tab:not(.is-active):focus-visible {
+  background: #b896f21c;
+  color: #d2bcf7;
+}
+.staff-page .sidebar-tab.is-active,
+html:not([data-theme="dark"]) .staff-page .sidebar-tab.is-active {
+  background: linear-gradient(110deg, #c3a7f3, #855ccb);
+  color: #1f2534;
+  box-shadow: inset 0 1px #e1daed, 0 5px 16px #0000001c;
+}
+.staff-page .sidebar-tab .sidebar-count {
+  background: #a079e21c;
+  color: #cdb8f2;
+}
+.staff-page .sidebar-tab.is-active .sidebar-count {
+  color: #252934;
+  background: #3c2c5820;
+}
+.staff-page .sidebar-tab:focus-visible { outline: 2px solid #b592f2; outline-offset: -2px; }
+.staff-page .online-dot { background: #6583d4; box-shadow: 0 0 0 3px #6583d41c; }
+
+/* Warmer, unified daylight panel colors; no washed-out text. */
+html:not([data-theme="dark"]) .staff-page .staff-topbar {
+  background: #fbfafd;
+  border-bottom: 1px solid #c7b8e0;
+}
+html:not([data-theme="dark"]) .staff-page .staff-board,
+html:not([data-theme="dark"]) .staff-page .staff-content .stat,
+html:not([data-theme="dark"]) .staff-page .staff-content .panel-detail {
+  border-color: #d4c9e7;
+  background: #fcfcfd;
+  box-shadow: 0 13px 32px #2e16580a;
+}
+html:not([data-theme="dark"]) .staff-page .staff-intro {
+  background: linear-gradient(115deg,#17203b,#2f3a59 72%,#443164);
+  border: 1px solid #936ed271;
+}
+html:not([data-theme="dark"]) .staff-page .staff-intro h2,
+html:not([data-theme="dark"]) .staff-page .staff-intro p { color: #eae6f2; }
+html:not([data-theme="dark"]) .staff-page .staff-content .stat { border-top: 3px solid #855ccc; }
+html:not([data-theme="dark"]) .staff-page .btn-gold { background: linear-gradient(105deg,#c2a6f3,#7a4ec6); color:#242936; }
+
+/* Lifecycle labels: status, NOT priority. The class .badge.high is untouched. */
+.badge[data-status="RESOLVED"],
+.task-state[data-status="RESOLVED"],
+.my-report-compact-status[data-status="RESOLVED"] {
+  background: #dfe3ef;
+  color: #1a2c5f;
+  border: 1px solid #97a6d0;
+}
+.badge[data-status="REJECTED"],
+.task-state[data-status="REJECTED"],
+.my-report-compact-status[data-status="REJECTED"] {
+  background: #ffe3e3;
+  color: #9f2534;
+  border: 1px solid #e7a0a5;
+}
+.badge[data-status="IN_PROGRESS"],
+.task-state[data-status="IN_PROGRESS"],
+.my-report-compact-status[data-status="IN_PROGRESS"] {
+  background: #d4c0f7;
+  color: #360f79;
+  border: 1px solid #a077e7;
+}
+.badge[data-status="RESOLVED"], .badge[data-status="REJECTED"],
+.badge[data-status="IN_PROGRESS"] { font-weight: 850; }
+
+/* Colored edge cues in staff/administrator task lists and public requests. */
+.staff-page .staff-content .worker-task[data-status="RESOLVED"],
+.issue-card[data-status="RESOLVED"] { border-left: 4px solid #3d579f; }
+.staff-page .staff-content .worker-task[data-status="REJECTED"],
+.issue-card[data-status="REJECTED"] { border-left: 4px solid #c8494f; }
+.staff-page .staff-content .worker-task[data-status="IN_PROGRESS"],
+.issue-card[data-status="IN_PROGRESS"] { border-left: 4px solid #753cd7; }
+.staff-page .staff-content .worker-task[data-status="RESOLVED"].selected { border-left-color: #1d3883; }
+.staff-page .staff-content .worker-task[data-status="REJECTED"].selected { border-left-color: #aa2e3a; }
+.staff-page .staff-content .worker-task[data-status="IN_PROGRESS"].selected { border-left-color: #521bb2; }
+.my-report-compact[data-status="RESOLVED"] { box-shadow: inset 4px 0 #415ba2; }
+.my-report-compact[data-status="REJECTED"] { box-shadow: inset 4px 0 #ce4c51; }
+.my-report-compact[data-status="IN_PROGRESS"] { box-shadow: inset 4px 0 #7743d1; }
+
+/* Preserve readability in dark mode; active tab remains gold. */
+html[data-theme="dark"] .badge[data-status="RESOLVED"],
+html[data-theme="dark"] .task-state[data-status="RESOLVED"],
+html[data-theme="dark"] .my-report-compact-status[data-status="RESOLVED"] {
+  background: #19223b;
+  color: #a2b5ea;
+  border-color: #374878;
+}
+html[data-theme="dark"] .badge[data-status="REJECTED"],
+html[data-theme="dark"] .task-state[data-status="REJECTED"],
+html[data-theme="dark"] .my-report-compact-status[data-status="REJECTED"] {
+  background: #49262c;
+  color: #ffacb1;
+  border-color: #8c4750;
+}
+html[data-theme="dark"] .badge[data-status="IN_PROGRESS"],
+html[data-theme="dark"] .task-state[data-status="IN_PROGRESS"],
+html[data-theme="dark"] .my-report-compact-status[data-status="IN_PROGRESS"] {
+  background: #2d1d48;
+  color: #bd9df3;
+  border-color: #593892;
+}
+
+/* Small screens: keep a compact horizontal navigation at the top,
+   rather than taking up the entire viewport as a fixed full-height sidebar. */
+@media (max-width:730px) {
+  .staff-page .staff-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 10px 12px 12px;
+    gap: 8px;
+    overflow: visible;
+    box-shadow: 0 7px 18px #090e1b35;
+  }
+  .staff-page .staff-brand { padding: 0 0 6px; }
+  .staff-page .sidebar-navigation {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+    padding-bottom: 3px;
+  }
+  .staff-page .sidebar-tab {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 39px;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .staff-page .staff-topbar { padding: 13px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .staff-page .staff-sidebar,
+  .staff-page .sidebar-tab { scroll-behavior: auto; }
+}

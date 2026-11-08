@@ -1,0 +1,233 @@
+/* BINO SIGNAL v58 — ADMIN NIGHT CONSOLE
+   High-contrast, low-glare dark UI for admin only.
+   No changes to Worker role or backend.
+*/
+:root { --a58-bg:#10151d; --a58-card:#1b2632; --a58-panel:#1d2835;
+  --a58-deep:#111b27; --a58-border:#344858; --a58-bright:#f0f5f8;
+  --a58-secondary:#becbd6; --a58-faint:#9caebf; --a58-sky:#a4cdd6;
+  --a58-peach:#ddb0a6; }
+
+/* A visible dashboard gets an explicit admin class when the admin is authenticated. */
+html body.staff-page #wp53.wp53-admin-mode {
+  --wp-ink:var(--a58-bright);--wp-muted:var(--a58-secondary);
+  --wp-border:var(--a58-border);--wp-surface:var(--a58-panel);
+  color:var(--a58-bright)!important;
+  margin-bottom:26px;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero {
+  min-height:228px!important;
+  padding:clamp(23px,3vw,36px)!important;
+  border-radius:18px!important;
+  border:1px solid #465568!important;
+  background:linear-gradient(123deg,#222c3a 0%,#1b303b 55%,#223947 100%)!important;
+  box-shadow:0 14px 45px #03081035!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero::before {
+  opacity:1!important;
+  background:linear-gradient(90deg,transparent 0%,#203b4c23 70%),
+    repeating-linear-gradient(90deg,transparent 0 49px,#a7c8d20b 49px 50px),
+    repeating-linear-gradient(0deg,transparent 0 49px,#a7c8d20b 49px 50px)!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-eyebrow {
+  color:#b5d9e3!important;font-size:10px!important;letter-spacing:.2em!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-signal {
+  background:#a4cdd6!important;box-shadow:0 0 0 4px #a4cdd61f!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero h2 {
+  color:#f3f7fc!important;letter-spacing:-.055em!important;
+  font-size:clamp(31px,3.8vw,54px)!important;line-height:1.11!important;
+  margin:22px 0 10px!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero h2 span {color:#d9aaa1!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero p {
+  color:#c7d3df!important;max-width:570px;font-size:13px!important;
+}
+/* Replace the old luminous radar circles with an architectural status emblem. */
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero-deco {
+  flex:0 0 180px!important;width:180px!important;
+  border-left:1px solid #bfd8e226!important;
+  position:relative!important;
+  display:flex!important;flex-direction:column!important;gap:13px;
+  align-items:center!important;justify-content:center!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero-deco::before {
+  content:'⌘';width:84px;height:84px;display:grid;place-items:center;
+  font:500 48px/1 system-ui,sans-serif;color:#bfdde6!important;
+  background:#263d4d!important;border:1px solid #60808d!important;
+  border-radius:18px;box-shadow:inset 0 1px 0 #c9e4e512;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero-deco .wp53-wave,
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero-deco .wp53-ring {
+  display:none!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-hero-deco small {
+  position:static!important;letter-spacing:.16em!important;
+  color:#b8cedb!important;font-size:10px!important;line-height:1.6!important;
+}
+html body.staff-page #wp53.wp53-admin-mode :is(.wp53-cta,.wp53-ghost) {
+  min-height:43px!important;border-radius:10px!important;
+  font-size:12px!important;box-shadow:none!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-cta {
+  background:#bad8df!important;border:1px solid #d0e7ed!important;color:#182935!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-ghost {
+  background:#2d4050!important;border:1px solid #637b8b!important;color:#e6f0f5!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics {
+  gap:13px!important;margin:18px 0 19px!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article {
+  border-radius:14px!important;background:#1c2734!important;
+  border:1px solid #394b5b!important;box-shadow:none!important;
+  padding:20px 20px 19px!important;min-height:159px!important;
+  gap:8px!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article::before {
+  top:16px!important;bottom:16px!important;right:auto!important;
+  left:0!important;height:auto!important;width:3px!important;
+  background:#9bcad5!important;border-radius:3px!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article:nth-child(2)::before {background:#c0aab9!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article:nth-child(3)::before {background:#99bcb7!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article:nth-child(4)::before {background:#b0add0!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metric-ico {
+  display:grid!important;place-items:center!important;
+  width:38px;height:38px;background:#2b4050!important;
+  color:#b3d9e1!important;border:1px solid #486273!important;
+  border-radius:10px!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article small {color:#b6c8d7!important;font-size:12px!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article strong {color:#eff5fa!important;font-size:33px!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article em {color:#99adbf!important;font-size:11px!important}
+
+/* Body panels: complete dark treatment, not white rectangles on a dark frame. */
+html body.staff-page #wp53.wp53-admin-mode .wp53-sections {gap:16px!important;margin-bottom:16px!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-pane {
+  background:#1c2734!important;color:#edf3f7!important;
+  border:1px solid #374959!important;border-radius:16px!important;
+  box-shadow:none!important;padding:clamp(18px,2.4vw,27px)!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-tag {color:#b7dce3!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-card-head {margin-bottom:21px!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-card-head h3 {color:#f0f5fa!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-card-head p {color:#b4c5d4!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-card-symbol {color:#607183!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-label {color:#c5d4df!important}
+html body.staff-page #wp53.wp53-admin-mode :is(input,select,textarea) {
+  min-height:45px;background:#111c29!important;border:1px solid #41586b!important;
+  border-radius:10px!important;color:#eef5fb!important;box-shadow:none!important;
+  color-scheme:dark;
+}
+html body.staff-page #wp53.wp53-admin-mode :is(input,textarea)::placeholder {color:#a2b5c6!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-task-info {
+  background:#243446!important;border:1px solid #3c5669!important;
+  border-left:3px solid #97c6d0!important;border-radius:10px!important;
+  color:#dbe7ee!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-task-info strong {color:#f0f5fb!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-task-info small {color:#b6cada!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-status-line span {
+  background:#315066!important;color:#d9edf4!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-btn {
+  background:#446879!important;color:#f4fafc!important;
+  border:1px solid #749baa!important;border-radius:10px!important;
+  box-shadow:none!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-muted-btn {
+  background:#293c4c!important;color:#d9e9f0!important;border-color:#4c6c7b!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-alert {
+  background:#6c4a50!important;color:#ffe9e8!important;border-color:#a47276!important;
+}
+html body.staff-page #wp53.wp53-admin-mode :is(.wp53-text-btn,.wp53-link) {
+  color:#b2dbe6!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-message {color:#b5d9e4!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-error {color:#ffc3b8!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-day {border-color:#364a5c!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-day-name {color:#c9d9e7!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-empty {color:#b2c0d0!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-plan-chip {
+  background:#2b4052!important;border:1px solid #4b687c!important;color:#dbedf4!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-photo {
+  background:#111b29!important;border-color:#3d5266!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-photo strong {color:#b9d5e1!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-foot {color:#a6b9c9!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-help-row {
+  background:#283a4b!important;color:#d4e3ed!important;border:1px solid #3d5567!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-subhead {color:#f0f5fa!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-chat {
+  background:#111e2b!important;border:1px solid #3a5063!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-bubble {
+  background:#293c4d!important;border:1px solid #476073!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-bubble.mine {
+  background:#2b4855!important;border-color:#567f8d!important;
+}
+html body.staff-page #wp53.wp53-admin-mode .wp53-bubble small {color:#b4dbe6!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-bubble p {color:#e1ecf4!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-admin-help {border-color:#3b4f62!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-admin-help strong {color:#eef4fa!important}
+html body.staff-page #wp53.wp53-admin-mode .wp53-admin-help p {color:#b9cbd9!important}
+
+/* Control center, analytics and other admin cards: retain readability at reduced brightness. */
+html body.staff-page:not(.wp53-worker-mode) :is(
+ #admin-command-workspace,#admin-map-workspace,#admin-control-workspace,
+ #admin-settings-workspace,#admin-analytics-workspace,#admin-employees-workspace,
+ #admin-onboard-workspace,#dispatch-workspace,#admin-brigades-workspace,
+ #directory-review-workspace) {
+  color:#e8f0f6!important;
+}
+html body.staff-page:not(.wp53-worker-mode) .staff-intro {
+  background:#202d39!important;border:1px solid #3b5365!important;
+  border-radius:15px!important;box-shadow:none!important;
+}
+html body.staff-page:not(.wp53-worker-mode) .staff-intro::before {display:none!important}
+html body.staff-page:not(.wp53-worker-mode) .staff-intro h2 {color:#eef6fa!important}
+html body.staff-page:not(.wp53-worker-mode) .staff-intro p {color:#bdcbd7!important}
+html body.staff-page:not(.wp53-worker-mode) .intro-icon {color:#8ebdca66!important}
+html body.staff-page:not(.wp53-worker-mode) :is(.bs41-card,.bs41-metric,.bs41-shortcut,.v39-analytics-card,.directory-workspace,.onboard-card,.dispatch-card) {
+  background:#1e2a38!important;border-color:#3b5064!important;
+  color:#ecf3f8!important;box-shadow:none!important;
+}
+html body.staff-page:not(.wp53-worker-mode) :is(.bs41-card,.onboard-card,.dispatch-card) :is(h2,h3,h4) {color:#ecf3f8!important}
+html body.staff-page:not(.wp53-worker-mode) :is(.bs41-card,.directory-workspace,.onboard-card,.dispatch-card) p {color:#becddb!important}
+
+/* Preserve real hidden states, including when the old v57 mobile rule sets display:block. */
+html body.staff-page .staff-workspace.hidden,
+html body.staff-page #wp53.wp53-admin-mode[hidden],
+html body.staff-page #wp53.wp53-admin-mode [hidden] {display:none!important}
+html body.staff-page #wp53.wp53-admin-mode :is(a,button,input,select,textarea):focus-visible {
+  outline:2px solid #b4dfe7!important;outline-offset:3px!important;
+}
+@media(max-width:1100px){
+ html body.staff-page #wp53.wp53-admin-mode .wp53-metrics {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-sections {grid-template-columns:1fr!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-lower {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ html body.staff-page #wp53.wp53-admin-mode .wp53-hero {padding:22px!important;min-height:0!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-hero-deco {display:none!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-lower {grid-template-columns:1fr!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-pane {padding:18px!important}
+}
+@media(max-width:440px){
+ html body.staff-page #wp53.wp53-admin-mode .wp53-metrics {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article {padding:15px!important;min-height:150px!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-metrics article strong {font-size:27px!important}
+ html body.staff-page #wp53.wp53-admin-mode .wp53-actions-grid {grid-template-columns:1fr!important}
+ html body.staff-page #wp53.wp53-admin-mode :is(.wp53-cta,.wp53-ghost) {width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+ html body.staff-page #wp53.wp53-admin-mode *,html body.staff-page #wp53.wp53-admin-mode *::before {transition:none!important;animation:none!important}
+}
+
+/* Admin home already has a dedicated operations header, so avoid duplicate welcome banners. */
+html body.staff-page:not(.wp53-worker-mode) .staff-content > .staff-intro {display:none!important}

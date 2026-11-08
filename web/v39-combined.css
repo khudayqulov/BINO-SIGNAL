@@ -1,0 +1,55 @@
+/* GOLD NIGHT v39: private notifications, cabinet filters and admin charts. */
+.citizen-v39-panel,.v39-analytics{margin:16px 0 26px;padding:clamp(18px,2.4vw,28px);background:linear-gradient(133deg,#151a27,#0d101a);border:1px solid rgba(132,86,211,.34);border-radius:24px;color:#e5e0ef;box-shadow:0 14px 42px rgba(0,0,0,.29),0 0 37px rgba(110,58,199,.10)}
+.v39-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:17px}
+.v39-panel-heading h2{margin:6px 0;color:#b494ec;font-size:clamp(20px,2.5vw,28px)}
+.v39-panel-heading p{color:#b6bccb;margin:4px 0 0;font-size:14px}
+.v39-count{display:inline-flex;vertical-align:middle;padding:2px 8px;font-size:13px;background:#7f54ca;color:#141218;border-radius:99px}
+.v39-notification-list{max-height:360px;overflow:auto;display:grid;gap:9px}
+.v39-notice{display:flex;gap:13px;align-items:center;flex-wrap:wrap;background:#0d1221;border:1px solid #323849;border-radius:16px;padding:13px 15px}
+.v39-notice.is-unread{border-color:#835fc1;background:linear-gradient(105deg,#252933,#161a27);box-shadow:inset 3px 0 #8e66d4}
+.v39-notice-icon{font-size:23px}.v39-notice-copy{min-width:160px;flex:1;display:grid;gap:5px}
+.v39-notice-copy strong{font-size:14px;font-weight:600;color:#e1daed;overflow-wrap:anywhere}
+.v39-notice-copy small,.v39-activity-item small{font-size:12px;color:#b3b9c9}
+.v39-notice-actions{display:flex;gap:6px}.v39-notice-actions .btn{padding:7px 10px;font-size:12px;min-height:34px}
+.v39-empty{color:#b4b9c9;padding:15px}
+.v39-activity{border-top:1px solid #3b4152;margin-top:16px;padding-top:15px;color:#baa0e6}
+.v39-activity summary{cursor:pointer;font-weight:700}.v39-activity-list{padding:0 0 0 22px;max-height:440px;overflow:auto}
+.v39-activity-item{padding:9px 3px 9px 8px;border-bottom:1px solid #2e3443;line-height:1.4}
+.v39-activity-item strong,.v39-activity-item small{display:block}.v39-activity-item p{color:#dcd7e5;margin:4px 0;overflow-wrap:anywhere}
+.v39-my-filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.v39-my-filters label{display:flex;align-items:center;gap:8px;color:#b79fe1}
+.v39-my-filters input,.v39-my-filters select,.v39-analytics select{width:min(100%,350px);border:1px solid #4b5369;border-radius:10px;padding:10px;background:#111522;color:#e8e2f1;font-size:15px}
+.v39-my-filters small{color:#b3b9c9}.v39-analytics-actions{display:flex;align-items:center;gap:12px}
+.v39-analytics-actions label{display:flex;align-items:center;gap:8px}.v39-analytics-actions select{width:auto}
+.v39-analytics-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.v39-analytic-stat{background:#0c1120;border:1px solid #454d62;padding:19px 13px;border-radius:17px;display:grid;gap:8px}
+.v39-analytic-stat small{color:#b6bccb}.v39-analytic-stat strong{color:#ad89eb;font-size:clamp(18px,2.1vw,28px);overflow-wrap:anywhere}
+.v39-analytics-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.v39-analytics-card{min-width:0;border:1px solid #42495c;border-radius:18px;background:#111625;padding:18px}
+.v39-analytics-card h3{color:#bea1f0;margin:0 0 17px}
+.v39-chart{height:180px;display:flex;align-items:stretch;gap:2px;border-bottom:1px solid #5e6884;overflow:hidden}
+.v39-trend-day{flex:1;min-width:2px;display:flex;align-items:flex-end}
+.v39-trend-bars{height:100%;width:100%;display:flex;align-items:flex-end;gap:1px}
+.v39-trend-bars i{flex:1;display:block;min-width:1px;border-radius:4px 4px 0 0}
+.v39-bar-created{background:#875bd3}.v39-bar-closed{background:#6f85c1}
+.v39-legend,.v39-method-note{font-size:12px;color:#b4b9c9;margin-top:13px}
+.v39-meter-row{margin:11px 0}.v39-meter-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#d7cbec}
+.v39-meter-track{background:#2e3443;height:8px;border-radius:99px;margin-top:7px;overflow:hidden}
+.v39-meter-track i{display:block;height:100%;background:linear-gradient(90deg,#6844a5,#a07cde);border-radius:99px;transition:width .4s ease}
+.v39-worker-line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #363d4f}
+.v39-worker-line div{display:grid;gap:5px}.v39-worker-line small{font-size:12px;color:#b1b7c9}.v39-worker-line span{font-size:12px;color:#b292e9}
+@media(max-width:980px){.v39-analytics-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.v39-analytics-layout{grid-template-columns:1fr}}
+@media(max-width:580px){.v39-analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.v39-analytic-stat{padding:12px}.v39-panel-heading{align-items:flex-start}.v39-notice-actions{width:100%;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.v39-meter-track i{transition:none}}
+/* Same subtle living gold aura as v31: does not animate if reduced motion. */
+@media(prefers-reduced-motion:no-preference){
+  .citizen-v39-panel,.v39-analytics{animation:v39-gold-aura 8s ease-in-out infinite alternate}
+  .v39-notice,.v39-analytic-stat,.v39-analytics-card{transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease}
+  .v39-notice:hover,.v39-analytic-stat:hover,.v39-analytics-card:hover{border-color:#7755b1;box-shadow:0 5px 25px rgba(116,67,199,.11);transform:translateY(-2px)}
+}
+@keyframes v39-gold-aura{
+  from{box-shadow:0 14px 42px rgba(0,0,0,.30),0 0 15px rgba(110,58,199,.06)}
+  to{box-shadow:0 14px 42px rgba(0,0,0,.29),0 0 37px rgba(110,58,199,.17)}
+}
+
+.v39-nav-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;background:#875bd3;color:#151822;font-weight:800;border-radius:999px;font-size:10px;vertical-align:middle;margin-left:3px}

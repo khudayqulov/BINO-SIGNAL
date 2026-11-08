@@ -1,0 +1,335 @@
+#bs-moderation-button[hidden] {
+    display: none !important;
+}
+
+.bs-moderation-dialog {
+    width: min(1000px, 96vw);
+    max-height: 90dvh;
+    padding: 20px;
+    box-sizing: border-box;
+    border: 1px solid #c5a45a;
+    border-radius: 18px;
+    background: #171c25;
+    color: #f5f2ea;
+    box-shadow: 0 20px 80px #0009;
+    z-index: 2147482000;
+}
+
+.bs-moderation-dialog::backdrop {
+    background: #000b;
+}
+
+.bs-mod-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bs-mod-top h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.bs-moderation-dialog button {
+    padding: 10px;
+    border: 1px solid #b69a53;
+    border-radius: 10px;
+    background: #29313d;
+    color: #fff;
+    cursor: pointer;
+}
+
+.bs-mod-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 15px;
+}
+
+.bs-mod-list,
+.bs-mod-detail {
+    max-height: 60dvh;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 12px;
+}
+
+.bs-mod-list {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+}
+
+.bs-mod-list button {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.bs-mod-detail {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bs-mod-detail img {
+    display: block;
+    max-width: 100%;
+    max-height: 320px;
+    margin: 15px auto;
+    object-fit: contain;
+}
+
+@media (max-width: 650px) {
+    .bs-mod-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bs-mod-list {
+        max-height: 28dvh;
+    }
+
+    .bs-mod-detail {
+        max-height: 40dvh;
+    }
+}
+
+
+/* BINO_MODERATION_ACTIONS_V3353 */
+
+.bs-mod-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px solid #8d7543;
+    border-radius: 14px;
+    background: #202732;
+}
+
+.bs-mod-actions h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.bs-mod-actions label {
+    display: grid;
+    gap: 8px;
+}
+
+.bs-mod-actions textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #8d7543;
+    border-radius: 9px;
+    background: #151b24;
+    color: #fff;
+    resize: vertical;
+    font: inherit;
+}
+
+.bs-mod-action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bs-mod-action-buttons button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.bs-mod-actions p {
+    margin: 0;
+    white-space: normal;
+}
+
+
+/* BINO_PUBLIC_DRAFT_EDITOR_V3366 */
+
+.bs-public-draft {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #b59a56;
+    border-radius: 15px;
+    background: #1e2631;
+}
+
+.bs-public-draft h3,
+.bs-public-draft h4 {
+    margin: 0;
+}
+
+.bs-public-draft p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.bs-public-draft-form {
+    display: grid;
+    gap: 14px;
+}
+
+.bs-public-draft-form > label {
+    display: grid;
+    gap: 7px;
+}
+
+.bs-public-draft input:not([type="checkbox"]),
+.bs-public-draft textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #786b52;
+    border-radius: 10px;
+    background: #121820;
+    color: #fff;
+    font: inherit;
+}
+
+.bs-public-draft textarea {
+    resize: vertical;
+}
+
+.bs-public-draft-preview {
+    padding: 14px;
+    border: 1px solid #454e5a;
+    border-radius: 12px;
+    background: #141b24;
+    color: #eee;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.bs-public-draft-confirm {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+}
+
+.bs-public-draft-confirm input {
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.bs-public-draft button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* BINO_PUBLIC_PHOTO_EDITOR_V3374 */
+
+.bs-public-photo-editor {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #b59a56;
+    border-radius: 15px;
+    background: #1e2631;
+}
+
+.bs-public-photo-editor h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.bs-public-photo-editor p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.bs-public-photo-form {
+    display: grid;
+    gap: 14px;
+}
+
+.bs-public-photo-form > label {
+    display: grid;
+    gap: 8px;
+}
+
+.bs-public-photo-form input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #786b52;
+    border-radius: 10px;
+    background: #121820;
+    color: #fff;
+}
+
+.bs-public-photo-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 340px;
+    margin: 0 auto;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.bs-public-photo-preview[hidden] {
+    display: none !important;
+}
+
+.bs-public-photo-confirm {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.bs-public-photo-confirm input {
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.bs-public-photo-editor button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* BINO_FINAL_REVIEW_CONTROLS_V1 */
+.bs-photo-approval { display:grid; gap:12px; margin-top:18px; padding:16px; border:1px solid #b59a56; border-radius:14px; background:#1e2631; }
+.bs-photo-approval h3, .bs-photo-approval p { margin:0; }
+.bs-photo-approval button:disabled { opacity:.45; cursor:not-allowed; }
+
+
+/* BINO_QA_QUICK_NAV_V2 */
+.bs-qa-quick-nav {
+    position: sticky;
+    top: -12px;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 9px 0;
+    margin-bottom: 12px;
+    background: #171c25;
+    border-bottom: 1px solid #665938;
+    white-space: normal;
+}
+.bs-qa-quick-nav button {
+    flex: 1 1 auto;
+    padding: 8px 9px;
+    font-size: 14px;
+}
+.bs-mod-detail section {
+    scroll-margin-top: 70px;
+}
+
+/* BINO_PUBLIC_TEXT_REVIEW_UI_V3 */
+.bs-public-draft .bs-mod-action-buttons button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* BINO_RELEASE_GATE_UI_V4 */
+.bs-release-preflight { display:grid; gap:12px; padding:16px; margin-top:18px; background:#1e2631; border:1px solid #b59a56; border-radius:15px; }
+.bs-release-preflight h3,.bs-release-preflight p { margin:0; }
+.bs-release-preflight-result { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; padding:12px; background:#121820; border-radius:12px; }
+.bs-release-preflight button { border:1px solid #b59a56; border-radius:10px; padding:10px; color:#eee; background:#283241; cursor:pointer; }
+.bs-release-preflight button:disabled { cursor:wait; opacity:.6; }

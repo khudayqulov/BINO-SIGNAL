@@ -1,0 +1,43 @@
+/* BINO SIGNAL v23: clear public/private stats, specialty badge and safer offboarding */
+.work-direction{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;background:#b498e440;color:#502f89;border:1px solid #8c6dc266;border-radius:999px;font-size:12px;font-weight:750;line-height:1.5;overflow-wrap:anywhere;max-width:100%;margin-top:7px}
+.v23-direction-large{margin:0 0 18px;font-size:14px;border-radius:14px}
+.employee-scorebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px;align-items:stretch}
+.employee-scorebar>div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;background:var(--bg,#f1f3f7);border:1px solid var(--line,#d5d9e2);min-width:0}
+.employee-scorebar span{font-size:11px;font-weight:700;color:var(--muted,#5d6884);line-height:1.4}.employee-scorebar strong{font-size:clamp(15px,2vw,23px);color:#6842aa}
+.employee-card .employee-scorebar{margin:17px 0 0}
+.admin-employee-card .work-direction{font-size:11px;padding:3px 8px;justify-self:start}
+.v23-offboard-danger{background:#923f3f!important;color:#fff!important;border:1px solid #a84848!important;min-height:45px;padding:10px 14px;border-radius:12px;font-weight:750;cursor:pointer}
+.v23-offboard-danger:hover{background:#762f2f!important}.v23-offboard-danger:focus-visible{outline:3px solid #d19e9e;outline-offset:3px}.v23-offboard-danger:disabled{opacity:.6;cursor:wait}
+.v23-offboard-modal{position:fixed;inset:0;background:#0a0e1ac9;z-index:9999;display:grid;place-items:center;padding:16px;overflow:auto}
+.v23-offboard-modal.hidden{display:none}
+.v23-offboard-card{width:min(100%,500px);background:var(--card,#fff);color:var(--text,#1c253c);border:1px solid var(--line,#c4c9d6);border-radius:24px;padding:clamp(19px,4vw,31px);box-shadow:0 25px 60px #0005}
+.v23-offboard-card h2{font-size:clamp(21px,3vw,27px);margin:12px 0}.v23-offboard-card p{font-size:13px;line-height:1.6;color:var(--muted,#5f6985)}
+.v23-offboard-subject{font-weight:800!important;color:var(--text,#21283a)!important;background:#8866c422;padding:12px;border-radius:12px}
+.v23-offboard-card label{display:grid;gap:9px;margin:15px 0;font-weight:730;font-size:13px}
+.v23-offboard-card textarea,.v23-offboard-card input{font:inherit;font-size:16px;color:var(--text,#22293c);background:var(--bg,#f1f3f7);border:1px solid var(--line,#cbcfda);padding:12px;border-radius:12px;width:100%}
+.v23-offboard-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.v23-archived{padding:13px;border-radius:11px;border:1px solid #bc7f7f;background:#9a4a4a13;overflow-wrap:anywhere}
+html[data-theme="dark"] .work-direction{background:#8161b925;border-color:#755aa4;color:#c6aaf5}
+html[data-theme="dark"] .employee-scorebar>div{background:#131928;border-color:#4b5369}
+html[data-theme="dark"] .employee-scorebar span{color:#b6bccc}
+html[data-theme="dark"] .v23-offboard-card{background:#1d222f;color:#e2dbed;border-color:#525b74}
+html[data-theme="dark"] .v23-offboard-card input,html[data-theme="dark"] .v23-offboard-card textarea{background:#121726;color:#fff;border-color:#5a647f}
+html[data-theme="dark"] .v23-offboard-subject{color:#d2bdf7!important}
+@media(max-width:430px){.employee-scorebar{gap:5px}.employee-scorebar>div{padding:10px 7px}.employee-scorebar span{font-size:10px}.employee-scorebar strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.v23-offboard-danger,.employee-scorebar{transition:none}}
+
+/* v24: The employee's specialty sticker replaces the generic tools emoji in the sidebar. */
+#staff-icon.staff-identity-icon {
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    border: 1px solid rgba(145,106,213, .35);
+    background: linear-gradient(135deg, rgba(153,114,220, .20), rgba(153,114,220, .065));
+    font-size: 25px;
+    line-height: 1;
+    transition: transform .18s ease, border-color .18s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+    .staff-identity:hover #staff-icon { transform: scale(1.06); border-color: rgba(145,106,213,.68); }
+}
+@media (prefers-reduced-motion:reduce) {#staff-icon.staff-identity-icon {transition:none}}

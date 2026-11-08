@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>BINO SIGNAL v46 · Smart City</title>
+<link rel="stylesheet" href="assets/portal.css">
+<script defer src="assets/integration.js"></script>
+<script defer src="assets/portal.js"></script>
+<link rel="stylesheet" href="/static/v57-obsidian.css?v=57"/>
+<link rel="stylesheet" href="/static/bs93-unified-gold.css?v=93.2"/>
+<link rel="stylesheet" href="/static/bs94-dashboard.css?v=94.4">
+<link rel="stylesheet" href="/static/premium-black-gold-v101.css?v=101.2">
+<link rel="stylesheet" href="/static/map-v102-color-fix.css?v=102.1">
+<link rel="stylesheet" href="/static/map-v103-balanced-zoom.css?v=103.1">
+<link rel="stylesheet" href="/static/liquid-glass-v104.css?v=104.1">
+<link rel="stylesheet" href="/static/navigation-fix-v105.css?v=105.1">
+<script defer src="/static/navigation-fix-v105.js?v=105.1"></script>
+<link rel="stylesheet" href="/static/rounded-panels-v112.css?v=112.1">
+</head>
+<body class="pg101 lg104 bs93-gold-portal">
+<header class="topnav">
+  <a class="brand" href="/portal.html"><span class="seal">⌂</span><span><strong>BINO SIGNAL</strong><small>ZARAFSHON · SMART CITY v46</small></span></a>
+  <div class="navright"><a class="navlink" href="/map.html">🗺️ Xarita</a><span id="who" class="who">Mehmon</span><button type="button" id="logout" class="tiny" hidden>Chiqish</button></div>
+</header>
+<div class="wrap">
+  <div class="banner"><span class="eyebrow">OLTIN SHAHAR · RAQAMLI MUROJAATLAR</span><h1>Shahar muammolari —<br><em>aniq manzil, aniq yechim.</em></h1><p>Fuqarolar, xodimlar va administrator bitta boshqaruv tizimida. Xarita va GPS, murojaatlar, brigadalar hamda tahlil.</p><span class="badge">● Zarafshon · pilot dastur</span></div>
+  <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
+  <div id="auth" class="auth-grid">
+    <form id="loginForm" class="surface">
+      <h2>🔐 Kirish</h2><p>Fuqarolar va xodimlar uchun</p>
+      <label>Login<input name="username" autocomplete="username" required minlength="3"></label>
+      <label>Parol<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Kirish</button>
+    </form>
+    <form id="tgLoginForm" class="surface" hidden>
+      <h2>🤖 Telegram orqali kirish</h2>
+      <p>Oldin biriktirilgan telefon uchun botdan <b>/code</b> oling.</p>
+      <label>Bir martalik kod<input name="code" autocomplete="one-time-code" inputmode="text" maxlength="16" minlength="12" required></label>
+      <a id="tgStartLink" class="btn ghost" href="#" target="_blank" rel="noopener noreferrer">Telegram botni ochish ↗</a>
+      <button class="btn primary" type="submit">Kod bilan kirish</button>
+    </form>
+    <form id="registerForm" class="surface">
+      <h2>👤 Ro‘yxatdan o‘tish</h2><p>Yangi fuqaro hisobini ochish</p>
+      <label>Ism va familiya<input name="display_name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>Login<input name="username" required minlength="3" maxlength="30" autocomplete="username" pattern="[A-Za-z0-9_]+"></label>
+      <label>Parol (10+ belgi)<input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
+      <button class="btn secondary" type="submit">Hisob yaratish</button>
+    </form>
+  </div>
+  <div id="workspace" hidden>
+    <div class="work-top"><div><span class="eyebrow" id="roleName">Kabinet</span><h2 id="welcome">Xush kelibsiz!</h2></div><div class="top-actions"><button id="refresh" class="btn ghost" type="button">↻ Yangilash</button><a class="btn secondary" href="/map.html">🗺️ Xarita + GPS</a></div></div>
+    <nav class="tabs" id="tabs" aria-label="Kabinet bo‘limlari"><button type="button" data-tab="reports" class="active">📋 Murojaatlar</button><button type="button" data-tab="create" data-role="citizen">➕ Yangi murojaat</button><button type="button" data-tab="public" data-role="citizen">📍 Ommaviy murojaatlar</button><button type="button" data-tab="team" data-role="worker admin">👷 Xodimlar / brigada</button><button type="button" data-tab="analytics" data-role="admin">📊 Admin tahlil</button><button type="button" data-tab="notifications">🔔 Xabarlar <span id="unreadCount"></span></button><button type="button" data-tab="telegram" data-role="citizen">🤖 Telegram tasdiq</button></nav>
+    <section class="panel" id="tab-telegram" hidden>
+      <div class="section-head"><div><h3>🤖 Telefonni Telegram orqali tasdiqlash</h3><p>Shaxsiy telefon raqamingiz ochiq ko‘rsatilmaydi. Telegram kontakti alohida SIM tekshiruvi emas.</p></div></div>
+      <div class="surface"><p id="tgStatus">Holat tekshirilmoqda…</p><p id="tgHowto">1. Telegram botni oching. 2. O‘z kontaktingizni yuboring. 3. /code yozing. 4. Kodni shu yerga kiriting.</p>
+        <a class="btn secondary" id="tgAccountLink" target="_blank" rel="noopener noreferrer" href="#">🤖 Botni ochish ↗</a>
+        <form id="tgLinkForm"><label>Bir martalik kod<input name="code" required maxlength="16" minlength="12" autocomplete="one-time-code"></label><button class="btn primary" type="submit">Telefonni bog‘lash</button></form>
+        <form id="tgUnlinkForm" hidden><p class="muted">Bog‘lashni uzish uchun parolingizni tasdiqlang.</p><label>Sayt paroli<input name="password" type="password" required autocomplete="current-password"></label><button class="btn ghost" type="submit">Telegram bog‘lanishini uzish</button></form>
+      </div>
+    </section>
+    <section class="panel" id="tab-reports">
+      <div class="section-head"><div><h3>Murojaatlar</h3><p id="reportHelp">Sizga tegishli murojaatlar va ularning hozirgi holati</p></div><div><label class="compact">Holat bo‘yicha <select id="reportFilter"><option value="all">Hammasi</option><option value="new">Yangi</option><option value="assigned">Biriktirilgan</option><option value="in_progress">Jarayonda</option><option value="resolved">Yakunlangan</option><option value="priority">⚠️ Ustuvor</option></select></label></div></div>
+      <div class="cards" id="reportsList"></div>
+    </section>
+    <section class="panel" id="tab-create" hidden>
+      <div class="section-head"><div><h3>📍 Yangi murojaat</h3><p>Xarita/GPS orqali tanlangan manzilni tekshirib tasdiqlang.</p></div></div>
+      <form id="createForm" class="surface formwide">
+        <div class="cols"><label>Mavzu<input name="title" minlength="5" maxlength="110" placeholder="Masalan: ko‘cha chirog‘i ishlamayapti" required></label>
+        <label>Kategoriya<select name="category" id="categoryCreate" required></select></label></div>
+        <label>Batafsil tavsif<textarea name="description" minlength="10" maxlength="2000" rows="4" required placeholder="Muammo qayerda va nimadan iborat?"></textarea></label>
+        <label>Tasdiqlangan manzil<input name="address" id="reportAddress" maxlength="260" minlength="4" placeholder="Xaritadan tanlang, kerak bo‘lsa tahrirlang" required></label>
+        <div class="coords-row"><label>Kenglik (lat)<input name="lat" type="number" step="any" required placeholder="41.56..."></label><label>Uzunlik (lon)<input name="lon" type="number" step="any" required placeholder="64.20..."></label><label>GPS ± metr<input name="gps_accuracy_m" type="number" step="any" placeholder="ixtiyoriy" readonly></label></div>
+        <div class="notice">🔒 Aniq manzil faqat muallif va vazifaga mas’ullarga ko‘rinadi. Ommaviy xaritada nuqta taxminan 100 metr aniqlikda ko‘rsatiladi.</div>
+        <button type="submit" class="btn primary">✓ Murojaatni yuborish</button>
+      </form>
+    </section>
+    <section class="panel" id="tab-public" hidden><div class="section-head"><div><h3>📍 Ommaviy murojaatlar</h3><p>Boshqa fuqarolar bildirgan muammolarni bir marta tasdiqlashingiz mumkin. Tafsilotlar shaxsiy.</p></div><a class="btn ghost" href="/map.html">Xaritada ko‘rish ↗</a></div><div id="publicList" class="cards"></div><div class="section-head" style="margin-top:30px"><div><h3>🛠️ Shahrimiz xodimlari</h3><p>Xodimlarning umumiy profillari va yakunlangan ishlari.</p></div></div><div id="publicWorkers" class="cards"></div></section>
+    <section class="panel" id="tab-team" hidden>
+      <div class="section-head"><div><h3>👷 Xodimlar va brigadalar</h3><p>Yo‘nalish, xizmat hududi, navbatchilik va yuklama asosida boshqaruv</p></div></div>
+      <div id="workerSelf" class="surface" hidden><h4>Shaxsiy ish holati</h4><p>Navbatchilikni o‘zgartirish va profil ma’lumotini tasdiqqa yuborish</p><button id="toggleAvailable" class="btn ghost" type="button"></button>
+        <form id="profileForm"><div class="cols"><label>Ko‘rinadigan ism<input name="display_name" required minlength="2" maxlength="80"></label><label>Xizmat hududi<input name="zone" maxlength="100"></label></div><label>O‘zgartirish sababi<textarea name="reason" required minlength="10" maxlength="500" rows="2"></textarea></label><button type="submit" class="btn secondary">Adminga yuborish</button></form>
+      </div>
+      <div id="adminTeam" hidden>
+        <div class="cols team-forms">
+          <form class="surface" id="newWorkerForm"><h4>➕ Xodim yaratish</h4><label>Ism<input name="display_name" required></label><label>Login<input name="username" required pattern="[A-Za-z0-9_]{3,30}"></label><label>Vaqtinchalik parol (10+)<input name="password" type="password" minlength="10" required></label><label>Yo‘nalish<select name="category" id="categoryWorker"></select></label><label>Hudud<input name="zone" maxlength="100"></label><button class="btn primary" type="submit">Xodim qo‘shish</button></form>
+          <form class="surface" id="newBrigadeForm"><h4>🛠️ Brigada yaratish</h4><label>Brigada nomi<input name="name" required></label><label>Yo‘nalish<select name="category" id="categoryBrigade"></select></label><label>Hudud<input name="zone" maxlength="100"></label><label>Bir vaqtda nechta vazifa?<input name="capacity" type="number" min="1" max="50" value="3" required></label><button class="btn primary" type="submit">Brigada yaratish</button></form>
+        </div>
+        <div class="surface"><h4>Brigadaga xodim biriktirish</h4><form id="membersForm" class="cols"><label>Brigada<select name="brigade_id" id="teamBrigadeSelect" required></select></label><label>Xodimlar (Ctrl bilan ko‘p tanlash)<select name="worker_ids" id="teamWorkerSelect" multiple size="5" aria-label="Xodimlarni tanlash"></select></label><label>Brigada rahbari<select id="teamLeaderSelect" name="leader_id" required></select></label><button class="btn secondary" type="submit">Tarkibni saqlash (2–12 xodim)</button></form></div>
+        <div class="surface"><h4>🔔 Profil o‘zgarish so‘rovlari</h4><div id="profileRequests"></div></div>
+      </div>
+      <div class="cols"><div><h4>Jamoa ro‘yxati</h4><div id="workersList" class="cards"></div></div><div><h4>Brigadalar</h4><div id="brigadesList" class="cards"></div></div></div>
+    </section>
+    <section class="panel" id="tab-analytics" hidden><div class="section-head"><div><h3>👑 Admin Command Center</h3><p>Murojaatlar, ustuvorliklar, xodimlar samaradorligi va nazorat jurnali</p></div><a class="btn secondary" href="/api/analytics/export.csv">CSV hisobot ↓</a></div><div id="statCards" class="stats"></div><div class="cols"><div class="surface"><h4>Holatlar</h4><div id="statusChart"></div></div><div class="surface"><h4>Muammolar bo‘yicha</h4><div id="categoryChart"></div></div></div><div class="surface"><h4>So‘nggi 14 kun murojaatlari</h4><div id="dailyChart"></div></div><div class="surface"><h4>Xodimlar ko‘rsatkichlari</h4><div class="table-scroll"><table><thead><tr><th>Xodim</th><th>Faol</th><th>Yakunlangan</th><th>O‘rtacha baho</th></tr></thead><tbody id="workerMetrics"></tbody></table></div></div><div class="surface"><h4>Harakatlar jurnali</h4><div id="auditList"></div></div></section>
+    <section class="panel" id="tab-notifications" hidden><div class="section-head"><div><h3>🔔 Bildirishnomalar</h3><p>Murojaatlaringiz bo‘yicha o‘zgarishlar</p></div><button id="readNotifications" class="btn ghost" type="button">Barchasini o‘qildi qilish</button></div><div id="notificationsList" class="cards"></div></section>
+  </div>
+  <footer><span>© BINO SIGNAL · Zarafshon pilot</span><span>© OpenStreetMap contributors · GPS aniqligi qurilmaga bog‘liq</span><span>v44 · mahalliy sinov dasturi</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
+</div>
+<dialog id="detailDialog" aria-labelledby="detailHeading"><div class="detail-head"><h2 id="detailHeading">Murojaat</h2><button id="closeDialog" class="tiny" type="button">✕</button></div><div id="detailBody"></div></dialog>
+<script defer src="/static/premium-black-gold-v101.js?v=101.2"></script>
+<script defer src="/static/liquid-glass-v104.js?v=104.1"></script>
+</body>
+</html>

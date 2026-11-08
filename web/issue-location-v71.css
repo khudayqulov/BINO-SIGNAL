@@ -1,0 +1,16 @@
+/* Short, legible building/microdistrict instead of opaque report IDs. */
+.issue-card .issue-location-v71,
+.owner-report-top .issue-location-v71 {
+    display: inline-block;
+    font-weight: 750;
+    letter-spacing: .01em;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+.staff-page .task-code.issue-location-v71,
+.staff-page .issue-location-v71 {
+    letter-spacing: .01em;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    text-transform: none;
+}

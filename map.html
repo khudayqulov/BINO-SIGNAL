@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="color-scheme" content="dark light">
+    <title>BINO SIGNAL — Zarafshon xaritasi va GPS</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="assets/map.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script defer src="assets/geo.js"></script>
+    <script defer src="assets/map.js"></script>
+<link rel="stylesheet" href="/static/v57-obsidian.css?v=57"/>
+<link rel="stylesheet" href="/static/bs93-unified-gold.css?v=93.2"/>
+<link rel="stylesheet" href="/static/bs94-dashboard.css?v=94.4">
+<link rel="stylesheet" href="/static/premium-black-gold-v101.css?v=101.2">
+<link rel="stylesheet" href="/static/map-v102-color-fix.css?v=102.1">
+<link rel="stylesheet" href="/static/map-v103-balanced-zoom.css?v=103.1">
+<link rel="stylesheet" href="/static/liquid-glass-v104.css?v=104.1">
+<link rel="stylesheet" href="/static/navigation-fix-v105.css?v=105.1">
+<script defer src="/static/navigation-fix-v105.js?v=105.1"></script>
+<link rel="stylesheet" href="/static/rounded-panels-v112.css?v=112.1">
+</head>
+<body class="pg101 lg104 bs93-gold-map">
+    <header class="topbar">
+        <div class="brand"><span class="logo">⌂</span><span><strong>BINO SIGNAL</strong><small>ZARAFSHON · XARITA MARKAZI</small></span></div>
+        <nav class="switches" aria-label="Sozlamalar">
+            <a href="/#new" style="color:var(--text,#c4abf0);text-decoration:none;padding:10px;border:1px solid #777;border-radius:8px;">← Kabinet</a>
+            <button type="button" id="lang" title="Tilni almashtirish">RU</button>
+            <button type="button" id="theme" title="Kunduz/tun">☀</button>
+        </nav>
+    </header>
+    <main class="layout">
+        <section class="hero">
+            <div><span class="eyebrow" data-i18n="pilot">Zarafshon shahri • Pilot loyiha</span><h1 data-i18n="title">Joylashuvni aniq tanlang</h1><p data-i18n="subtitle">GPS, binolar va murojaatlar — bitta interaktiv xaritada.</p></div>
+            <div class="pill"><span class="live-dot"></span><span id="boundaryFlag">Shahar chegarasi tekshirilmoqda…</span></div>
+        </section>
+        <div class="content">
+            <section class="map-card" aria-label="Xarita">
+                <div class="map-toolbar">
+                    <div class="tabs" role="tablist" aria-label="Rejim">
+                        <button type="button" id="mode-select" aria-pressed="true" data-i18n="choose">📍 Manzil tanlash</button>
+                        <button type="button" id="mode-issues" aria-pressed="false" data-i18n="issues">🛠 Murojaatlar</button>
+                    </div>
+                    <div class="map-actions"><button type="button" id="gps" data-i18n="gps">◎ GPS</button><button type="button" id="stopGPS" disabled title="GPSni to‘xtatish">■</button><button type="button" id="loadBuildings" data-i18n="buildings">▣ Binolar</button></div>
+                </div>
+                <div id="map" role="application" aria-label="Zarafshon interaktiv xaritasi"></div>
+                <div id="mapFallback" hidden class="fallback" role="alert">Xarita kutubxonasi yuklanmadi. Internetni tekshiring yoki manzilni qo‘lda kiriting.</div>
+                <div class="map-footer"><span id="mapHint" aria-live="polite">Xaritadagi joyga bosing yoki GPSdan foydalaning.</span><span id="coords">41.56882, 64.20267</span></div>
+            </section>
+            <aside class="side-card">
+                <section id="selectPanel">
+                    <h2 data-i18n="address">Manzil tanlash</h2>
+                    <p class="sub" data-i18n="clickBuilding">Binoni yoki xaritadagi nuqtani bosing. Noma'lum manzilni qo‘lda yozish mumkin.</p>
+                    <form id="searchForm"><label for="search" data-i18n="searchLabel">Manzil bo‘yicha qidirish</label><div class="row"><input id="search" maxlength="120" placeholder="Mahalla, ko‘cha, bino…" autocomplete="off"><button type="submit" data-i18n="searchBtn">Qidir</button></div></form>
+                    <div id="searchResults" class="results" aria-live="polite"></div>
+                    <label for="address" data-i18n="addressLabel">Tasdiqlanadigan manzil</label>
+                    <textarea id="address" rows="2" maxlength="260" placeholder="Manzilni yozing yoki xaritadan tanlang"></textarea>
+                    <div class="metrics"><div><small data-i18n="precision">GPS aniqligi</small><strong id="accuracy">—</strong></div><div><small data-i18n="selected">Tanlangan nuqta</small><strong id="picked">—</strong></div></div>
+                    <p id="boundaryWarn" class="notice" aria-live="polite"></p>
+                    <button type="button" id="confirm" class="primary" disabled data-i18n="confirm">✓ Manzilni tasdiqlash</button>
+                    <p id="result" class="result" role="status"></p>
+                    <p class="help" data-i18n="integration">Tasdiqlanganda sayt formasiga ma'lumot uzatish hodisasi yaratiladi.</p>
+                </section>
+                <section id="issuesPanel" hidden>
+                    <h2 data-i18n="reportTitle">Murojaatlar xaritasi</h2>
+                    <p class="sub" data-i18n="publicOnly">Xaritada faqat ommaga ruxsat berilgan ma'lumotlar ko‘rsatiladi.</p>
+                    <label for="filter" data-i18n="status">Holati bo‘yicha</label>
+                    <select id="filter"><option value="all" data-i18n="all">Hammasi</option><option value="new" data-i18n="new">Yangi</option><option value="progress" data-i18n="progress">Jarayonda</option><option value="resolved" data-i18n="resolved">Hal qilingan</option><option value="priority" data-i18n="priority">Yuqori ustuvorlik (10+ tasdiq)</option></select>
+                    <div class="legend"><span><i class="marker new"></i><span data-i18n="new">Yangi</span></span><span><i class="marker progress"></i><span data-i18n="progress">Jarayonda</span></span><span><i class="marker resolved"></i><span data-i18n="resolved">Hal qilingan</span></span><span><i class="marker priority"></i><span data-i18n="prioritySmall">10+ tasdiq</span></span></div>
+                    <p class="stat" id="issuesCount">0 ta murojaat</p><div id="issueList" class="issue-list"></div>
+                    <button type="button" id="refreshIssues" class="secondary" data-i18n="refresh">↻ Yangilash</button>
+                </section>
+            </aside>
+        </div>
+        <footer>© OpenStreetMap contributors · <span data-i18n="foot">GPS aniqligi qurilma va sharoitga bog‘liq. Yakuniy manzilni o‘zingiz tasdiqlang.</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
+    </main>
+<script defer src="/static/premium-black-gold-v101.js?v=101.2"></script>
+<script defer src="/static/liquid-glass-v104.js?v=104.1"></script>
+</body>
+</html>

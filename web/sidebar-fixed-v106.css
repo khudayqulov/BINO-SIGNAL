@@ -1,0 +1,84 @@
+/* BINO SIGNAL v106 — stationary sidebar header, independently scrolling list.
+   No DOM changes: all native buttons, details, search and role checks stay intact.
+   This stylesheet intentionally loads AFTER navigation-fix-v105.css. */
+
+/* Desktop: keep the entire sidebar in place when the main page scrolls;
+   when its menu is longer than the screen, scroll only the list of sections. */
+@media (min-width: 801px) {
+  html body.staff-page.pg101.lg104.bs96-office #workspace:not(.hidden) > .staff-sidebar {
+    position: sticky !important; /* v96/v105 set position:relative */
+    top: 0 !important;
+    z-index: 40 !important;
+    align-self: start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;       /* fallback */
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;  /* not the whole sidebar: just its menu */
+  }
+
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > :is(
+    .staff-brand, .staff-identity, .v81-task-alert,
+    #sidebar-section-toggle, .bs72-nav-finder, .sidebar-foot
+  ) {
+    flex-shrink: 0 !important;
+  }
+
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > #worker-tabs:not([hidden]) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;    /* override v96 overflow:visible !important */
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(243, 196, 103, .60) rgba(11, 16, 23, .30);
+    scrollbar-gutter: stable;
+    padding-right: 3px;
+    scroll-behavior: auto;
+    touch-action: pan-y;
+  }
+
+  /* The navigation is a flex column in v96. Its children must NOT shrink
+     to fit the viewport, otherwise scrollHeight == clientHeight and every
+     accordion is crushed instead of becoming scrollable. */
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > #worker-tabs > * {
+    flex-shrink: 0 !important;
+  }
+
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > #worker-tabs::-webkit-scrollbar {
+    width: 7px;
+  }
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > #worker-tabs::-webkit-scrollbar-thumb {
+    background: rgba(234, 186, 99, .58);
+    border-radius: 20px;
+  }
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > #worker-tabs::-webkit-scrollbar-track {
+    background: rgba(7, 12, 18, .28);
+    border-radius: 20px;
+  }
+
+  /* A notification list may be expanded; never let it push search off-screen. */
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > .v81-task-alert:not([hidden]) {
+    max-height: min(27dvh, 220px);
+    overflow-y: auto;
+  }
+}
+
+/* On phones and narrow tablets there is no side column. Still let users
+   scroll long accordion lists without moving the BINO SIGNAL / BO'LIMLAR
+   heading and the search field above that list. */
+@media (max-width: 800px) {
+  html body.staff-page.pg101.lg104.bs96-office #workspace .staff-sidebar > #worker-tabs:not([hidden]) {
+    max-height: min(53dvh, 440px) !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(243, 196, 103, .55) transparent;
+  }
+}

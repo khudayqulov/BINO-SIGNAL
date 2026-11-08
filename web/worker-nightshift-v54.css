@@ -1,0 +1,325 @@
+/* BINO SIGNAL v54 — NIGHTSHIFT / Worker-only visual overhaul.
+ * Loaded after v53 and v52; scoped to signed-in worker role.
+ * No API, controls, IDs, task actions, or session behavior is changed.
+ */
+body.wp53-worker-mode {
+  --n54-base:#0c111c;
+  --n54-side:#0a101a;
+  --n54-surface:#151d2b;
+  --n54-surface-2:#1a2434;
+  --n54-input:#0e1725;
+  --n54-border:#29364a;
+  --n54-edge:#35465a;
+  --n54-text:#ecf2fa;
+  --n54-sub:#a8bad0;
+  --n54-dim:#8195ae;
+  --n54-accent:#80b7d3;
+  --n54-accent-bright:#93cde0;
+  --n54-tint:#80b7d317;
+  --n54-orange:#e6ab88;
+  --n54-purple:#b5a3d9;
+  background:var(--n54-base)!important;
+  color:var(--n54-text)!important;
+  color-scheme:dark;
+}
+html body.wp53-worker-mode .staff-workspace,
+html body.wp53-worker-mode .staff-main {
+  background:var(--n54-base)!important;
+  color:var(--n54-text)!important;
+}
+html body.wp53-worker-mode .staff-content {
+  color:var(--n54-text)!important;
+  background:
+    radial-gradient(ellipse 55% 26% at 97% -6%,rgba(82,109,159,.105),transparent 86%),
+    var(--n54-base)!important;
+  padding:clamp(18px,2.7vw,39px)!important;
+}
+/* Restrained utility bar: dark matte and integrated with the canvas */
+html body.wp53-worker-mode .staff-topbar {
+  background:#101827!important;
+  color:var(--n54-text)!important;
+  border-bottom:1px solid #2a3649!important;
+  box-shadow:none!important;
+  padding:17px clamp(18px,2.7vw,39px)!important;
+}
+body.wp53-worker-mode .staff-topbar h1 {color:var(--n54-text)!important;letter-spacing:-.5px!important}
+body.wp53-worker-mode .staff-topbar .topbar-kicker {color:var(--n54-accent)!important;letter-spacing:1.8px}
+html body.wp53-worker-mode .staff-icon-button,
+html body.wp53-worker-mode .staff-topbar .staff-lang-trigger,
+html body.wp53-worker-mode .staff-logout {
+  color:var(--n54-text)!important;
+  background:#1a2639!important;
+  border:1px solid #344459!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+body.wp53-worker-mode .topbar-actions button:hover {border-color:var(--n54-accent)!important;background:#243449!important}
+body.wp53-worker-mode .staff-lang-options {
+  background:#172234!important;border-color:var(--n54-edge)!important;
+}
+body.wp53-worker-mode .staff-lang-option {color:var(--n54-text)!important}
+body.wp53-worker-mode .staff-lang-option small{color:var(--n54-sub)!important}
+body.wp53-worker-mode .staff-lang-option:hover,
+body.wp53-worker-mode .staff-lang-option.is-active {background:#293c53!important}
+/* Sidebar: neutral graphite with a fine cyan active indicator */
+html body.wp53-worker-mode .staff-sidebar {
+  background:linear-gradient(180deg,#101827,#0b1220 48%,#0a101b)!important;
+  border-right:1px solid #283549!important;
+  box-shadow:none!important;
+}
+body.wp53-worker-mode .staff-brand {border-bottom-color:#2b3a50!important}
+body.wp53-worker-mode .staff-brand strong {color:#f1f4fa!important}
+body.wp53-worker-mode .staff-brand em {color:#a3c9de!important}
+html body.wp53-worker-mode .staff-brand-icon {
+  background:linear-gradient(140deg,#486b84,#2b405b)!important;
+  border:1px solid #78a4bf70!important;
+  color:#f6fbff!important;
+  box-shadow:0 8px 19px #050b1660!important;
+}
+body.wp53-worker-mode .staff-identity {
+  background:#182438!important;
+  border:1px solid #35455e!important;
+  box-shadow:inset 0 1px #ffffff08;
+}
+body.wp53-worker-mode .staff-identity-icon {background:#2b3c51!important}
+body.wp53-worker-mode .staff-identity small {color:var(--n54-sub)!important}
+body.wp53-worker-mode .online-dot {background:#8bc5b5!important;box-shadow:0 0 0 4px #83b9aa1b!important}
+html body.wp53-worker-mode .sidebar-section-toggle {
+  background:#172337!important;border:1px solid #364762!important;
+  color:#b5c8dc!important;border-radius:12px!important;
+}
+body.wp53-worker-mode .sidebar-section-toggle:hover {background:#213249!important}
+html body.wp53-worker-mode .sidebar-tab {color:#a9bcd1!important;border:1px solid transparent!important}
+html body.wp53-worker-mode .sidebar-tab.is-active {
+  color:#ecf7ff!important;background:#20354a!important;
+  border:1px solid #41637a!important;
+  box-shadow:inset 3px 0 #86c4da!important;
+}
+body.wp53-worker-mode .sidebar-tab:not(.is-active):hover {background:#1b2b40!important;color:#fff!important}
+body.wp53-worker-mode .sidebar-count {background:#34445b!important;color:#eaf0f9!important}
+body.wp53-worker-mode .sidebar-foot {border-top-color:#263449!important;color:#90a6c2!important}
+body.wp53-worker-mode .sidebar-foot span {color:#9bbcd1!important}
+/* New dashboard layout, denser than the oversized v53 bright banner. */
+body.wp53-worker-mode .wp53 {
+  --wp-ink:var(--n54-text);
+  --wp-muted:var(--n54-sub);
+  --wp-border:var(--n54-border);
+  --wp-blue:var(--n54-accent);
+  --wp-coral:var(--n54-orange);
+  --wp-white:var(--n54-surface);
+  --wp-surface:var(--n54-base);
+  color:var(--n54-text)!important;
+  font-family:Inter,'Segoe UI',system-ui,sans-serif;
+}
+body.wp53-worker-mode .wp53-hero {
+  min-height:222px!important;
+  padding:30px clamp(23px,3vw,40px)!important;
+  border-radius:22px!important;
+  color:var(--n54-text)!important;
+  border:1px solid #334861!important;
+  background:
+    linear-gradient(transparent 31px,#a1bfdf06 32px),
+    linear-gradient(90deg,transparent 31px,#a1bfdf06 32px),
+    radial-gradient(ellipse at 86% 0%,#56859c34,transparent 57%),
+    linear-gradient(115deg,#1b293c 0%,#1a2a3d 66%,#213344 100%)!important;
+  background-size:32px 32px,32px 32px,auto,auto!important;
+  box-shadow:0 16px 33px #060a1360!important;
+}
+body.wp53-worker-mode .wp53-hero:before {
+  inset:auto 0 0 0;height:1px;
+  background:linear-gradient(90deg,transparent,#a5c6d388,transparent)!important;
+  opacity:.55;
+}
+body.wp53-worker-mode .wp53-eyebrow {
+  color:#b2d3e0!important;
+  font-size:10px;letter-spacing:1.9px;
+}
+body.wp53-worker-mode .wp53-signal {background:#90d1bc!important;box-shadow:0 0 0 4px #90d1bc1a!important}
+body.wp53-worker-mode .wp53-hero h2 {
+  font-size:clamp(27px,3.1vw,42px)!important;
+  margin:13px 0 8px!important;
+  color:#f5f8fc!important;
+  letter-spacing:-1.4px!important;
+}
+body.wp53-worker-mode .wp53-hero h2 span{color:var(--n54-orange)!important}
+body.wp53-worker-mode .wp53-hero p{color:#bbcbdc!important;max-width:515px}
+body.wp53-worker-mode .wp53-shift{color:#a2d6d0!important}
+body.wp53-worker-mode .wp53-hero-actions{margin-top:21px!important;gap:9px!important}
+body.wp53-worker-mode .wp53-cta {
+  background:#a0cee0!important;color:#0c2230!important;
+  box-shadow:0 8px 20px #080e1660;
+}
+body.wp53-worker-mode .wp53-ghost {
+  background:#ffffff0c!important;border-color:#7194aa61!important;color:#e9f4fa!important;
+}
+body.wp53-worker-mode .wp53-cta,
+body.wp53-worker-mode .wp53-ghost {border-radius:11px!important;min-height:43px!important}
+body.wp53-worker-mode .wp53-cta:hover {background:#c3e4ef!important}
+body.wp53-worker-mode .wp53-ghost:hover {background:#ffffff1a!important}
+body.wp53-worker-mode .wp53-hero-deco {width:152px;flex-basis:152px;opacity:.78}
+body.wp53-worker-mode .wp53-wave{font-size:147px;color:#abd4e30e!important}
+body.wp53-worker-mode .wp53-ring{width:108px;height:108px;border-color:#8caabc5c!important;box-shadow:0 0 0 21px #a2b9d108,0 0 0 42px #c1def305!important}
+body.wp53-worker-mode .wp53-ring i {background:#85acc077!important}
+body.wp53-worker-mode .wp53-hero-deco small{color:#a9c2d5!important}
+/* Dark data tiles with a focused vertical edge, not four bright white cards */
+body.wp53-worker-mode .wp53-metrics {gap:13px;margin:17px 0 22px}
+body.wp53-worker-mode .wp53-metrics article {
+  background:#172233!important;
+  border:1px solid #2c3a4d!important;
+  border-radius:17px!important;
+  padding:18px 20px 19px!important;
+  box-shadow:0 8px 21px #02081231!important;
+  gap:7px;
+}
+body.wp53-worker-mode .wp53-metrics article:before{
+  left:0;right:auto;bottom:0;top:0;height:auto;width:3px;
+  background:#88bdcb!important;
+}
+body.wp53-worker-mode .wp53-metrics article:nth-child(2):before{background:#c0a5a4!important}
+body.wp53-worker-mode .wp53-metrics article:nth-child(3):before{background:#8eb8a9!important}
+body.wp53-worker-mode .wp53-metrics article:nth-child(4):before{background:#b19acb!important}
+body.wp53-worker-mode .wp53-metric-ico {
+  color:#a5cada!important;background:#294055!important;
+  border:1px solid #35536c;
+  border-radius:9px!important;width:34px;height:34px;
+}
+body.wp53-worker-mode .wp53-metrics article:nth-child(2) .wp53-metric-ico {color:#ecc2bd!important;background:#42343d!important;border-color:#5b4751}
+body.wp53-worker-mode .wp53-metrics article:nth-child(3) .wp53-metric-ico {color:#acd6bf!important;background:#274139!important;border-color:#385b4f}
+body.wp53-worker-mode .wp53-metrics article:nth-child(4) .wp53-metric-ico {color:#dac4ed!important;background:#3c3451!important;border-color:#5a486f}
+body.wp53-worker-mode .wp53-metrics small {color:#b7c7d9!important;font-size:12px!important}
+body.wp53-worker-mode .wp53-metrics strong {color:#f3f7fc!important;font-size:clamp(26px,3vw,36px)!important}
+body.wp53-worker-mode .wp53-metrics em {color:#8299b2!important;font-size:11px!important}
+/* Work areas, common components */
+body.wp53-worker-mode .wp53-sections{gap:15px!important;margin-bottom:15px!important}
+body.wp53-worker-mode .wp53-pane {
+  background:#151f2e!important;
+  border:1px solid #2d3b50!important;
+  border-radius:19px!important;
+  box-shadow:0 9px 26px #040a1445!important;
+  padding:clamp(19px,2.3vw,27px)!important;
+  color:var(--n54-text)!important;
+}
+body.wp53-worker-mode .wp53-card-head{margin-bottom:20px!important}
+body.wp53-worker-mode .wp53-tag {color:#8ec0d6!important;letter-spacing:2px}
+body.wp53-worker-mode .wp53-card-head h3 {color:#f0f5fa!important;letter-spacing:-.5px}
+body.wp53-worker-mode .wp53-card-head p {color:#a6b8cd!important;line-height:1.65}
+body.wp53-worker-mode .wp53-card-symbol {color:#3e5167!important;font-size:27px}
+body.wp53-worker-mode .wp53-label {color:#bdcde0!important}
+body.wp53-worker-mode .wp53 input,
+body.wp53-worker-mode .wp53 select,
+body.wp53-worker-mode .wp53 textarea {
+  color:#f1f6fd!important;
+  background:#0e1725!important;
+  border:1px solid #374b62!important;
+  border-radius:11px!important;
+  box-shadow:inset 0 1px #00000029!important;
+  color-scheme:dark;
+  font-size:14px;
+}
+body.wp53-worker-mode .wp53 input::placeholder,
+body.wp53-worker-mode .wp53 textarea::placeholder {color:#94a7be!important;opacity:1}
+body.wp53-worker-mode .wp53 input:focus,
+body.wp53-worker-mode .wp53 select:focus,
+body.wp53-worker-mode .wp53 textarea:focus {border-color:#90c9dd!important;box-shadow:0 0 0 3px #86c0db23!important}
+body.wp53-worker-mode .wp53-task-info {
+  background:#1e2b3b!important;border:1px solid #36475c!important;
+  border-left:3px solid #83b7cc!important;border-radius:12px!important;
+}
+body.wp53-worker-mode .wp53-task-info strong{color:#f0f5fa!important}
+body.wp53-worker-mode .wp53-task-info small{color:#b8cadc!important}
+body.wp53-worker-mode .wp53-status-line span{background:#29475c!important;color:#cfecf7!important}
+body.wp53-worker-mode .wp53-btn {
+  background:#557f99!important;color:#f7fbff!important;
+  box-shadow:none!important;border:1px solid #709db8!important;
+  border-radius:11px!important;
+  transition:background .15s,border-color .15s;
+}
+body.wp53-worker-mode .wp53-btn:hover:not(:disabled) {background:#658fa9!important;box-shadow:none!important;transform:translateY(-1px)}
+body.wp53-worker-mode .wp53-muted-btn{background:#283c50!important;border-color:#435a70!important;color:#d4e6f2!important}
+body.wp53-worker-mode .wp53-alert{background:#674b56!important;border-color:#946878!important;color:#ffeaf0!important}
+body.wp53-worker-mode .wp53-alert:hover:not(:disabled){background:#765763!important}
+body.wp53-worker-mode .wp53-text-btn,
+body.wp53-worker-mode .wp53-link {color:#a8d8ea!important}
+body.wp53-worker-mode .wp53-text-btn:hover,
+body.wp53-worker-mode .wp53-link:hover {color:#e4f6ff!important;text-decoration:underline}
+body.wp53-worker-mode .wp53-message{color:#afd7e5!important}
+body.wp53-worker-mode .wp53-error{color:#ffa7b2!important}
+body.wp53-worker-mode .wp53-day{border-color:#334254!important}
+body.wp53-worker-mode .wp53-day-name{color:#b2c7d9!important}
+body.wp53-worker-mode .wp53-empty{color:#849bb4!important}
+body.wp53-worker-mode .wp53-plan-chip {background:#263b4e!important;border:1px solid #43647a!important;color:#d4e9f3!important}
+body.wp53-worker-mode .wp53-plan-chip:hover{background:#325168!important}
+body.wp53-worker-mode .wp53-photo{background:#111a28!important;border-color:#344459!important}
+body.wp53-worker-mode .wp53-photo strong{color:#b8d5e5!important}
+body.wp53-worker-mode .wp53-foot{color:#9aacc2!important}
+body.wp53-worker-mode .wp53-help-row{background:#202e40!important;color:#cdd9e9!important;border:1px solid #314157}
+body.wp53-worker-mode .wp53-help-pending{color:#f2bca9!important}
+body.wp53-worker-mode .wp53-help-done{color:#a6d9c2!important}
+body.wp53-worker-mode .wp53-subhead{color:#e9f1f8!important;border-top:1px solid #33435a;padding-top:17px}
+body.wp53-worker-mode .wp53-chat {background:#101929!important;border:1px solid #2c3b51!important}
+body.wp53-worker-mode .wp53-bubble {background:#243247!important;border-color:#3b4f65!important}
+body.wp53-worker-mode .wp53-bubble.mine{background:#274355!important;border-color:#46728a!important}
+body.wp53-worker-mode .wp53-bubble small {color:#9fcbdf!important}
+body.wp53-worker-mode .wp53-bubble p {color:#e7eff8!important}
+/* Legacy task panel, filters, task cards and details remain readable in this dark role. */
+html body.wp53-worker-mode .staff-board,
+html body.wp53-worker-mode .staff-content .stats .stat,
+html body.wp53-worker-mode .staff-content .panel-detail,
+html body.wp53-worker-mode .staff-content .worker-task,
+html body.wp53-worker-mode .staff-content .empty,
+html body.wp53-worker-mode .staff-content .placeholder {
+  background:#151f2e!important;color:var(--n54-text)!important;
+  border:1px solid #304056!important;
+  box-shadow:0 8px 25px #00000025!important;
+}
+body.wp53-worker-mode .staff-board h2,
+body.wp53-worker-mode .staff-content .panel-detail h2,
+body.wp53-worker-mode .staff-content .panel-detail h3,
+body.wp53-worker-mode .board-heading h2 {color:#eff5fb!important}
+body.wp53-worker-mode .board-description,
+body.wp53-worker-mode .staff-find-row label,
+body.wp53-worker-mode .staff-content .panel-detail p {color:#afc1d7!important}
+html body.wp53-worker-mode .staff-content .worker-task .task-title{color:#ecf4fa!important}
+html body.wp53-worker-mode .staff-content .worker-task .task-code{color:#a4cce4!important}
+html body.wp53-worker-mode .staff-content .worker-task.selected{background:#24384d!important;border-color:#6da6c1!important}
+html body.wp53-worker-mode .staff-content .worker-task.selected:before{background:#8bbdd5!important}
+html body.wp53-worker-mode .staff-quick-filters .quick-chip,
+html body.wp53-worker-mode .staff-search-label input,
+html body.wp53-worker-mode .staff-select-label select,
+html body.wp53-worker-mode .staff-content .panel-detail input,
+html body.wp53-worker-mode .staff-content .panel-detail select,
+html body.wp53-worker-mode .staff-content .panel-detail textarea {
+  background:#101a2a!important;color:#eaf3fc!important;
+  border:1px solid #3c4d63!important;
+  color-scheme:dark;
+}
+html body.wp53-worker-mode .staff-quick-filters .quick-chip.active {background:#274359!important;color:#d6eef8!important;border-color:#6aabc6!important}
+html body.wp53-worker-mode .staff-quick-filters .quick-chip.active b{background:#395e77!important;color:#f5faff!important}
+body.wp53-worker-mode .staff-content .panel-detail .btn,
+body.wp53-worker-mode .staff-board .btn {border-radius:11px!important}
+html body.wp53-worker-mode .staff-footer{background:#0c111c!important;color:#8b9fb4!important;border-color:#253246!important}
+html body.wp53-worker-mode .profile-card,
+html body.wp53-worker-mode .staff-modal .form-card {background:#182437!important;color:#edf4fc!important;border-color:#38495d!important}
+/* Keyboard focus: strong enough without startling white outlines. */
+body.wp53-worker-mode :where(a,button,input,select,textarea):focus-visible{outline:2px solid #a2def0!important;outline-offset:3px!important}
+@media (max-width:1120px){
+  body.wp53-worker-mode .wp53-sections{grid-template-columns:1fr!important}
+  body.wp53-worker-mode .wp53-lower{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:760px){
+  html body.wp53-worker-mode .staff-content {padding:15px!important}
+  html body.wp53-worker-mode .staff-topbar{padding:13px 15px!important;min-height:68px!important}
+  body.wp53-worker-mode .wp53-hero {min-height:0!important;padding:24px!important;border-radius:17px!important}
+  body.wp53-worker-mode .wp53-hero h2{font-size:clamp(27px,7vw,39px)!important}
+  body.wp53-worker-mode .wp53-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  body.wp53-worker-mode .wp53-lower{grid-template-columns:1fr!important}
+  body.wp53-worker-mode .wp53-hero-deco{display:none!important}
+}
+@media (max-width:390px){
+  body.wp53-worker-mode .wp53-metrics article{padding:13px!important}
+  body.wp53-worker-mode .wp53-metrics strong{font-size:25px!important}
+  body.wp53-worker-mode .wp53-pane{padding:16px!important}
+  body.wp53-worker-mode .wp53-cta,body.wp53-worker-mode .wp53-ghost{width:100%;justify-content:center}
+  body.wp53-worker-mode .wp53-actions-grid{grid-template-columns:1fr!important}
+}
+@media (prefers-reduced-motion:reduce){body.wp53-worker-mode *{animation:none!important;transition:none!important}}

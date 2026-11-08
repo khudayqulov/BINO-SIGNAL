@@ -1,0 +1,49 @@
+/* v81: worker-only task signal; isolated from administrator and citizen UI. */
+#v81-task-alert[hidden], #v81-task-list[hidden], #v81-nav-count[hidden] { display:none!important; }
+#v81-task-alert { margin:14px 13px 10px; }
+body:not(.wp53-worker-mode) #v81-task-alert {display:none!important;}
+#v81-task-toggle {
+  box-sizing:border-box; width:100%; border:1px solid #476077; border-radius:16px;
+  display:flex; gap:10px; align-items:center; text-align:left;
+  color:#e8f5f9; background:linear-gradient(135deg,#203344,#1a2b3b);
+  min-height:74px; padding:12px 11px; cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#v81-task-toggle:hover, #v81-task-toggle:focus-visible {outline:2px solid #8adff0;outline-offset:2px;}
+#v81-task-alert.v81-has-new #v81-task-toggle {
+  border-color:#82d6e7;
+  background:linear-gradient(130deg,#193c4c 0%,#243244 72%,#333342 100%);
+  box-shadow:inset 3px 0 #70dfd1, 0 4px 18px #01071136;
+}
+.v81-task-signal{
+  display:grid;place-items:center;flex:0 0 38px;height:38px;
+  border-radius:12px;background:#33485b;color:#a5d7e3;font-size:19px;
+}
+.v81-has-new .v81-task-signal{
+  color:#0c2630;background:#8fe5de;animation:v81-beacon 2.6s ease-in-out infinite;
+}
+.v81-task-copy{flex:1;min-width:0;display:grid;gap:4px;}
+.v81-task-copy strong{font-size:13.5px;font-weight:800;line-height:1.25;letter-spacing:.1px;}
+.v81-task-copy small{font-size:11px;color:#bad0de;line-height:1.3;overflow-wrap:anywhere;}
+.v81-task-badge{display:grid;place-items:center;min-width:28px;height:28px;padding:0 4px;
+  border-radius:10px;background:#354759;color:#dcecf3;font-size:12px;font-weight:800;}
+.v81-has-new .v81-task-badge{background:#ff9f92;color:#231d2a;}
+#v81-task-list{margin-top:8px;padding:7px;border:1px solid #3c5568;background:#142333;border-radius:14px;max-height:310px;overflow:auto;}
+.v81-task-entry{padding:10px 9px;display:grid;gap:5px;border-radius:9px;}
+.v81-task-entry + .v81-task-entry{border-top:1px solid #33485b;border-radius:0;}
+.v81-task-entry strong{display:block;color:#f2f7fa;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
+.v81-task-entry small{color:#b4c9d8;font-size:11px;line-height:1.5;overflow-wrap:anywhere;}
+.v81-task-open{cursor:pointer;border:1px solid #6cbdc6;background:#244653;color:#e7fbfb;
+  border-radius:10px;min-height:39px;padding:8px 12px;font-size:12px;font-weight:800;width:100%;}
+.v81-task-open:hover,.v81-task-open:focus-visible{outline:2px solid #90e5e0;outline-offset:1px;background:#305d6b;}
+.v81-task-empty,.v81-task-error{padding:9px 7px;margin:0;color:#c7d9e5;font-size:12px;line-height:1.6;}
+.v81-task-error{color:#ffc4ba;}
+.v81-nav-count{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:8px;
+  background:#f69b8e;color:#231a2b;font-size:11px;font-weight:900;margin-left:auto;}
+@keyframes v81-beacon{0%,100%{box-shadow:0 0 0 0 #8fe5de50}50%{box-shadow:0 0 0 6px #8fe5de00}}
+@media(prefers-reduced-motion:reduce){.v81-has-new .v81-task-signal{animation:none;}}
+@media(max-width:730px){
+  #v81-task-alert{margin:9px 10px;}
+  #v81-task-toggle{min-height:60px;}
+  #v81-task-list{max-height:240px;}
+}

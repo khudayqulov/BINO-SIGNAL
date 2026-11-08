@@ -1,0 +1,106 @@
+
+/* BINO SIGNAL v112 — Smooth Rounded Panels */
+/* Only visual changes. No layout, API or JS changes. */
+
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .staff-board,
+  .staff-intro,
+  .staff-content .stat,
+  .panel-detail,
+  .panel-list,
+  .worker-task,
+  .bs41-card,
+  .bs41-view,
+  .bs41-hero,
+  .bs76-action,
+  .bs57-ops-col,
+  .v86-card,
+  .v86-kpi,
+  .smart63-card,
+  .dispatch-card,
+  .dispatch-form,
+  .directory-workspace,
+  .directory-form,
+  .directory-notice,
+  .brigade-card,
+  .wp53-pane,
+  .wp53-hero,
+  .wp74-console,
+  .wp75-next,
+  .bs92-tasks,
+  .bs92-area,
+  .profile-card,
+  .auth-form,
+  .hero,
+  .form-card,
+  .sideform,
+  .my-report,
+  .phone-verify,
+  .address-picker,
+  .privacy-note,
+  .map-card,
+  .side-card,
+  .banner,
+  .panel,
+  .surface
+) {
+    border-radius: 26px !important;
+}
+
+/* Navigation and main headers */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .top,
+  .topbar,
+  .topnav,
+  .staff-topbar,
+  .staff-sidebar
+) {
+    border-radius: 22px !important;
+}
+
+/* Smaller cards and interactive elements */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .btn,
+  .navbtn,
+  .sidebar-tab,
+  .worker-tab,
+  .quick-chip,
+  .bs41-button,
+  .bs76-action-icon,
+  .wp74-shortcut,
+  .wp74-option,
+  .staff-search-label,
+  .staff-select-label select,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+) {
+    border-radius: 15px !important;
+}
+
+/* Extra softness for task and dashboard cards */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .bs94-dashboard .stat,
+  .bs92-task-row,
+  .bs76-citizen-card,
+  .bs41-metrics,
+  .photo-preview,
+  .notice
+) {
+    border-radius: 20px !important;
+}
+
+/* Keep small screens comfortable */
+@media (max-width: 760px) {
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+    .staff-board,
+    .panel-detail,
+    .form-card,
+    .panel,
+    .surface,
+    .map-card,
+    .side-card
+  ) {
+    border-radius: 20px !important;
+  }
+}

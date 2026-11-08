@@ -1,0 +1,171 @@
+/* BINO SIGNAL v93 — exactly one coordinated dark-gold theme, UI-only.
+   This file is loaded LAST deliberately, after legacy v90 blue CSS.
+   No artificial analytics, no fake accounts, no API alterations. */
+:root{--bs93-bg:#0b1014;--bs93-sidebar:#0d1216;--bs93-panel:#151c20;--bs93-panel-hi:#1c2529;--bs93-edge:#37413e;--bs93-gold:#e3b861;--bs93-soft:#f6d795;--bs93-text:#f3f3ee;--bs93-muted:#b6c3c5;color-scheme:dark}
+html body.bs93-gold-public{--ink:var(--bs93-text);--gold:var(--bs93-gold);--gold2:#f2d18b;--white:#161e23;--paper:#141a1f;--bg:#0b1014;--line:#36413e;--muted:#bbc4c5;color-scheme:dark;background:#0b1014!important;color:var(--bs93-text)!important}
+body.bs93-gold-public *,body.bs93-gold-staff *{box-sizing:border-box}
+body.bs93-gold-public .site{max-width:none!important;min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;background:#0b1014!important}
+body.bs93-gold-public .top{position:sticky!important;top:0!important;height:100vh!important;max-height:100vh;align-self:start;display:flex!important;flex-direction:column!important;gap:22px!important;justify-content:flex-start!important;padding:25px 15px!important;background:linear-gradient(155deg,#10171b,#090d11)!important;border:0!important;border-right:1px solid #4e4635!important;border-radius:0!important;box-shadow:none!important;z-index:200;min-width:0}
+body.bs93-gold-public .brand{width:100%;padding:3px 2px 20px;border-bottom:1px solid #393b35;display:flex;align-items:center;min-width:0}
+body.bs93-gold-public .brand strong{font-weight:850!important;color:#f1e1ba!important;font-size:16px!important;letter-spacing:.01em!important}
+body.bs93-gold-public .brand strong em{color:#e6ba65!important;font-style:normal!important}
+body.bs93-gold-public .brand small{color:#bcc2bc!important;font-size:8px!important;letter-spacing:1.5px}
+body.bs93-gold-public .symbol{background:linear-gradient(145deg,#9e7324,#f4cf79 55%,#866027)!important;color:#fff7dd!important;box-shadow:0 0 0 1px #ffd38250!important;border:1px solid #b78e49!important;flex:0 0 44px!important}
+body.bs93-gold-public .topnav{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;position:static!important;overflow:visible!important;width:100%!important;min-width:0!important;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;flex:0 0 auto}
+body.bs93-gold-public .topnav .navbtn{display:flex;justify-content:flex-start;text-align:left;align-items:center;gap:8px;width:100%;min-height:45px;color:#c7d1ce!important;font-size:13px!important;font-weight:650!important;background:transparent!important;border:1px solid transparent!important;border-radius:10px!important;padding:10px 13px!important;white-space:normal}
+body.bs93-gold-public .topnav .navbtn:hover,body.bs93-gold-public .topnav .navbtn.selected{color:#ffdfa0!important;border-color:#a17a41!important;background:linear-gradient(90deg,#6f532b82,#7b622938)!important;box-shadow:inset 3px 0 #f4cb72!important}
+body.bs93-gold-public .account{display:flex!important;flex-wrap:wrap!important;gap:9px!important;align-items:flex-start!important;margin-top:auto!important;border-top:1px solid #403a2e!important;padding-top:18px!important;min-width:0!important}
+body.bs93-gold-public .account .btn-light,body.bs93-gold-public .account .btn-outline,body.bs93-gold-public .account button{background:#25251e!important;color:#ffda96!important;border:1px solid #6f5a38!important;box-shadow:none!important;border-radius:10px!important}
+body.bs93-gold-public .account .pill{background:#24291e!important;color:#e7cb91!important;border-color:#625339!important;display:inline-flex!important}
+body.bs93-gold-public .lang-quick-switch{min-height:40px!important;color:#ffe0a8!important}
+body.bs93-gold-public #main{min-width:0;background:radial-gradient(ellipse at 88% 0,#4c3b221c,transparent 42%),#0d1216!important}
+body.bs93-gold-public .page{max-width:1570px!important;margin:0 auto!important;padding:28px clamp(16px,3vw,43px) 56px!important;color:#edf2ee!important;min-width:0!important}
+body.bs93-gold-public #page-home:not(.hidden){display:flex!important;flex-direction:column!important;gap:0!important}
+/* Exact A palette & photo from user's selected design, offline local asset. */
+body.bs93-gold-public #page-home>.hero{order:0!important;position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-height:285px!important;margin:0 0 24px!important;border:1px solid #6e5734!important;border-radius:20px!important;background:linear-gradient(90deg,#091015 0%,#0b1216f2 32%,#0b1316bd 56%,#0a101399 100%),url('/static/bs92-night-concept.jpg') center 54%/cover no-repeat!important;box-shadow:0 18px 30px #0005!important;overflow:hidden!important}
+body.bs93-gold-public #page-home>.hero:before{content:''!important;display:block!important;position:absolute!important;inset:0!important;background:linear-gradient(0deg,#0a1115ac,transparent 48%)!important;pointer-events:none!important}
+body.bs93-gold-public #page-home .hero-left{position:relative!important;z-index:2!important;max-width:860px!important;padding:35px clamp(20px,3.3vw,46px)!important}
+body.bs93-gold-public #page-home .hero .eyebrow{display:inline-block!important;font-size:11px!important;color:#f5d18c!important;letter-spacing:1.2px!important;background:#171f20bc!important;border:1px solid #a9803e!important;padding:7px 13px!important;border-radius:100px!important}
+body.bs93-gold-public #page-home .hero h1{font-weight:850!important;color:#fff9eb!important;font-size:clamp(29px,3.2vw,48px)!important;line-height:1.13!important;max-width:760px!important;margin:14px 0!important;text-shadow:0 2px 9px #0009!important}
+body.bs93-gold-public #page-home .hero h1 span{color:#edbb67!important}
+body.bs93-gold-public #page-home .hero p{max-width:590px!important;color:#e2e9e8!important;font-size:14px!important;line-height:1.6!important}
+body.bs93-gold-public #page-home .hero .hero-actions{display:flex!important;flex-wrap:wrap!important;gap:9px!important;margin-top:22px!important}
+body.bs93-gold-public #page-home .hero .btn-gold,body.bs93-gold-public .btn-gold{background:linear-gradient(130deg,#e5b961,#bc8c39)!important;color:#151712!important;border:1px solid #f3ce81!important;box-shadow:none!important;font-weight:800!important}
+body.bs93-gold-public #page-home .hero .btn-glass,body.bs93-gold-public .btn-light,body.bs93-gold-public .btn-outline{background:#222a2b!important;color:#f1e3c6!important;border:1px solid #6b6251!important;box-shadow:none!important}
+body.bs93-gold-public .btn:hover:not(:disabled){filter:brightness(1.1)!important}
+body.bs93-gold-public #page-home .hero .hero-foot{display:flex!important;gap:8px!important;flex-wrap:wrap!important;margin-top:18px!important;color:#dfdad0!important;font-size:11px!important}
+body.bs93-gold-public #page-home .hero .hero-foot span{background:#181e20c9!important;border:1px solid #595547!important;color:#e8e7dc!important;border-radius:7px!important;padding:6px 10px!important}
+body.bs93-gold-public #page-home .hero-right{display:none!important}
+body.bs93-gold-public #page-home>.bs93-stat-title{order:1!important;margin:0 0 10px!important}
+body.bs93-gold-public #page-home>.bs93-stat-title .kicker,body.bs93-gold-public .kicker{color:#efc779!important}
+body.bs93-gold-public #page-home>.bs93-stat-title h2,body.bs93-gold-public #page-home .section-heading h2{color:#f0f1e9!important;font-size:19px!important}
+body.bs93-gold-public #page-home>.stats{order:2!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important;margin:0 0 21px!important}
+body.bs93-gold-public #page-home .stat{background:linear-gradient(135deg,#1c2628,#141c20)!important;border:1px solid #434940!important;border-radius:14px!important;padding:18px!important;min-height:104px!important;box-shadow:inset 0 2px #b58c4729,0 8px 20px #0002!important;min-width:0!important}
+body.bs93-gold-public #page-home .stat span{color:#c4d0ca!important;font-size:12px!important;white-space:normal!important}
+body.bs93-gold-public #page-home .stat strong{color:#f7d591!important;font-size:clamp(23px,2.5vw,36px)!important}
+body.bs93-gold-public .bs93-home-main-grid{order:3!important;display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr)!important;gap:14px!important;align-items:stretch!important;margin-bottom:20px!important}
+body.bs93-gold-public .bs93-home-main-grid .bs90-recent,body.bs93-gold-public .bs93-city-panel{border:1px solid #404845!important;border-radius:17px!important;background:linear-gradient(140deg,#182124,#11181c)!important;box-shadow:0 7px 23px #0003!important;padding:18px!important;min-width:0!important;margin:0!important;display:flex!important;flex-direction:column!important}
+body.bs93-gold-public .bs90-recent-head{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:7px!important;margin-bottom:14px!important}
+body.bs93-gold-public .bs90-recent h2,body.bs93-gold-public .bs93-city-panel h2{font-size:17px!important;color:#f4efe4!important;margin:0!important}
+body.bs93-gold-public .bs90-recent-more{background:transparent!important;color:#ffda8d!important;border:0!important;text-align:right!important;font-size:12px!important}
+body.bs93-gold-public .bs90-recent-cards{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;color:#b9c6c5!important}
+body.bs93-gold-public .bs90-recent-card{background:#20292c!important;border:1px solid #3a4748!important;border-radius:11px!important;min-height:68px!important;box-shadow:none!important;color:#f0f2ed!important;padding:12px 14px!important}
+body.bs93-gold-public .bs90-recent-card h3{color:#fff1dc!important;font-size:13px!important;margin:5px 0!important}
+body.bs93-gold-public .bs90-recent-card p{color:#bac8c6!important;font-size:11px!important;margin:0!important}
+body.bs93-gold-public .bs90-state{background:#342f24!important;color:#f2d8a3!important;border-color:#755c36!important}
+body.bs93-gold-public .bs93-city-panel h2{margin-bottom:13px!important}
+body.bs93-gold-public .bs93-city-image{background:linear-gradient(0deg,#0c1417e8,#11191b12 74%),url('/static/bs92-night-concept.jpg') center/cover no-repeat!important;flex:1!important;min-height:165px!important;border:1px solid #6f5a3c!important;border-radius:11px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;padding:16px!important;text-align:center!important;text-shadow:0 2px 8px #000}
+body.bs93-gold-public .bs93-city-image b{color:#ffe5aa!important;font-size:16px!important}
+body.bs93-gold-public .bs93-city-image small{color:#e4e5e2!important;font-size:12px!important}
+body.bs93-gold-public .bs93-city-map{background:#312c23!important;color:#ffdaa2!important;border:1px solid #a27c3f!important;width:100%!important;border-radius:10px!important;margin-top:10px!important;padding:12px!important;font-size:13px!important;font-weight:750!important;text-decoration:none!important;display:flex!important;justify-content:center!important;align-items:center!important}
+body.bs93-gold-public .bs93-city-note{color:#adb6b2!important;font-size:10px!important;margin:10px 0 0!important}
+body.bs93-gold-public #page-home>.bs76-citizen-guide{order:4!important;background:linear-gradient(140deg,#182126,#12191e)!important;border:1px solid #485149!important;box-shadow:none!important;padding:20px!important;border-radius:17px!important;margin:0 0 20px!important}
+body.bs93-gold-public .bs76-guide-head h2{color:#f5f2e6!important;font-size:22px!important}
+body.bs93-gold-public .bs76-guide-head p{color:#bbcac5!important;font-size:13px!important}
+body.bs93-gold-public .bs76-eyebrow{color:#efc576!important}
+body.bs93-gold-public .bs76-citizen-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important}
+body.bs93-gold-public .bs76-citizen-card{background:#202a2e!important;border:1px solid #425049!important;color:#e9ece8!important;border-radius:13px!important;padding:15px!important;min-height:128px!important;box-shadow:none!important;min-width:0!important}
+body.bs93-gold-public .bs76-citizen-card:hover{border-color:#e4b45d!important;background:#302e25!important}
+body.bs93-gold-public .bs76-citizen-card strong{color:#ffedcf!important;font-size:14px!important}
+body.bs93-gold-public .bs76-citizen-card small{color:#bdcbca!important;font-size:12px!important}
+body.bs93-gold-public .bs76-citizen-card .bs76-card-symbol{background:#353225!important;color:#ffd080!important;border:1px solid #6f5b36!important}
+body.bs93-gold-public .bs76-citizen-card em{color:#f0cd86!important}
+body.bs93-gold-public #page-home>.bs90-citizen-shortcuts{order:5!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:0 0 20px!important}
+body.bs93-gold-public .bs90-shortcut{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;background:#1b2428!important;border:1px solid #445049!important;border-radius:12px!important;color:#ede7d7!important;min-height:56px!important;padding:9px!important;min-width:0!important;box-shadow:none!important}
+body.bs93-gold-public .bs90-shortcut:hover{background:#302a21!important;border-color:#c69b52!important}
+body.bs93-gold-public .bs90-shortcut b{background:#332e22!important;color:#edc77d!important;border-radius:9px!important}
+body.bs93-gold-public #page-home>.section-heading:not(.bs93-stat-title){order:6!important}
+body.bs93-gold-public #page-home>.steps{order:7!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+body.bs93-gold-public #page-home>.tip{order:8!important}
+body.bs93-gold-public .step,body.bs93-gold-public .tip,body.bs93-gold-public .gold-note{background:#1a2427!important;border:1px solid #455048!important;color:#e2e7e3!important;box-shadow:none!important}
+body.bs93-gold-public .step h3{color:#ffe4af!important}body.bs93-gold-public .step p{color:#bdc9c6!important}
+/* EVERY public page: forms, filters, employees, issue list, citizen cabinet, login. */
+body.bs93-gold-public .page-header h1,body.bs93-gold-public :is(.section-heading,.citizen-v32-title,.citizen-v32-listheading) h2{color:#fff2da!important}
+body.bs93-gold-public .page-header p,body.bs93-gold-public .helper,body.bs93-gold-public .subtle{color:#b9c8c7!important}
+body.bs93-gold-public :is(.form-card,.issue-card,.my-report,.old-track,.citizen-account-v32,.citizen-v39-panel,.employees-toolbar,.filter-bar,.bs76-report-helper,.bs76-issues-helper,.bs76-citizen-guide,.panel-detail,.panel-list,.gold-note,.phone-verify,.v39-my-filters,.v39-notification-list,.stat,.step,.issue-grid>.empty){background:#182126!important;border-color:#3e4a45!important;color:#edf1ed!important;box-shadow:none!important}
+body.bs93-gold-public :is(.form-card,.issue-card,.my-report,.citizen-account-v32,.citizen-v39-panel,.old-track,.bs76-report-helper,.bs76-issues-helper,.filter-bar){border-radius:15px!important}
+body.bs93-gold-public :is(.form-card,.issue-card,.my-report,.old-track,.citizen-account-v32,.citizen-v39-panel,.bs76-report-helper,.bs76-issues-helper) :is(h2,h3,h4,strong){color:#f4e9d6!important}
+body.bs93-gold-public :is(label,.photo-label){color:#e2e8df!important}
+body.bs93-gold-public :is(input:not([type='checkbox']):not([type='radio']),select,textarea){background:#0d161b!important;border:1px solid #657067!important;color:#f3f5f1!important;border-radius:10px!important;box-shadow:none!important;max-width:100%}
+body.bs93-gold-public :is(input,textarea)::placeholder{color:#aab9b6!important;opacity:1}
+body.bs93-gold-public :is(input,select,textarea):focus-visible,body.bs93-gold-public :is(button,a):focus-visible{outline:3px solid #ecc37a!important;outline-offset:2px!important}
+body.bs93-gold-public :is(.issue-card p,.my-report p,.my-issues p,.citizen-account-v32 p,.citizen-v39-panel p,.form-card p,.employees-footnote){color:#bac9c6!important}
+body.bs93-gold-public :is(.issue-card .badge,.stat .badge){color:#f2d499!important}
+body.bs93-gold-public .task{background:#1b252a!important;color:#f5f4ee!important;border-color:#4f5b53!important}
+body.bs93-gold-public .task.selected{background:#393123!important;border-color:#cda65a!important}
+body.bs93-gold-public .page .btn{min-height:42px!important;border-radius:10px!important}
+body.bs93-gold-public .map-toolbar,body.bs93-gold-public .map-feedback{color:#d0d8d3!important}
+body.bs93-gold-public .map.leaflet-container{background:#152026!important;color:inherit!important}
+body.bs93-gold-public .leaflet-control-attribution{background:#f7f7f7eb!important;color:#263b43!important}
+body.bs93-gold-public .leaflet-control-attribution a{color:#22577e!important}
+body.bs93-gold-public .success-card{background:#233226!important;color:#edffe5!important;border-color:#4e7a59!important}
+body.bs93-gold-public #page-panel .stat{color:#e8eee8!important}
+/* Staff admin panel must not retain v90 blue/light theme. Worker already v92 dark gold. */
+html body.bs93-gold-staff{--gold:#e6bd72;--bs93-text:#f2f0e9;--bs93-muted:#c0cac8;background:#0b1115!important;color:#f2f0e9!important;color-scheme:dark}
+html body.bs93-gold-staff .staff-sidebar{background:linear-gradient(155deg,#11191b,#0b1014)!important;border-right:1px solid #514633!important;color:#f3ede1!important}
+html body.bs93-gold-staff .staff-sidebar :is(.sidebar-tab,.staff-userbox){color:#e4e7e1!important}
+html body.bs93-gold-staff .staff-sidebar .sidebar-tab:hover,html body.bs93-gold-staff .staff-sidebar .sidebar-tab.active{background:#514025!important;border-color:#94713b!important;color:#ffe0a5!important}
+html body.bs93-gold-staff .staff-main,html body.bs93-gold-staff .staff-content{background:#0d1418!important;color:#edf0ea!important}
+html body.bs93-gold-staff .staff-topbar{background:#11191c!important;border-bottom:1px solid #514533!important;color:#f0ede7!important}
+html body.bs93-gold-staff .staff-topbar h1{color:#f5ebd6!important}
+html body.bs93-gold-staff .staff-topbar :is(button,.staff-icon-button,.staff-lang-trigger,.staff-logout){background:#20292a!important;color:#eecb8f!important;border:1px solid #5c543f!important}
+html body.bs93-gold-staff .staff-footer{background:#0c1115!important;color:#b2beb9!important}
+html body.bs93-gold-staff.bs76-admin-active .staff-content :is(.staff-board,.stat,.v86-shell,.v86-kpi,.v86-card,.admin-card,.admin-shell,.panel-card,.page-section,.analytics-card,.bs90-admin-help){background:#182227!important;color:#edf1e8!important;border:1px solid #455047!important;box-shadow:none!important}
+html body.bs93-gold-staff.bs76-admin-active .staff-content :is(h1,h2,h3,strong){color:#f4e4bd!important}
+html body.bs93-gold-staff.bs76-admin-active .staff-content :is(p,small,.subtle){color:#becac5!important}
+html body.bs93-gold-staff .staff-content :is(input,textarea,select){background:#0e191e!important;color:#edf0e9!important;border:1px solid #5a665d!important;box-shadow:none!important}
+html body.bs93-gold-staff .staff-content :is(input,textarea)::placeholder{color:#a7b7b3!important}
+html body.bs93-gold-staff .staff-content :is(input,textarea,select,button):focus-visible{outline:3px solid #e7c47b!important;outline-offset:2px!important}
+html body.bs93-gold-staff.bs76-admin-active .staff-content .btn:not(:disabled){border-color:#8d754b!important}
+/* Standalone map and portal pages: same gold language. */
+html body.bs93-gold-map{--bg:#0b1115!important;--panel:#182126!important;--panel2:#222e30!important;--edge:#4b574d!important;--text:#f2f1e9!important;--sub:#c3ceca!important;--gold:#e7bd72!important;--ink:#17191a!important;--good:#75daa0!important;background:#0b1115!important;color:#f2f1e9!important;color-scheme:dark}
+html body.bs93-gold-map .topbar{background:#11181b!important;border-color:#5c5038!important}
+html body.bs93-gold-map .hero{padding:28px;border:1px solid #554b35;border-radius:16px;background:linear-gradient(90deg,#11191cee,#121a1dc4),url('/static/bs92-night-concept.jpg') center/cover no-repeat!important}
+html body.bs93-gold-map .brand strong,html body.bs93-gold-map .eyebrow{color:#f3cc82!important}
+html body.bs93-gold-map .map-card,html body.bs93-gold-map .side-card{border-color:#4c584f!important}
+html body.bs93-gold-portal{--gold:#eac27d!important;--card:#182328!important;--border:#4c574c!important;--muted:#c1cac5!important;--mint:#bad7c4!important;background:#0b1115!important;color:#f1f1ea!important;color-scheme:dark}
+html body.bs93-gold-portal .topnav{background:#121a1e!important;border-color:#5a4a31!important}
+html body.bs93-gold-portal .brand strong{color:#f1cc85!important}
+html body.bs93-gold-portal .seal{background:linear-gradient(145deg,#f6d895,#bd9147)!important}
+html body.bs93-gold-portal .banner{padding:55px 35px;margin:22px 0 20px;border:1px solid #604e33;border-radius:18px;background:linear-gradient(90deg,#10191af7,#10191abd),url('/static/bs92-night-concept.jpg') center/cover no-repeat!important}
+html body.bs93-gold-portal .surface{background:#182125!important;border-color:#4e584f!important;color:#f0f0e9!important}
+html body.bs93-gold-portal .primary{background:linear-gradient(130deg,#f0cb85,#c99a4b)!important;color:#16191a!important}
+html body.bs93-gold-portal input,html body.bs93-gold-portal select,html body.bs93-gold-portal textarea{background:#101b20!important;border-color:#667263!important;color:#f0f3ee!important}
+html body.bs93-gold-portal .banner em{color:#f4cf8c!important}
+/* Screens: desktop nav vs mobile — no sideways scroll of the page. */
+@media(max-width:1120px){body.bs93-gold-public .site{grid-template-columns:186px minmax(0,1fr)}body.bs93-gold-public .top{padding:19px 10px!important}body.bs93-gold-public .bs93-home-main-grid{grid-template-columns:1fr!important}body.bs93-gold-public #page-home>.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+ body.bs93-gold-public .site{display:block!important;min-height:100vh!important}
+ body.bs93-gold-public .top{position:sticky!important;top:0!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;max-height:none!important;height:auto!important;gap:6px 9px!important;padding:10px 12px!important;background:#10171bf9!important;border:0!important;border-bottom:1px solid #53442f!important}
+ body.bs93-gold-public .brand{width:auto!important;flex:1 1 145px!important;border:0!important;padding:0!important;min-width:0}
+ body.bs93-gold-public .brand strong{font-size:14px!important}
+ body.bs93-gold-public .brand small{font-size:7px!important}
+ body.bs93-gold-public .symbol{flex-basis:35px!important;width:35px!important;height:35px!important}
+ body.bs93-gold-public .account{margin:0!important;border:0!important;padding:0!important;flex:0 1 auto!important;align-items:center!important;gap:4px!important}
+ body.bs93-gold-public .account .pill{display:none!important}
+ body.bs93-gold-public .account .btn{font-size:11px!important;padding:7px 9px!important;min-height:35px!important}
+ body.bs93-gold-public .topnav{order:4!important;width:100%!important;flex:1 1 100%!important;display:flex!important;flex-direction:row!important;gap:5px!important;overflow-x:auto!important;align-items:center!important;scrollbar-width:thin!important;padding:4px 0 1px!important}
+ body.bs93-gold-public .topnav .navbtn{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;min-height:38px!important;font-size:11px!important;padding:8px 10px!important}
+ body.bs93-gold-public .page{padding:17px 12px 45px!important}
+ body.bs93-gold-public #page-home>.hero{min-height:300px!important;border-radius:16px!important;background-position:60% center!important}
+ body.bs93-gold-public #page-home .hero-left{padding:25px 20px!important}
+ body.bs93-gold-public #page-home .hero h1{font-size:clamp(26px,6vw,35px)!important}
+ body.bs93-gold-public #page-home>.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.bs93-gold-public .bs76-citizen-cards{grid-template-columns:1fr!important}
+ body.bs93-gold-public #page-home>.bs90-citizen-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.bs93-gold-public #page-home>.steps{grid-template-columns:1fr!important}
+ body.bs93-gold-public .bs93-home-main-grid{grid-template-columns:1fr!important}
+ body.bs93-gold-public .bs93-city-image{min-height:180px!important}
+ body.bs93-gold-portal .banner{padding:28px 18px}
+}
+@media(max-width:400px){body.bs93-gold-public .top .brand{flex:1 1 130px!important}body.bs93-gold-public .account .btn{font-size:10px!important;padding:7px!important}body.bs93-gold-public #page-home .hero .hero-actions .btn{width:100%!important;justify-content:center!important}body.bs93-gold-public .bs93-home-main-grid .bs90-recent,body.bs93-gold-public .bs93-city-panel{padding:14px!important}body.bs93-gold-public #page-home .stat{padding:12px!important}}
+@media(prefers-reduced-motion:reduce){body.bs93-gold-public *,body.bs93-gold-staff *{transition-duration:0.01ms!important;animation-duration:0.01ms!important}}
+
+/* Finish the remaining citizen/directory dynamic cards as dark surfaces. */
+html body.bs93-gold-public :is(.employee-card,.employees-empty,.directory-form,.directory-empty,.review-card,.directory-notice,.smart63-card,.bs41-card,.citizen-v32-stats>div,.v39-activity,.v39-notification-list,.v39-my-filters,.citizen-v32-edit,.address-entry,.phone-verify,.map-feedback){background:#192328!important;color:#f0f2ea!important;border-color:#49564b!important;box-shadow:none!important}
+html body.bs93-gold-public :is(.employee-card,.review-card,.directory-form,.smart63-card,.citizen-v32-stats>div,.v39-my-filters) :is(h2,h3,h4,strong){color:#f0daaa!important}
+html body.bs93-gold-public .citizen-v32-stats strong{color:#f1ca7c!important}
+html body.bs93-gold-public .citizen-v32-stats span{color:#c2d0ca!important}
+html body.bs93-gold-public :is(.employee-card,.employees-empty,.review-card) :is(p,small,dt){color:#c3cfca!important}
+html body.bs93-gold-public :is(.employee-card,.employees-empty,.review-card) :is(button,a):focus-visible{outline:3px solid #f5d38b!important;outline-offset:3px!important}
+html body.bs93-gold-staff .staff-content .v86-card :is(h2,h3,strong,span){color:#f4dfb5!important}

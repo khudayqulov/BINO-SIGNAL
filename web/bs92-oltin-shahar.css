@@ -1,0 +1,297 @@
+/* BINO SIGNAL v92 — OPTION A / OLTIN SHAHAR DARK PREMIUM.
+   Loaded last; strictly worker mode. All old worker actions and API preserved.
+   The actual Zarafshon photo is CC BY-SA 4.0 / Upirimqulov. */
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode {
+  --gold-bg:#090e13; --gold-panel:#111a21; --gold-panel2:#172129;
+  --gold-edge:#303b40; --gold-text:#f3f5f6; --gold-muted:#b4c2c8;
+  --gold-accent:#edb94d; --gold-accent-soft:#2f291c;
+  color-scheme:dark!important; background:var(--gold-bg)!important;color:var(--gold-text)!important;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode :is(button,input,select,textarea){font-family:inherit}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-workspace{
+  display:grid!important;grid-template-columns:226px minmax(0,1fr)!important;
+  background:#090e13!important;min-height:100vh!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-main{
+  background:radial-gradient(ellipse at 70% 10%,#1c2221 0%,#0b1116 43%,#0a0e12 82%)!important;
+  color:#e9eef0!important;min-width:0!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-content{
+  max-width:1480px!important;width:100%!important;padding:16px clamp(13px,2.2vw,30px) 40px!important;
+  background:transparent!important;
+}
+/* Deep charcoal navigation, gold selection. */
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar{
+  background:linear-gradient(180deg,#0a0e12,#12191d 65%,#0c1217)!important;
+  border-right:1px solid #3e3524!important;color:#ecf1f3!important;
+  padding:20px 14px!important;gap:17px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-brand{border-bottom:1px solid #3a3933!important;padding-bottom:19px!important;gap:10px!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-brand-icon{
+  background:linear-gradient(145deg,#3a2b0d,#bb8629)!important;border:1px solid #ddab4b!important;
+  color:#ffdea0!important;box-shadow:inset 0 0 10px #e9b7592a!important;border-radius:12px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-brand strong,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-brand em{color:#ffe2a3!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-brand small{color:#c7b88d!important;letter-spacing:1px}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-identity{
+  background:#191e22!important;border:1px solid #453d30!important;box-shadow:none!important;
+  border-radius:13px!important;padding:10px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-identity strong{color:#f6f3ec!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-identity small{color:#bfccd0!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .sidebar-subtitle{color:#c4ad7c!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-tab{
+  background:transparent!important;border:1px solid transparent!important;color:#d7dee0!important;
+  box-shadow:none!important;border-radius:11px!important;min-height:44px!important;font-size:13px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-tab:hover:not(.is-active){
+  background:#242520!important;color:#ffe1a4!important;border-color:#483e2b!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar .bs92-nav-extra{
+  font-size:13px!important;display:flex!important;align-items:center!important;gap:9px!important;cursor:pointer;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-tab.is-active{
+  background:linear-gradient(90deg,#534125,#2a281f)!important;color:#fff4dd!important;
+  border:1px solid #9c7540!important;box-shadow:inset 3px 0 0 #f7c65b!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar .sidebar-count{
+  background:#3b4147!important;border:1px solid #5a5e61!important;color:white!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .wp73-sidebar-more>summary{color:#cbd2d5!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .v81-task-toggle{
+  background:linear-gradient(110deg,#242b2c,#26281f)!important;border:1px solid #62553e!important;
+  color:#fff0d2!important;box-shadow:none!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .v81-task-toggle :is(strong,small){color:#e9edf0!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .v81-task-list{
+  background:#182129!important;border:1px solid #534432!important;color:#eef1f2!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .sidebar-foot{
+  border-top:1px solid #50412c!important;color:#f0bb54!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .sidebar-foot small{color:#cbbd9d!important}
+/* Top bar */
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-topbar{
+  background:#0e1419!important;border-bottom:1px solid #3f3527!important;min-height:69px!important;
+  color:#f5f2ec!important;padding:12px clamp(12px,2vw,25px)!important;
+  box-shadow:none!important;gap:10px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-topbar .topbar-kicker{color:#bda575!important;letter-spacing:1.1px}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-topbar h1{color:#f7f0e3!important;font-size:18px!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-topbar :is(.staff-icon-button,.staff-lang-trigger,.staff-logout){
+  background:#1b242b!important;color:#f1eee6!important;border:1px solid #4d5050!important;
+  min-height:41px!important;border-radius:10px!important;box-shadow:none!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-topbar :is(.staff-icon-button,.staff-lang-trigger,.staff-logout):hover{
+  background:#392f22!important;border-color:#9a773d!important;color:#ffdd8a!important;
+}
+/* Worker space: hero, metrics, tasks, tools */
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53{color:#f5f5f1!important;--wp-ink:#f1f3f4!important;--wp-muted:#b5c1c8!important;--wp-border:#374144!important;--wp-surface:#131c22!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero{
+  background-image:linear-gradient(90deg,rgba(7,12,16,.98) 0%,rgba(9,15,20,.93) 33%,rgba(14,16,17,.48) 72%,rgba(12,12,12,.23) 100%),url('https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%28%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8%29.jpg/1280px-%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%28%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8%29.jpg'),url('/static/bs92-night-concept.jpg')!important;
+  background-color:#192025!important;background-size:cover!important;background-position:center center!important;
+  background-repeat:no-repeat!important;border:1px solid #574731!important;min-height:186px!important;
+  padding:25px 27px!important;border-radius:18px!important;box-shadow:0 14px 35px #0005!important;
+  color:#f7f7f3!important;margin:0 0 14px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero:before{
+  display:block!important;content:''!important;position:absolute;inset:0!important;
+  background:linear-gradient(0deg,#070c1199,transparent 56%)!important;opacity:1!important;pointer-events:none;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero :is(h2,h2 span){
+  color:#fff4e4!important;font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.5px!important;line-height:1.15!important;margin:11px 0 8px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero :is(p,.wp53-shift){color:#dee4e5!important;font-size:13px!important;line-height:1.5!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero .wp53-eyebrow{color:#f5c775!important;font-size:10px!important;letter-spacing:1.35px!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero .wp53-hero-deco{display:none!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero .wp53-hero-actions{margin-top:14px!important;gap:8px!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero :is(.wp53-cta,.wp53-ghost){
+  border-radius:9px!important;min-height:39px!important;padding:8px 12px!important;font-size:12px!important;
+  background:#392e1e!important;color:#ffe1a0!important;border:1px solid #b58a43!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero .wp53-ghost{background:#1c2426bb!important;color:#fff!important;border-color:#636362!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;
+  margin:0 0 15px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics article,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics article:nth-child(4){
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  background:linear-gradient(135deg,#202628,#121b20)!important;border:1px solid #3c453f!important;
+  border-radius:14px!important;min-height:107px!important;padding:14px 16px!important;
+  color:#fff!important;box-shadow:0 5px 22px #0003!important;position:relative;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics article:before{
+  content:''!important;position:absolute;top:0;left:0;right:0;height:2px!important;
+  background:linear-gradient(90deg,transparent,#b88b3b,transparent)!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics small{
+  color:#d4dadb!important;font-size:12px!important;font-weight:700!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics strong{
+  color:#ffe2a2!important;font-size:clamp(24px,2.7vw,35px)!important;font-weight:850!important;line-height:1.18!important;margin:3px 0!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics em{
+  color:#b8c4c5!important;font-size:11px!important;font-style:normal!important;
+}
+/* Actual task list in screenshot A — uses existing authorized task select only, never demo figures. */
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-dashboard{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(235px,.9fr);gap:13px;margin:0 0 17px}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode :is(.bs92-tasks,.bs92-area){
+  border:1px solid #3f4746!important;border-radius:16px!important;min-width:0;
+  background:linear-gradient(140deg,#171e21,#11171b)!important;padding:17px!important;
+  box-shadow:0 6px 20px #0003!important;color:#eef2f0!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-panel-title{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:11px;flex-wrap:wrap}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-panel-title h3{font-size:16px!important;color:#f3eee5!important;margin:0!important;font-weight:800!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-open-all{
+  color:#efc576!important;background:transparent!important;border:0!important;font-size:11px;font-weight:750;cursor:pointer;padding:6px;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-list{display:flex;flex-direction:column;gap:7px}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-row{
+  display:flex;align-items:center;gap:11px;min-height:61px;width:100%;min-width:0;text-align:left;
+  border:1px solid #2c383c;border-radius:10px;background:#1b2328;color:#f1f3f3;
+  padding:10px 12px;cursor:pointer;transition:background .17s,border-color .17s;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-row:hover,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-row:focus-visible{
+  background:#2c2d26;border-color:#b38845!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-row[aria-current='true']{border-color:#cda253!important;background:#343024!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-icon{
+  width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+  border-radius:10px;background:#283439;color:#efc76f;font-size:18px;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-copy strong{color:#f7f6f3!important;font-size:13px;line-height:1.38;white-space:normal;overflow-wrap:anywhere}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-copy small{color:#aebbba!important;font-size:11px;line-height:1.3}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-task-chevron{color:#f0c36d;font-size:19px}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-no-task{border:1px dashed #6a614b;border-radius:11px;color:#d5d9d8;line-height:1.6;font-size:13px;padding:18px}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-area{
+  display:flex;flex-direction:column;gap:10px;min-height:240px;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-city-visual{
+  position:relative;flex:1;min-height:150px;border-radius:11px;overflow:hidden;
+  background:linear-gradient(0deg,#14191aee,#28282077 65%),url('/static/bs92-night-concept.jpg') center/cover no-repeat;
+  border:1px solid #564937;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 12px;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-city-marker{font-size:29px;line-height:1;color:#ffd37b;text-shadow:0 2px 10px #000}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-city-visual strong{font-size:14px;color:#fff0c7!important;text-shadow:0 2px 8px #000}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-city-visual small{color:#e2dfd6!important;font-size:11px;text-shadow:0 1px 5px #000}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-area-btn{
+  align-self:stretch;min-height:42px;border-radius:10px;border:1px solid #8d6a37;background:#322c22;
+  color:#ffe0a1;font-size:12px;font-weight:750;cursor:pointer;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-area-btn:disabled{opacity:.45;cursor:not-allowed}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-credit{display:block;color:#b7bebc!important;font-size:10px;line-height:1.5;text-align:right}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-credit a{color:#edc273!important;text-decoration:underline}
+/* Original task workflow still intact below the summary. Compact and high contrast. */
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-console,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-pane,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-next{
+  background:#151e24!important;border:1px solid #3b4749!important;color:#eaf0f0!important;
+  box-shadow:none!important;border-radius:16px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-console{
+  padding:19px!important;margin-bottom:15px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-console-head h3,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-card-head h3,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-next-heading{color:#f7f0df!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-kicker,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-tag,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-eyebrow{color:#e9be72!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp74-console-head p,.wp53-card-head p,.wp53-foot,.wp74-hint,.wp74-selected,.wp74-feedback,.wp75-hint){color:#bbc7c9!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-next{
+  background:linear-gradient(110deg,#262a25,#172329)!important;border-color:#6c6046!important;margin:0 0 14px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-next :is(.wp75-location,.wp75-hint){color:#dce2e2!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-badge{
+  background:#483821!important;color:#ffdc95!important;border-color:#80653b!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-count{
+  background:#242b2b!important;color:#ede5d3!important;border:1px solid #5e5440!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-finder label,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-label{color:#d5dfe0!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 :is(input,select,textarea),
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 #wp74-search{
+  background:#0e171d!important;color:#f4f6f5!important;border:1px solid #56656a!important;
+  border-radius:10px!important;min-height:44px!important;font-size:14px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 :is(input,textarea)::placeholder{
+  color:#9eafb6!important;opacity:1!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-results{
+  background:#111b20!important;border:1px solid #495a5d!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-result{color:#f4f5f4!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-result:hover{background:#273338!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut{
+  background:#1e282c!important;color:#eceeeb!important;border:1px solid #414e51!important;
+  border-radius:13px!important;min-height:95px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut :is(strong,small){color:#eef2f0!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut>span{background:#403827!important;color:#f3d99d!important;border-color:#877044!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcut:hover:not(:disabled){background:#393428!important;border-color:#ab884a!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-underactions button,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-btn,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp75-next-actions button{
+  background:#60451e!important;color:#ffe7ad!important;border:1px solid #bc914a!important;
+  box-shadow:none!important;border-radius:10px!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 :is(.wp53-text-btn,.wp53-link){color:#f3cd83!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-task-info,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-option,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-chat,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-photo,
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-help-row{
+  background:#1b282e!important;border:1px solid #415356!important;color:#e9eeee!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-task-info :is(strong,small,span),
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-bubble :is(small,p){color:#e6eced!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-bubble{background:#29353a!important;border:1px solid #485b61!important;color:#f1f5f4!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-bubble.mine{background:#4a3923!important;border-color:#745736!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-plan-chip{background:#263438!important;color:#ecf1ef!important;border-color:#536364!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-day-name{color:#edd5a7!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-empty{color:#b7c3c6!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-status-line span{background:#484026!important;color:#ffdb96!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode :is(.staff-content .staff-board,.staff-content .worker-task,.staff-content .stat,.staff-content .panel-detail){
+  background:#172027!important;border-color:#405054!important;color:#f4f5f3!important;
+}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-content :is(h2,h3,.task-title,.board-heading){color:#f2f5f3!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-content :is(.staff-board p,.staff-board small,.worker-task small){color:#c0ccce!important}
+html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode :is(button,a,input,select,textarea,summary):focus-visible{
+  outline:3px solid #f8c566!important;outline-offset:3px!important;
+}
+@media (max-width:1070px){
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-workspace{grid-template-columns:204px minmax(0,1fr)!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-dashboard{grid-template-columns:minmax(0,1fr) minmax(205px,.8fr)}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:800px){
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-dashboard{grid-template-columns:1fr}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-area{min-height:180px}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-city-visual{min-height:110px}
+}
+@media (max-width:730px){
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-workspace{display:block!important;min-height:0!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-sidebar{padding:12px!important;gap:8px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-brand{padding-bottom:9px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-topbar{min-height:61px!important;flex-wrap:wrap!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .staff-content{padding:12px 11px 30px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53>.wp53-hero{padding:20px!important;min-height:175px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics{gap:8px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics article,
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics article:nth-child(4){min-height:95px!important;padding:12px!important}
+}
+@media (max-width:395px){
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp53-metrics article{padding:10px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode .bs92-panel-title h3{font-size:15px!important}
+  html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode #wp53 .wp74-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){html body.bs92-gold-city.bs91-worker-layout.wp53-worker-mode *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Worker-added links must NEVER appear inside the administrator session. */
+body.bs92-gold-city:not(.wp53-worker-mode) .bs92-nav-extra{display:none!important}

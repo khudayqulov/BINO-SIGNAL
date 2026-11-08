@@ -1,0 +1,214 @@
+/* =============================================================================
+   BINO SIGNAL — MOTION & COMFORT LAYER (bsa = bino signal animations)
+   -----------------------------------------------------------------------------
+   Additive only: no layout, no colours, no redesign. It makes the existing
+   panels and menus feel fast and alive:
+
+     • page / view change: soft fade + rise
+     • cards and list rows: staggered reveal when they enter the viewport
+     • buttons and menu items: press + hover feedback
+     • numbers: smooth count-up when stats load
+     • accordions (<details>): animated marker and content
+     • toast: slides in instead of appearing
+     • focus rings always visible for keyboard users
+
+   Everything is disabled under `prefers-reduced-motion: reduce`.
+   Every hidden state is applied only when `html.bsa-js` exists, so if the
+   script fails to load the page is still fully visible.
+   ========================================================================== */
+
+:root {
+  --bsa-ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+  --bsa-fast: 140ms;
+  --bsa-base: 240ms;
+  --bsa-slow: 420ms;
+}
+
+/* ------------------------------------------------------------ 1. page change */
+@keyframes bsa-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bsa-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* added by JS right after a hidden view becomes visible */
+.bsa-enter {
+  animation: bsa-rise var(--bsa-slow) var(--bsa-ease) both;
+}
+
+/* ------------------------------------------------------- 2. staggered reveal */
+html.bsa-js .bsa-reveal {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  will-change: opacity, transform;
+}
+
+html.bsa-js .bsa-reveal.bsa-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--bsa-slow) var(--bsa-ease),
+    transform var(--bsa-slow) var(--bsa-ease);
+  transition-delay: calc(var(--bsa-i, 0) * 45ms);
+  will-change: auto;
+}
+
+/* ------------------------------------------------------------ 3. interaction */
+/* buttons: quick press feedback, no layout shift */
+html.bsa-js :is(.btn, button, .navbtn, .sidebar-tab, .task, .bs76-citizen-card, .quick-chip) {
+  transition:
+    transform var(--bsa-fast) var(--bsa-ease),
+    box-shadow var(--bsa-base) var(--bsa-ease),
+    background-color var(--bsa-base) var(--bsa-ease),
+    border-color var(--bsa-base) var(--bsa-ease),
+    color var(--bsa-base) var(--bsa-ease);
+}
+
+html.bsa-js :is(.btn, button, .bs76-citizen-card, .quick-chip):active:not(:disabled) {
+  transform: translateY(1px) scale(0.988);
+}
+
+/* menu items: gentle slide; the active state already has its own fill */
+html.bsa-js :is(.navbtn, .sidebar-tab):hover {
+  transform: translateX(2px);
+}
+
+html.bsa-js :is(.navbtn, .sidebar-tab) {
+  position: relative;
+}
+
+/* cards: barely-there lift, never a jump */
+html.bsa-js :is(.stat, .step, .issue-card, .form-card, .my-report, .v86-card, .bs41-card,
+    .smart63-card, .dispatch-card, .task, .wp53-pane, .directory-card) {
+  transition:
+    transform var(--bsa-base) var(--bsa-ease),
+    box-shadow var(--bsa-base) var(--bsa-ease),
+    border-color var(--bsa-base) var(--bsa-ease);
+}
+
+@media (hover: hover) {
+  html.bsa-js :is(.stat, .step, .issue-card, .v86-card, .bs41-card, .smart63-card,
+      .dispatch-card, .task, .directory-card):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* inputs: focus grows a soft ring instead of snapping */
+html.bsa-js :is(input, select, textarea) {
+  transition: border-color var(--bsa-base) var(--bsa-ease),
+    box-shadow var(--bsa-base) var(--bsa-ease), background-color var(--bsa-base) var(--bsa-ease);
+}
+
+/* --------------------------------------------------------------- 4. details */
+html.bsa-js details > summary {
+  cursor: pointer;
+  transition: color var(--bsa-fast) var(--bsa-ease), background-color var(--bsa-fast) var(--bsa-ease);
+}
+
+html.bsa-js details[open] > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+html.bsa-js details > :not(summary) {
+  animation: bsa-fade var(--bsa-base) var(--bsa-ease) both;
+}
+
+/* native marker rotation where supported */
+@supports selector(::marker) {
+  html.bsa-js details > summary::marker {
+    transition: color var(--bsa-fast) linear;
+  }
+}
+
+/* ----------------------------------------------------------------- 5. toast */
+/* No hidden default: if the runtime never runs, the toast is still visible. */
+@keyframes bsa-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.bsa-js #toast.bsa-show {
+  animation: bsa-toast-in var(--bsa-base) var(--bsa-ease) both;
+}
+
+/* ----------------------------------------------------------------- 6. focus */
+html.bsa-js :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 6px;
+  transition: outline-offset var(--bsa-fast) var(--bsa-ease);
+}
+
+/* ------------------------------------------------------- 7. number count-up */
+.bsa-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ 8. scroll cues */
+html.bsa-js {
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 750px) {
+  html.bsa-js :is(.stat, .step, .issue-card, .v86-card, .bs41-card, .task):hover {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------- 9. reduced motion & print */
+@media (prefers-reduced-motion: reduce) {
+  html.bsa-js {
+    scroll-behavior: auto;
+  }
+
+  html.bsa-js .bsa-reveal,
+  html.bsa-js .bsa-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html.bsa-js .bsa-enter,
+  html.bsa-js details > :not(summary) {
+    animation: none !important;
+  }
+
+  html.bsa-js :is(.btn, button, .navbtn, .sidebar-tab, .stat, .step, .issue-card, .v86-card,
+      .bs41-card, .task, .bs76-citizen-card, #toast) {
+    transition: none !important;
+  }
+
+  html.bsa-js #toast.bsa-show {
+    animation: none !important;
+  }
+}
+
+@media print {
+  html.bsa-js .bsa-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

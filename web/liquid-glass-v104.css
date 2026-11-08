@@ -1,0 +1,306 @@
+/* BINO SIGNAL v104 — premium LIQUID GLASS / Black & Gold.
+   Layered on v103; visual presentation only, no API, data, map or access changes.
+   Supports citizen, worker, administrator and public map/portal.
+   Uses only local CSS, no tracking, external image dependencies or font downloads.
+*/
+:root {
+  --lg104-ivory: #f7f4ed;
+  --lg104-gold: #f7d384;
+  --lg104-edge: rgba(255, 244, 224, .43);
+  --lg104-pane: rgba(24, 29, 37, .58);
+  --lg104-shadow: 0 12px 34px rgba(0, 0, 0, .35), 0 28px 66px rgba(0, 0, 0, .25);
+  --lg104-blur: blur(17px) saturate(1.62);
+  --lg104-ease: cubic-bezier(.22, .8, .23, 1);
+}
+
+/* Keep the genuine local Zarafshon backdrop, visible THROUGH the glass.
+   If the licensed online photo loads from v101, it stays in the stack. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) {
+  background-color: #070b12 !important;
+  background-image:
+    radial-gradient(ellipse at 64% 12%, rgba(207, 149, 62, .15), transparent 62%),
+    linear-gradient(112deg, rgba(5, 8, 15, .89), rgba(8, 11, 18, .75) 60%, rgba(8, 11, 17, .80)),
+    var(--pg-licensed-city), var(--pg-local-city) !important;
+  background-position: center, center, center center, center center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+  color: var(--lg104-ivory) !important;
+}
+
+/* Layer 1: translucent pane, a rim of polished silver, and soft interior gold light. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .top, .topnav, .staff-sidebar, .staff-topbar, .auth-right, .auth-form,
+  #page-home > .hero, .staff-intro, .wp53-hero, .bs41-hero, .banner,
+  .stat, .step, .bs76-citizen-card, .issue-card, .issue-item, .form-card,
+  .staff-board, .staff-identity, .wp53-metrics article, .wp53-pane,
+  .wp74-console, .wp74-shortcut, .wp75-next, .wp70-photo-card,
+  .bs41-card, .bs41-metric, .v86-kpi, .v86-card, .v39-analytics-card,
+  .dispatch-stat, .dispatch-card, .smart63-card, .smart63-metrics article,
+  .surface, .map-card, .side-card, .panel-detail, .profile-card,
+  .onboard-card, .onboard-side-inner, .admin-employee-details, .admin-employees-list,
+  .bs76-admin-intro, .bs76-admin-group, .first-login-card, .citizen-account-v32,
+  .citizen-account-auth, .auth-copy, .directory-form, .staff-filters,
+  .bs92-area, .bs92-tasks, .wp53-metric, .wp53-task, .wp53-card,
+  .v39-panel-heading, .directory-workspace .directory-card
+) {
+  background-color: var(--lg104-pane) !important;
+  background-image:
+    linear-gradient(155deg, rgba(232, 239, 255, .17) 0%, rgba(84, 91, 111, .13) 14%, rgba(21, 26, 35, .48) 57%, rgba(9, 14, 21, .69) 100%),
+    radial-gradient(ellipse at 12% 3%, rgba(255, 250, 231, .17), transparent 50%) !important;
+  border: 1px solid var(--lg104-edge) !important;
+  border-radius: 22px !important;
+  color: var(--lg104-ivory) !important;
+  -webkit-backdrop-filter: var(--lg104-blur) !important;
+  backdrop-filter: var(--lg104-blur) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .31),
+    inset 0 -1px 0 rgba(252, 196, 97, .18),
+    0 8px 20px rgba(0, 0, 0, .24),
+    0 22px 56px rgba(0, 0, 0, .25) !important;
+}
+
+/* Tall panels maintain the ORIGINAL site geometry, only their surface changes. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.top, .topnav, .staff-topbar, .staff-sidebar) {
+  border-radius: 0 !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) .staff-sidebar {
+  background-image: linear-gradient(165deg, rgba(74, 78, 93, .39), rgba(13, 18, 28, .67) 55%, rgba(11, 15, 22, .80)) !important;
+  border-right: 1px solid rgba(245, 223, 175, .28) !important;
+  -webkit-backdrop-filter: blur(21px) saturate(1.48) !important;
+  backdrop-filter: blur(21px) saturate(1.48) !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) .staff-topbar {
+  background-image: linear-gradient(130deg, rgba(122, 125, 141, .29), rgba(16, 20, 29, .63)) !important;
+  border-bottom: 1px solid rgba(255, 244, 223, .35) !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) .top {
+  background-image: linear-gradient(120deg, rgba(185, 192, 209, .22), rgba(13, 18, 26, .72)) !important;
+  border-bottom: 1px solid rgba(254, 226, 173, .42) !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) .topnav {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Layer 2: reflective liquid surface. Pseudo-elements never capture touches. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .stat, .step, .bs76-citizen-card, .staff-intro, .staff-identity,
+  .wp53-metrics article, .wp53-pane, .bs41-card, .bs41-metric,
+  .v86-kpi, .v86-card, .dispatch-card, .dispatch-stat,
+  .smart63-card, .form-card, .auth-form, .profile-card,
+  .issue-card, .surface, .v39-analytics-card, .staff-board
+) {
+  position: relative !important;
+  isolation: isolate;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .stat, .step, .bs76-citizen-card, .staff-identity,
+  .wp53-metrics article, .wp53-pane, .bs41-card, .bs41-metric,
+  .v86-kpi, .v86-card, .dispatch-card, .dispatch-stat,
+  .smart63-card, .form-card, .auth-form, .profile-card,
+  .issue-card, .surface, .v39-analytics-card, .staff-board
+)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  background:
+    radial-gradient(ellipse at var(--lg104-x, 12%) var(--lg104-y, 0%), rgba(255, 255, 255, .25), transparent 60%),
+    linear-gradient(154deg, rgba(255, 255, 255, .075), transparent 43%) !important;
+  mix-blend-mode: screen;
+  opacity: .82 !important;
+}
+
+/* Fine glass grain, as in the CSS reference; intentionally limited to large cards. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .staff-intro, .wp53-pane, .bs41-card, .v86-card, .dispatch-card,
+  .staff-board, .auth-form, .surface, .form-card
+)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.73' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' opacity='.15' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+  opacity: .22;
+}
+/* Ensure normal text and controls stay above the purely decorative film. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .staff-intro, .wp53-pane, .bs41-card, .v86-card, .dispatch-card,
+  .staff-board, .auth-form, .surface, .form-card
+) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Liquid glass navigation: gold is light inside translucent crystal, not paint. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .navbtn.selected, .sidebar-tab.is-active, .sidebar-tab.active,
+  .sidebar-tab[aria-pressed='true'], .tabs .active
+) {
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+  background: linear-gradient(143deg, rgba(255, 226, 161, .52), rgba(214, 142, 45, .39) 54%, rgba(130, 78, 18, .42)) !important;
+  border: 1px solid rgba(255, 235, 185, .76) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 194, 80, .45),
+              0 4px 15px rgba(244, 179, 62, .20), 0 0 18px rgba(238, 174, 50, .10) !important;
+  text-shadow: 0 1px 5px rgba(30, 21, 11, .65) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.8) !important;
+  backdrop-filter: blur(12px) saturate(1.8) !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.navbtn, .sidebar-tab, .btn, .staff-icon-button) {
+  transition: background-color .22s var(--lg104-ease), border-color .22s var(--lg104-ease),
+              box-shadow .24s var(--lg104-ease), transform .23s var(--lg104-ease), color .22s !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.navbtn, .sidebar-tab):hover:not(:disabled):not(.selected):not(.is-active) {
+  background: rgba(244, 237, 222, .14) !important;
+  border-color: rgba(255, 234, 194, .35) !important;
+  color: #ffedc7 !important;
+  -webkit-backdrop-filter: blur(9px) !important;
+  backdrop-filter: blur(9px) !important;
+}
+/* Some legacy staff themes override tabs by #worker-tabs selector. */
+html body.pg101.lg104.staff-page:not(#pg-x):not(#pg-y):not(#pg-z) #worker-tabs .sidebar-tab:is(.is-active,.active,[aria-pressed='true']) {
+  color: #fff6dd !important;
+  background: linear-gradient(135deg, rgba(255,226,158,.43), rgba(177,111,31,.32)) !important;
+  border-color: rgba(255,225,168,.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 3px 13px rgba(215,148,47,.18) !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn-light,.btn-glass,.btn-outline,.staff-icon-button,.lang-quick-switch) {
+  background: linear-gradient(135deg, rgba(234,233,222,.16), rgba(17,23,33,.55)) !important;
+  border: 1px solid rgba(244,234,215,.33) !important;
+  color: #ffe7b1 !important;
+  -webkit-backdrop-filter: blur(9px) saturate(1.4) !important;
+  backdrop-filter: blur(9px) saturate(1.4) !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn-gold,.auth-submit,.wp53-cta) {
+  background: linear-gradient(128deg, #ffe7aa, #e8b34d 54%, #a46d23) !important;
+  border: 1px solid #ffdf94 !important;
+  color: #181613 !important;
+  -webkit-text-fill-color: #181613 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 8px 25px rgba(229,161,40,.19) !important;
+}
+
+/* Clear text, unaltered map tiles. Do not blur the map itself. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.leaflet-container,.wide-map,.map,#issues-map,#report-map) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.leaflet-container .leaflet-control-zoom a,.leaflet-container .leaflet-control-zoom) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(input,select,textarea) {
+  background: rgba(8, 13, 21, .78) !important;
+  border: 1px solid rgba(209, 215, 221, .38) !important;
+  border-radius: 11px !important;
+  color: #f7f6f0 !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(input,select,textarea):focus-visible {
+  outline: 2px solid rgba(255,213,128,.93) !important;
+  outline-offset: 2px !important;
+}
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.page-header,.section-heading,.sidebar-foot,.staff-brand) {
+  color: #f9f3e9 !important;
+}
+
+/* Subtle optical response for hover, without moving or disabling controls. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+    .stat, .step, .bs76-citizen-card, .wp53-metrics article, .wp53-pane,
+    .bs41-card, .v86-card, .dispatch-card, .smart63-card, .staff-board
+  ):hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(255,247,227,.70) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.42),
+                0 14px 38px rgba(0,0,0,.39), 0 0 24px rgba(255,208,137,.12) !important;
+  }
+}
+/* One short entry glint (not an infinite motion loop). */
+@keyframes lg104-in { from {opacity: .5; transform: translateY(8px);} to {opacity: 1; transform: none;} }
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) .lg104-enter {
+  animation: lg104-in .52s var(--lg104-ease) both;
+}
+
+/* Mobile: reduced blur for responsiveness; preserve earlier v103 map zoom styles. */
+@media (max-width: 860px) {
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) {
+    background-image: linear-gradient(110deg,rgba(5,8,13,.88),rgba(7,10,18,.77)), var(--pg-local-city) !important;
+    background-attachment: scroll !important;
+  }
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+    .top, .staff-sidebar, .staff-topbar, .stat, .form-card, .wp53-pane,
+    .bs41-card, .v86-card, .dispatch-card, .step, .bs76-citizen-card
+  ) {
+    -webkit-backdrop-filter: blur(9px) saturate(1.3) !important;
+    backdrop-filter: blur(9px) saturate(1.3) !important;
+    border-radius: 15px !important;
+  }
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(.top,.staff-sidebar,.staff-topbar) {border-radius: 0 !important;}
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.pg101.lg104 * {animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;}
+  html body.pg101.lg104 .lg104-enter {animation: none !important;}
+}
+@media print {
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) {
+    background: white !important; color: #161616 !important;
+  }
+}
+
+/* Desktop citizen hero: keep all content in a single, breathable glass panel;
+   earlier historical themes accidentally stacked both columns into a 940px block. */
+@media (min-width: 901px) {
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) #page-home > .hero {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr) !important;
+    align-items: center !important;
+    gap: clamp(18px, 3vw, 50px) !important;
+    min-height: 440px !important;
+    height: auto !important;
+    padding: 46px clamp(26px, 4vw, 64px) !important;
+    background-image:
+      linear-gradient(105deg, rgba(17,20,29,.72) 1%, rgba(17,20,29,.51) 57%, rgba(12,16,25,.40)),
+      var(--pg-licensed-city),var(--pg-local-city) !important;
+    background-size:cover!important;
+    background-position:center!important;
+  }
+  html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) #page-home > .hero .hero-right {
+    opacity: .28 !important;
+    max-height: 440px !important;
+  }
+}
+
+/* Admin command-center widgets and action surfaces are part of the same theme. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .bs41-hero, .bs41-shortcuts button, .bs76-action,
+  .bs41-map-surface, .bs41-map-side, .bs41-feed,
+  .staff-find-row, .wp53-task-info, .wp53-week,
+  .wp53-hero-deco, .onboard-side, .staff-v41-map-wrap
+) {
+  background-color: rgba(20, 26, 35, .54) !important;
+  background-image: linear-gradient(145deg,rgba(243,247,255,.14),rgba(14,20,29,.72) 74%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+  backdrop-filter: blur(12px) saturate(1.4) !important;
+  border-color: rgba(255,242,219,.35) !important;
+  border-radius: 17px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.21),0 8px 22px rgba(0,0,0,.2) !important;
+}
+/* A map must keep its own pan/zoom and v103 tile brightness, never glass-blur the tiles. */
+html body.pg101.lg104:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  #bs41-city-map, #staff-v41-map, #issues-map, #report-map,
+  .leaflet-tile-pane, .leaflet-map-pane
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

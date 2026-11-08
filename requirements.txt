@@ -1,0 +1,24 @@
+# BINO SIGNAL — inson o‘qiydigan oraliqlar.
+#
+# Ishlab chiqish/o‘rnatish uchun ANIQ versiyalar `requirements.lock` da:
+#     pip install -r requirements.lock
+# Bu faylni ataylab o‘zgartirsangiz, lock’ni qayta yarating:
+#     .venv\Scripts\python.exe -m pip freeze > requirements.lock
+#
+# PostgreSQL’ga o‘tish uchun qo‘shimcha: requirements-postgres.txt
+
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+SQLAlchemy>=2.0,<3
+python-multipart>=0.0.20,<1
+Pillow>=11,<13
+httpx>=0.27,<1
+pytest>=8,<10
+# Optional real Web Push delivery; configured with VAPID only on HTTPS.
+pywebpush>=2.0,<3
+
+# Windows does not include an IANA time zone database (Asia/Tashkent).
+tzdata>=2024.1
+
+# v86 PDF report export (Excel uses Python standard library XLSX writer).
+reportlab>=4.2,<5

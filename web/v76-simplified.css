@@ -1,0 +1,74 @@
+/* BINO SIGNAL v76: an approachable interface layer for admin and residents.
+   Existing routes, forms, staff permissions, and server models are not changed. */
+:root{--bs76-border:#37455f;--bs76-soft:#a9bfd6;--bs76-focus:#a6d7ff;}
+.bs76-admin-intro,.bs76-citizen-guide,.bs76-report-helper,.bs76-issues-helper{box-sizing:border-box}
+.bs76-eyebrow{display:block;color:#91d5e6;font-size:11px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+/* Admin: task-first guided dashboard */
+.staff-page .bs76-admin-intro{border:1px solid #41506a;border-radius:19px;margin-bottom:20px;padding:clamp(17px,2.1vw,27px);background:linear-gradient(125deg,#1b2c42,#21293c 56%,#202b3a);box-shadow:0 10px 30px #050c161f;min-width:0}
+.bs76-intro-heading h3{color:#f6faff;font-size:clamp(20px,2.4vw,29px);margin:8px 0 6px;letter-spacing:-.03em}
+.bs76-intro-heading p{color:#cfdfed;font-size:14px;margin:0 0 20px;line-height:1.5}
+.bs76-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.staff-page .bs76-action{font:inherit;display:flex;gap:13px;align-items:center;text-align:left;border:1px solid #3b5874;background:#182639;color:#edf6ff;border-radius:14px;min-height:85px;padding:13px 14px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;min-width:0;box-shadow:none}
+.staff-page .bs76-action:hover{background:#2b3e55;border-color:#94b6dd;transform:translateY(-1px)}
+.bs76-action .bs76-action-icon{display:grid;place-items:center;background:#2b4059;border:1px solid #486681;border-radius:12px;flex:none;width:45px;height:45px;font-size:22px}
+.bs76-action>span:nth-child(2){display:grid;min-width:0;gap:3px}
+.bs76-action strong{font-size:15px;line-height:1.25;color:#f6faff}
+.bs76-action small{font-size:12px;color:#adbed3;line-height:1.35}
+.bs76-action>b{margin-left:auto;color:#8eb3d1}
+.bs76-admin-steps{margin:16px 0 0;color:#b9cadf;font-size:12px;line-height:1.55;border-top:1px solid #41536d;padding-top:14px}
+.bs76-admin-steps strong{color:#e6f6ff;font-weight:700}
+/* Admin menu: grouped sections, stable original elements/handlers */
+.staff-page .bs76-admin-group{border:1px solid #34455c;border-radius:12px;overflow:hidden;margin:7px 0;background:#1a2738;min-width:0}
+.staff-page .bs76-admin-group[hidden],.staff-page .bs76-admin-group.hidden{display:none!important}
+.staff-page .bs76-admin-group summary{list-style:none;cursor:pointer;color:#d7e7fa;font-weight:800;padding:13px 12px;display:flex;gap:10px;align-items:center;font-size:12px;min-height:44px}
+.staff-page .bs76-admin-group summary::-webkit-details-marker{display:none}
+.staff-page .bs76-admin-group summary::after{content:'⌄';margin-left:auto;color:#a6c7df;transition:transform .18s}
+.staff-page .bs76-admin-group[open] summary::after{transform:rotate(180deg)}
+.staff-page .bs76-admin-group summary:hover{background:#27374b}
+.staff-page .bs76-admin-group .bs76-group-content{padding:0 7px 7px;display:grid;gap:3px}
+.staff-page .bs76-admin-group .sidebar-tab{min-height:43px;width:100%;border-radius:9px!important;justify-content:flex-start;white-space:normal;line-height:1.25;padding:9px 10px;margin:0;font-size:13px}
+.staff-page .bs76-admin-group .sidebar-tab.hidden,.staff-page .bs76-admin-group .sidebar-tab.bs72-filter-hidden{display:none!important}
+.staff-page.bs76-admin-active .bs72-quick{display:none!important}
+.staff-page.bs76-admin-active #worker-tabs>.worker-tab,.staff-page.bs76-admin-active #worker-tabs>.wp73-sidebar-more,.staff-page.bs76-admin-active #worker-tabs>#my-directory-tab{display:none!important}
+.staff-page .bs76-admin-group.bs76-search-empty{display:none!important}
+.staff-page.bs76-admin-active .bs72-nav-finder{margin:5px 0 3px}
+.staff-page.bs76-admin-active #bs72-menu-search{min-height:44px;font-size:14px}
+.staff-page.bs76-admin-active .staff-intro{display:none!important}
+.staff-page.bs76-admin-active .staff-topbar h1{letter-spacing:-.04em}
+.staff-page .bs76-admin-group :focus-visible,.staff-page .bs76-action:focus-visible{outline:3px solid var(--bs76-focus);outline-offset:2px}
+/* Citizens: clear call-to-action cards and step guide. */
+body:not(.staff-page) .bs76-citizen-guide{margin:24px 0 28px;padding:clamp(17px,2.1vw,27px);background:linear-gradient(125deg,#1c293a,#1e2836);border:1px solid #45536a;border-radius:18px;min-width:0}
+body:not(.staff-page) .bs76-guide-head h2{color:#f3f7ff;font-size:clamp(23px,2.7vw,31px);margin:7px 0;letter-spacing:-.035em}
+body:not(.staff-page) .bs76-guide-head p{margin:0 0 18px;font-size:14px;color:#cbd8e8;line-height:1.5}
+.bs76-citizen-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body:not(.staff-page) .bs76-citizen-card{display:flex;align-items:flex-start;flex-direction:column;gap:10px;background:#111e2c;color:#f3faff;border:1px solid #42546c;border-radius:15px;padding:17px;min-height:195px;cursor:pointer;text-align:left;position:relative;font:inherit;box-shadow:none;transition:transform .18s,border-color .18s,background .18s;min-width:0}
+body:not(.staff-page) .bs76-citizen-card:hover{transform:translateY(-2px);border-color:#9fc1df;background:#21344a}
+.bs76-citizen-card .bs76-card-symbol{font-size:25px;background:#263c55;border:1px solid #4a617a;padding:7px;border-radius:10px;line-height:1}
+.bs76-citizen-card strong{font-size:16px;line-height:1.3;color:#f3faff}
+.bs76-citizen-card small{font-size:13px;color:#b4c8db;line-height:1.45}
+.bs76-citizen-card em{font-style:normal;font-size:22px;color:#aedcff;margin-top:auto;align-self:flex-end}
+body:not(.staff-page) .bs76-citizen-card:focus-visible,.bs76-mobile-citizen button:focus-visible{outline:3px solid var(--bs76-focus);outline-offset:3px}
+body:not(.staff-page) #page-home .hero-actions{display:none!important}
+body:not(.staff-page) #page-home .hero .hero-left{padding:clamp(24px,4vw,50px)!important}
+.bs76-report-helper{background:#1b2939;border:1px solid #496078;border-radius:16px;padding:16px;margin:18px 0;display:flex;align-items:center;flex-wrap:wrap;gap:9px 12px;color:#deecfa}
+.bs76-report-helper strong{width:100%;color:#f5faff;font-size:16px}
+.bs76-report-helper span{font-size:13px;background:#2a3b50;padding:8px 11px;border-radius:9px;border:1px solid #4a5c70;color:#e7f1fe}
+.bs76-report-helper small{width:100%;color:#b9d3e8;font-size:12px;line-height:1.5}
+.bs76-issues-helper{margin:16px 0 20px;background:#203046;border:1px solid #50647c;border-radius:13px;padding:13px 16px;display:grid;gap:3px;color:#e5f1ff;line-height:1.5;font-size:13px}
+.bs76-issues-helper strong{font-size:14px;color:#f4f9ff}
+.bs76-mobile-citizen{display:none}
+@media(max-width:1080px){.bs76-citizen-cards{grid-template-columns:1fr;gap:9px}body:not(.staff-page) .bs76-citizen-card{min-height:100px;display:grid;grid-template-columns:45px 1fr 20px;align-content:center;column-gap:13px;row-gap:5px} .bs76-citizen-card .bs76-card-symbol{grid-row:1 / span 2;align-self:center;display:grid;place-items:center}.bs76-citizen-card strong,.bs76-citizen-card small{grid-column:2}.bs76-citizen-card em{grid-row:1 / span 2;grid-column:3;align-self:center}}
+@media(max-width:760px){.bs76-admin-actions{grid-template-columns:1fr}.staff-page .bs76-action{min-height:68px}.staff-page .bs76-admin-intro{padding:16px}.bs76-admin-steps strong{display:block}.bs76-report-helper{flex-direction:column;align-items:stretch}.bs76-report-helper span{width:100%} .bs76-mobile-citizen{display:flex;position:sticky;bottom:0;z-index:80;background:#101a27;border-top:1px solid #435775;padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));justify-content:space-around;gap:8px;box-shadow:0 -6px 28px #06101d95} .bs76-mobile-citizen button{min-height:53px;flex:1 1 0;min-width:0;font:inherit;border:1px solid #405872;border-radius:11px;background:#253347;color:#dcecf9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;cursor:pointer}.bs76-mobile-citizen button[aria-current="page"]{background:#385574;border-color:#84b6e0;color:#fff}.bs76-mobile-citizen small{font-size:11px;font-weight:800}.bs76-mobile-citizen span{font-size:18px}}
+@media(max-width:380px){.bs76-mobile-citizen small{font-size:10px}body:not(.staff-page) .bs76-citizen-card{padding:12px}}
+@media(prefers-reduced-motion:reduce){.staff-page .bs76-action,body:not(.staff-page) .bs76-citizen-card{transition:none!important;transform:none!important}}
+
+/* Key services come first, before decorative hero. */
+body:not(.staff-page) #page-home .bs76-citizen-guide{margin:0 0 20px!important}
+body:not(.staff-page) #page-home>.hero{min-height:0!important}
+body:not(.staff-page) #page-home .hero h1{font-size:clamp(28px,4.4vw,53px)!important;line-height:1.16!important;max-width:750px}
+body:not(.staff-page) #page-home .hero .hero-left{padding:clamp(20px,3vw,35px)!important}
+body:not(.staff-page) #page-home .hero .obs57-hero-art{min-height:210px!important;padding:18px!important}
+body:not(.staff-page) #page-home .hero .obs57-art-inner{min-height:170px!important;height:190px!important}
+@media(max-width:760px){body:not(.staff-page) #page-home .hero .obs57-hero-art{display:none!important}body:not(.staff-page) #page-home .hero .hero-left{padding:23px!important}}
+/* Admin command center already has its own metrics; remove duplicate worker summary row. */
+body.staff-page.bs76-admin-active #staff-stats{display:none!important}

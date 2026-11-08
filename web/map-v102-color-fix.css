@@ -1,0 +1,82 @@
+/* BINO SIGNAL v102 — RANGLI XARITA (citizen / worker / admin / standalone map)
+   v101 Premium Black-Gold preserved. Old sepia, grayscale and darkening
+   filters on map tiles are replaced by a bright, naturally colorful map.
+   Leaflet controls, symbols and attribution stay readable.
+*/
+
+/* Scope strictly to Leaflet tiles — the translucent Zarafshon photo outside
+   the map and the black-gold cards retain their original appearance. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-tile-pane {
+    filter: saturate(1.28) contrast(1.075) brightness(1.1) !important;
+    opacity: 1 !important;
+    mix-blend-mode: normal !important;
+}
+
+/* Golden outline around a bright, detailed map, not an artificial beige veil. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container {
+    background-color: #eaf3f5 !important;
+    border: 1px solid rgba(239, 191, 93, .72) !important;
+    border-radius: 15px !important;
+    color: #1e2830 !important;
+    box-shadow: 0 0 0 1px rgba(229, 180, 82, .1),
+                0 16px 38px rgba(0, 0, 0, .26) !important;
+}
+
+/* The previous gold layer made + and - almost invisible. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-bar {
+    border: 1px solid rgba(131, 95, 29, .44) !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(16, 23, 32, .15) !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-bar a,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-bar a:visited {
+    background: #fff9e9 !important;
+    color: #1c2831 !important;
+    border-bottom-color: #d9c7a1 !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+    font-weight: 800 !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-bar a:hover,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-bar a:focus-visible {
+    background: #f5dfad !important;
+    color: #111923 !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-bar a.leaflet-disabled {
+    background: #eee9df !important;
+    color: #717b85 !important;
+}
+
+/* Existing issue and GPS popups use dark ink: give them a light legible card. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-popup-content-wrapper,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-popup-tip {
+    background: #fffdf7 !important;
+    color: #222a2e !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-popup-content-wrapper {
+    border: 1px solid rgba(187, 137, 48, .52) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 9px 26px rgba(0, 0, 0, .2) !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-popup-content,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-popup-content :is(p,span,strong) {
+    color: #222a2e !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container a.leaflet-popup-close-button {
+    color: #714d16 !important;
+}
+
+/* Tile-provider attribution is required and must remain visible. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-attribution {
+    background: rgba(255, 252, 242, .94) !important;
+    color: #323b42 !important;
+    border-radius: 6px 0 0 0 !important;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+    text-shadow: none !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-attribution a {
+    color: #246397 !important;
+    text-decoration: underline !important;
+}

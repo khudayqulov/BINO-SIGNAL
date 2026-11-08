@@ -1,0 +1,57 @@
+/* BINO SIGNAL v49: compact, accessible staff navigation accordion. */
+.staff-page .sidebar-section-toggle {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 13px;
+    margin: 0;
+    text-align: left;
+    border: 1px solid #9b7ad347;
+    border-radius: 12px;
+    background: #af89f00c;
+    color: #b393eb;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+.staff-page .sidebar-section-toggle:hover,
+.staff-page .sidebar-section-toggle[aria-expanded="true"] {
+    background: #b393eb18;
+    border-color: #b393eb75;
+}
+.staff-page .sidebar-section-toggle:focus-visible {
+    outline: 3px solid #cdb6f6;
+    outline-offset: 3px;
+}
+.staff-page .sidebar-toggle-chevron {
+    font-size: 23px;
+    line-height: 1;
+    flex: none;
+    transition: transform .2s ease;
+}
+.staff-page .sidebar-section-toggle[aria-expanded="true"] .sidebar-toggle-chevron {
+    transform: rotate(180deg);
+}
+/* Overrides responsive flex/grid rules so the navigation stays hidden until clicked. */
+.staff-page #worker-tabs[hidden] { display: none !important; }
+.staff-page #worker-tabs:not([hidden]) { animation: binoNavEnter .18s ease-out both; }
+@keyframes binoNavEnter {
+    from { opacity: .3; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:730px) {
+    /* Old staff.css hides the subtitle on mobile; our clickable heading must remain visible. */
+    .staff-page .sidebar-section-toggle { display: flex !important; min-height: 44px; }
+    .staff-page .sidebar-navigation:not([hidden]) { padding-top: 5px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .staff-page #worker-tabs:not([hidden]) { animation: none !important; }
+    .staff-page .sidebar-toggle-chevron { transition: none !important; }
+}

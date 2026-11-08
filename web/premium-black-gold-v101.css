@@ -1,0 +1,297 @@
+/* BINO SIGNAL v101 • PREMIUM BLACK × GOLD — citizens, staff, admin, map, portal.
+   Additive design layer. No endpoint, data schema, or authorization logic is touched.
+   The city backdrop is deliberately translucent; all functional content stays legible.
+   Photo: Zarafshon, 11-mikrorayon (25 May 2020) © Upirimqulov, CC BY-SA 4.0;
+   source: https://commons.wikimedia.org/wiki/File:Зарафшан_25_мая_2020_года_(Узбекистан,_Навои).jpg
+   Offline fallback: pre-existing local /static/bs92-night-concept.jpg.
+*/
+:root {
+  --pg-void: #07090b;
+  --pg-ink: #f7f3e9;
+  --pg-muted: #bbc1c4;
+  --pg-gold: #e7b954;
+  --pg-bright: #ffe7a6;
+  --pg-deep: #a77720;
+  --pg-line: rgba(229, 185, 95, .23);
+  --pg-surface: rgba(14, 17, 20, .96);
+  --pg-surface-2: rgba(20, 24, 27, .95);
+  --pg-ease: cubic-bezier(.2,.78,.2,1);
+  --pg-local-city: url('/static/bs92-night-concept.jpg');
+  --pg-licensed-city: url('https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%28%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8%29.jpg/1280px-%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%28%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8%29.jpg');
+}
+/* Three inert ID exclusions intentionally outrank the legacy !important themes. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) {
+  --gold-bg: #080b0d; --gold-panel: #111619; --gold-panel2: #161c20;
+  --gold-edge: #3b3932; --gold-text: #f7f3e9; --gold-muted: #c2c4c2;
+  --gold-accent: #e7b954; --gold-accent-soft: #38301c;
+  --bsg-bg: #080a0c; --bsg-panel: #12171b; --bsg-panel-2: #192026;
+  --bsg-gold: #e7b954; --bsg-gold-soft: #ffe1a0; --bsg-gold-deep: #ad8236;
+  --bsg-cream: #fff6e6; --bsg-ink: #f0eee9; --bsg-muted: #b7b6ae;
+  --bsg-line: #34302a;
+  color-scheme: dark !important;
+  color: var(--pg-ink) !important;
+  font-family: Inter, 'Segoe UI', Arial, system-ui, sans-serif !important;
+  background-color: var(--pg-void) !important;
+  background-image: radial-gradient(ellipse 75% 34% at 57% 6%, rgba(213,153,45,.13), transparent 78%),
+    linear-gradient(115deg,rgba(5,8,10,.96) 5%,rgba(8,11,14,.91) 58%,rgba(8,10,12,.88) 100%),
+    var(--pg-licensed-city), var(--pg-local-city) !important;
+  background-position: center top,center top, center 32%, center 32% !important;
+  background-size: cover, cover, cover, cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(h1,h2,h3,h4,h5,h6) {
+  font-family: Inter, 'Segoe UI', Arial, system-ui, sans-serif !important;
+  font-weight: 760 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.038em !important;
+  color: #fff3de !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(p,li,small,.subtle,.wp53-foot) {
+  line-height: 1.58;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.kicker,.eyebrow,.topbar-kicker,.wp53-tag,.bs41-eyebrow,.bs76-eyebrow) {
+  color: var(--pg-bright) !important;
+  letter-spacing: .13em !important;
+  font-weight: 750 !important;
+}
+/* Top navigation & staff rail: glass-black canvas with a clear gold selection. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.top,.topbar,.staff-topbar,.staff-sidebar,.topnav) {
+  background: rgba(8,11,14,.93) !important;
+  border-color: rgba(226,183,96,.22) !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.19) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(125%);
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .top {
+  border-bottom: 1px solid rgba(244,199,103,.24) !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.brand .symbol,.staff-brand-icon,.auth-mark,.seal,.logo) {
+  color:#18140a!important;
+  background:linear-gradient(142deg,#fff1c9 0%,#f0ca77 38%,#bd842d 100%)!important;
+  border:1px solid #f4d993!important;
+  border-radius:12px!important;
+  box-shadow:inset 0 1px 0 #fff8de, 0 5px 22px rgba(223,155,40,.16)!important;
+  text-shadow:none!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.brand strong,.staff-brand strong,.auth-logo strong) {
+  letter-spacing:.065em!important;
+  font-weight:850!important;
+  color:#fbe7bc!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.navbtn,.sidebar-tab,.tabs button,.navlink) {
+  border-radius:11px!important;
+  color:#d2d0c9!important;
+  font-weight:650!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.navbtn.selected,.sidebar-tab.is-active,.sidebar-tab.active,.tabs .active) {
+  color:#18140c!important;
+  background:linear-gradient(120deg,#f7d483,#deb054 55%,#ad7d27)!important;
+  border-color:#efd08c!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 19px rgba(188,126,31,.15)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.navbtn,.sidebar-tab,.tabs button,.navlink):hover:not(.selected):not(.is-active):not(.active) {
+  background:rgba(216,167,76,.12)!important;
+  color:#ffda8f!important;
+  border-color:rgba(231,185,84,.3)!important;
+}
+/* Hero banners display the actual Zarafshon city under a transparent tinted veil. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(#page-home>.hero,.wp53-hero,.bs41-hero,.staff-intro,.banner,.auth-copy,.smart63-hero) {
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  background-color:#0c1013!important;
+  background-image: linear-gradient(96deg,rgba(5,8,10,.96) 3%,rgba(8,11,14,.91) 39%,rgba(11,13,14,.42) 100%),
+    var(--pg-licensed-city),var(--pg-local-city)!important;
+  background-size:cover,cover,cover!important;
+  background-position:center center, center 52%, center 52%!important;
+  background-repeat:no-repeat!important;
+  border:1px solid rgba(235,184,82,.52)!important;
+  border-radius:23px!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.31),inset 0 1px 0 rgba(255,234,181,.11)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) #page-home>.hero {min-height:370px!important;}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(#page-home>.hero,.wp53-hero,.bs41-hero,.staff-intro,.banner) :is(h1,h2) {
+  text-shadow:0 2px 18px rgba(0,0,0,.65)!important;
+  font-size:clamp(28px,3vw,50px)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.hero p,.wp53-hero p,.bs41-hero p,.banner p,.staff-intro p) {
+  color:#efece4!important;
+  text-shadow:0 2px 8px #000!important;
+}
+/* Let the existing hero gradients retain meaningful civic messaging, not trading UI. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) #page-home .hero-left {position:relative;z-index:2;}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) #page-home .hero-right {opacity:.25!important;pointer-events:none;}
+/* Light, cinematic edge instead of full-screen animated blur. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(#page-home>.hero,.wp53-hero,.bs41-hero,.banner)::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  border-radius:inherit;
+  box-shadow:inset 0 1px 0 rgba(255,241,198,.12), inset 0 -38px 70px rgba(0,0,0,.16);
+}
+/* Main cards & stat tiles, including worker tasks / analytics / admin. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+  .stat,.step,.form-card,.issue-card,.issue-item,.bs76-citizen-card,.staff-board,.staff-identity,
+  .wp53-metrics article,.wp53-pane,.wp74-console,.wp74-shortcut,.wp75-next,.wp70-photo-card,
+  .bs41-card,.bs41-metric,.v86-kpi,.v86-card,.v86-shell,.dispatch-stat,.dispatch-card,
+  .smart63-card,.panel-detail,.bs76-admin-intro,.bs76-admin-group,.directory-form,
+  .auth-form,.first-login-card,.profile-card,.surface,.map-card,.side-card,.map-card,.staff-intro
+) {
+  background:linear-gradient(155deg,rgba(29,32,35,.96),rgba(12,16,19,.97) 75%)!important;
+  border:1px solid rgba(230,186,99,.22)!important;
+  border-radius:18px!important;
+  box-shadow:inset 0 1px 0 rgba(255,234,186,.055),0 12px 32px rgba(0,0,0,.2)!important;
+  color:#f5f2e9!important;
+}
+/* Hero is intentionally excluded from the uniform-card rule. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .staff-intro {
+  background-image:linear-gradient(100deg,rgba(7,10,12,.93),rgba(8,11,14,.52)), var(--pg-licensed-city),var(--pg-local-city)!important;
+  background-size:cover!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.stat,.wp53-metrics article,.bs41-metric,.v86-kpi,.dispatch-stat) {
+  position:relative!important;overflow:hidden!important;
+  min-height:110px;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.stat,.wp53-metrics article,.bs41-metric,.v86-kpi,.dispatch-stat)::before {
+  content:''!important;position:absolute!important;left:0!important;top:0!important;
+  bottom:auto!important;right:auto!important;width:100%!important;height:3px!important;
+  border:0!important;border-radius:18px 18px 0 0!important;
+  background:linear-gradient(90deg,transparent,#ba883a 28%,#ffdc8b 52%,transparent)!important;
+  opacity:.8!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.stat strong,.wp53-metrics article strong,.bs41-metric strong,.v86-kpi strong,.dispatch-stat strong) {
+  color:#ffdda0!important;font-weight:820!important;
+  text-shadow:0 0 28px rgba(225,176,73,.12)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.wp53-metric-ico,.stat .stat-icon,.bs41-metric-ico) {
+  color:#f4c663!important;background:rgba(218,173,75,.1)!important;
+  border-color:rgba(223,177,78,.25)!important;
+}
+/* Readable labels and accessible form controls against near-black surfaces. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(input,select,textarea) {
+  background:#0c1317!important;border:1px solid #46505a!important;
+  border-radius:10px!important;color:#f7f5ec!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.28)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(input,select,textarea)::placeholder {color:#a1a6ad!important;opacity:1!important;}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(input,select,textarea):focus {
+  border-color:#f2ca73!important;outline:2px solid rgba(255,209,114,.18)!important;outline-offset:1px!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn-gold,.btn.primary,.auth-submit,.wp53-cta,.wp53-btn,.bs41-primary,.smart63-button,button.primary,button#confirm) {
+  color:#19140b!important;
+  background:linear-gradient(115deg,#ffe5a4 0%,#e6b957 40%,#bd862c 100%)!important;
+  border:1px solid #f5d38b!important;border-radius:11px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),0 5px 17px rgba(188,129,38,.21)!important;
+  font-weight:760!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn,.navbtn,.sidebar-tab,.wp53-btn,.bs41-primary,.wp74-shortcut,.staff-icon-button,button) {
+  transition:background-color .24s var(--pg-ease), border-color .24s var(--pg-ease),
+    color .24s var(--pg-ease),box-shadow .28s var(--pg-ease),transform .24s var(--pg-ease)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn,.wp53-btn,.bs41-primary,.staff-icon-button,button):focus-visible,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) a:focus-visible {
+  outline:2px solid #ffe5a3!important;outline-offset:3px!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn,.wp53-btn,button):disabled {opacity:.52!important;cursor:not-allowed!important;}
+/* Icon-only buttons must stay icon-sized, not full golden CTAs. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.staff-icon-button,.lang-quick-switch,.staff-logout,.btn-glass,.btn-light,.btn-outline,.btn.ghost,.btn.secondary) {
+  background:linear-gradient(145deg,rgba(44,40,31,.9),rgba(20,23,25,.96))!important;
+  color:#ffde97!important;border:1px solid rgba(240,194,103,.32)!important;
+  border-radius:11px!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.staff-icon-button,.btn-light,.btn-outline,.btn-glass,.btn.ghost,.btn.secondary):hover:not(:disabled) {
+  border-color:rgba(246,207,121,.76)!important;
+  background:linear-gradient(145deg,#342a1b,#212327)!important;
+  box-shadow:0 7px 20px rgba(207,152,46,.12)!important;
+}
+/* Clean, black-gold interactive data sections, without hiding any admin tools. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(
+ .staff-main,.staff-content,#workspace,.staff-workspace,.site,main,.layout,.wrap
+) {background-color:transparent!important;}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.staff-sidebar,.auth-right) {
+  background:linear-gradient(180deg,rgba(10,13,16,.98),rgba(13,17,20,.98))!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.staff-identity,.sidebar-group,.staff-sidebar details,.wp73-sidebar-more,.sidebar-subtitle) {
+  border-color:rgba(234,190,103,.25)!important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.wp53-card-head h3,.bs41-card h3,.v86-card h3,.dispatch-card h3,.section-heading h2) {
+  color:#fbe9c4!important;
+}
+/* Genuine photo in map, portal, worker and admin banners. Keep Leaflet surface untouched. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.bs92-city-visual,.bs93-city-image,.bs41-hero-art,.layout>.hero) {
+  background-image:linear-gradient(90deg,rgba(5,9,11,.88),rgba(11,14,16,.4)),var(--pg-licensed-city),var(--pg-local-city)!important;
+  background-position:center!important;background-size:cover!important;
+  border-color:rgba(225,180,85,.4)!important;
+  border-radius:17px!important;
+}
+/* Tiny glints are the only continuous animation — GPU-friendly and behind text. */
+/* A single quiet gold sweep across each hero, not a continuous costly blur. */
+.pg101-motes::after {
+  content:""; position:absolute; inset:-25% auto -25% -50%; width:38%;
+  background:linear-gradient(90deg,transparent,rgba(255,212,130,.085),transparent);
+  transform:skewX(-12deg) translateX(-25%);
+  animation:pg101-sweep 10s ease-in-out 1 both;
+}
+@keyframes pg101-sweep {
+  0% {transform:skewX(-12deg) translateX(-25%);opacity:0}
+  9% {opacity:.8}
+  32% {transform:skewX(-12deg) translateX(430%);opacity:0}
+  100% {transform:skewX(-12deg) translateX(430%);opacity:0}
+}
+
+.pg101-motes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.pg101-motes i{position:absolute;left:var(--x);top:var(--y);height:3px;width:3px;
+ background:#ffe4a1;border-radius:50%;box-shadow:0 0 8px 2px rgba(244,195,89,.4);
+ opacity:0;animation:pg101-twinkle 5s ease-in-out infinite;animation-delay:var(--delay);}
+@keyframes pg101-twinkle{0%,80%,100%{opacity:0;transform:scale(.6)}15%,38%{opacity:.56;transform:scale(1.1)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.stat,.wp53-metrics article,.bs41-card,.v86-card,.dispatch-card,.wp53-pane,.bs76-citizen-card):hover {
+  border-color:rgba(255,204,112,.57)!important;
+  box-shadow:0 20px 43px rgba(0,0,0,.31),0 0 0 1px rgba(249,198,93,.08)!important;
+  transform:translateY(-3px)!important;
+ }
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.btn-gold,.wp53-cta,.btn.primary):hover:not(:disabled) {
+  transform:translateY(-2px)!important;
+  filter:brightness(1.07);
+  box-shadow:0 10px 23px rgba(204,137,30,.31),inset 0 1px 0 #fff!important;
+ }
+}
+@media (max-width:900px){
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) {
+  background-attachment:scroll!important;
+  background-image:linear-gradient(110deg,rgba(7,9,11,.96),rgba(7,10,12,.93)),var(--pg-local-city)!important;
+ }
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.hero,.wp53-hero,.bs41-hero,.banner,.staff-intro) {
+  border-radius:16px!important;
+ }
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(.stat,.step,.form-card,.wp53-pane,.bs41-card,.dispatch-card,.v86-card,.wp53-metrics article){border-radius:13px!important;}
+ .pg101-motes{display:none}
+}
+@media(max-width:600px){
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) #page-home>.hero {min-height:320px!important;}
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) :is(#page-home>.hero,.wp53-hero,.bs41-hero,.banner) {
+  background-position: center,62% center,center!important;
+  background-image:linear-gradient(100deg,rgba(5,8,10,.96),rgba(7,11,13,.8)),var(--pg-local-city)!important;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ .pg101-motes{display:none!important}
+ html body.pg101 *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media print{
+ html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z){background:#fff!important;color:#111!important}
+ .pg101-motes{display:none!important}
+}
+
+/* Discreet legally required photo credit. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .pg101-credit {
+  display:inline-flex; flex-wrap:wrap;gap:5px;align-items:center;
+  font-size:10px!important;letter-spacing:.01em!important;text-transform:none!important;
+  color:#a6a9a9!important;opacity:.83;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .pg101-credit a {
+  color:#ddb96c!important;text-decoration:underline;text-underline-offset:2px;
+}

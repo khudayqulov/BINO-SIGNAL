@@ -1,0 +1,32 @@
+/* BINO SIGNAL v25 — gold map pin and transparent task rating visualizations */
+.bino-map-marker{background:transparent;border:0;text-align:center;filter:drop-shadow(0 3px 4px #141a2a70)}
+.bino-map-marker span{font-size:31px;display:block;line-height:40px;cursor:grab}
+.bino-map-marker:active span{cursor:grabbing}
+#gps-accuracy{line-height:1.45;overflow-wrap:anywhere;flex:1;min-width:180px;color:var(--muted,#505870)}
+#map-clear{white-space:nowrap}
+.v25-rating-card{margin:17px 0 8px;padding:17px 18px 15px;background:linear-gradient(135deg,#f8f7fb,#e6e1f0);border:1px solid #b29bda;border-radius:17px;color:#2c3242}
+.v25-rating-head{display:flex;justify-content:space-between;gap:13px;align-items:center;flex-wrap:wrap}
+.v25-rating-head small{display:block;font-size:11px;color:#5b467f;font-weight:700}
+.v25-rating-head strong{display:block;font-size:31px;line-height:1.2;font-weight:850;color:#402373;margin:4px 0}
+.v25-rating-head strong small{display:inline;font-size:14px;color:#71599a}
+.v25-stars{position:relative;display:inline-block;font-size:23px;letter-spacing:1.5px;white-space:nowrap}
+.v25-stars-back{color:#cdc8d7}.v25-stars-fill{color:#6030b3;white-space:nowrap;overflow:hidden;position:absolute;left:0;top:0}
+.v25-rating-count{display:block;margin-bottom:13px;color:#635875;font-size:11px}
+.v25-rating-rows{display:grid;gap:7px;margin:10px 0}
+.v25-rating-row{display:grid;grid-template-columns:28px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:11px;font-weight:750;color:#5e438e}
+.v25-rating-row>span:last-child{text-align:right}
+.v25-rating-bar{height:7px;background:#d0cbda;border-radius:50px;overflow:hidden}
+.v25-rating-bar i{display:block;height:100%;background:linear-gradient(90deg,#a584de,#5c32a4);border-radius:50px}
+.v25-rating-footnote{color:#606b88;line-height:1.55;display:block;margin-top:13px}
+.v25-admin-rating{border:1px solid #af9ad4;border-radius:16px;padding:16px 18px;margin:15px 0;background:linear-gradient(135deg,#faf9fc,#eeecf3);color:#293146}
+.v25-admin-rating-head{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px;font-weight:650;color:#564476}
+.v25-admin-score{color:#59329d;font-size:25px;font-weight:850}
+.v25-admin-rating small{display:block;color:#606b88;line-height:1.5;margin-top:7px}
+html[data-theme='dark'] .v25-rating-card,html[data-theme='dark'] .v25-admin-rating{background:linear-gradient(120deg,#202739,#212532);color:#ddd5eb;border-color:#53456c}
+html[data-theme='dark'] .v25-rating-head strong,html[data-theme='dark'] .v25-admin-score{color:#aa84eb}
+html[data-theme='dark'] .v25-rating-head small,html[data-theme='dark'] .v25-rating-count,html[data-theme='dark'] .v25-rating-footnote,html[data-theme='dark'] .v25-admin-rating small{color:#c4bad6}
+html[data-theme='dark'] .v25-rating-row{color:#aa84eb}html[data-theme='dark'] .v25-rating-bar{background:#41485c}
+@media(max-width:430px){.v25-rating-card{padding:14px}.v25-rating-head strong{font-size:25px}.v25-stars{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.v25-rating-bar i{transition:none}}
+
+.v25-self-rating .v25-admin-rating{margin:0 0 17px}.v25-self-rating .v25-admin-rating small{font-size:12px}

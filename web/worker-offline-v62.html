@@ -1,0 +1,11 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BINO SIGNAL · Oflayn qaydlar</title>
+<link rel="stylesheet" href="/static/offline-worker-v62.css?v=62"></head>
+<body><main class="wrap"><header><div class="brand">B✦ &nbsp; BINO SIGNAL</div><small>WORKER / OFFLINE NOTES</small><h1>Oflayn ish qaydlari</h1><p>Internet uzilganda qisqa ish qaydlarini saqlang. Aloqa tiklanganda shu sahifadan serverga yuboring.</p></header>
+<section class="card"><div class="status"><span id="connection">Aloqa tekshirilmoqda…</span><span id="queue">0 ta qayd</span></div>
+<label>Vazifa<select id="task"><option value="">Oldindan saqlangan vazifalar…</option></select></label>
+<label>Qayd matni<textarea id="message" rows="4" minlength="10" maxlength="600" placeholder="Ish jarayoni, mavjud vositalar yoki bajarilgan ish haqida qisqa yozing. Shaxsiy ma’lumot yozmang."></textarea></label>
+<div class="actions"><button type="button" id="save">Qurilmaga saqlash</button><button type="button" id="sync">Serverga yuborish</button><a href="/xodim">← Worker kabineti</a></div>
+<p id="feedback" role="status"></p></section>
+<section class="card"><h2>Saqlangan qaydlar</h2><div id="items" aria-live="polite"></div></section>
+<footer>⚠️ Ma’lumotlar qurilmada shifrlanmagan holatda saqlanadi. Telefon raqami, uy manzili yoki shaxsiy ma’lumotlarni yozmang. Brauzer xotirasi o‘chirilsa, yuborilmagan qaydlar yo‘qolishi mumkin. Foto va vazifa statusini oflayn o‘zgartirish qo‘llab-quvvatlanmaydi.</footer></main>
+<script defer src="/static/worker-offline-v62.js?v=62"></script></body></html>

@@ -1,0 +1,75 @@
+/* BINO SIGNAL v103 — xarita rang balansi va aniq +/- zoom tugmalari.
+   All panels: citizen, worker, admin and standalone map.
+   CSS-only: map logic, layers and API are unchanged. v102 color fixes remain.
+*/
+
+/* v102 was overly bright on pale OpenStreetMap tiles.
+   Keep natural colors, soften whites, increase street/building readability. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-tile-pane {
+    filter: saturate(1.07) contrast(1.07) brightness(.92) !important;
+    opacity: 1 !important;
+    mix-blend-mode: normal !important;
+}
+
+/* Distinct premium dark buttons with gold + and -; affects map zoom only. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom {
+    background: #11171b !important;
+    border: 1px solid #d2a54f !important;
+    border-radius: 11px !important;
+    box-shadow: 0 3px 15px rgba(0,0,0,.36), 0 0 0 1px rgba(255,225,157,.1) !important;
+    overflow: hidden !important;
+    opacity: 1 !important;
+    z-index: 1001 !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a:visited {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    background: #151a1e !important;
+    background-image: none !important;
+    color: #ffe3a1 !important;
+    -webkit-text-fill-color: #ffe3a1 !important;
+    font: 800 27px/1 Arial, sans-serif !important;
+    letter-spacing: 0 !important;
+    text-shadow: none !important;
+    text-decoration: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(225,178,83,.42) !important;
+    border-radius: 0 !important;
+    transition: background-color .15s ease, color .15s ease !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a:last-child {
+    border-bottom: 0 !important;
+}
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a:not(.leaflet-disabled):hover,
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a:not(.leaflet-disabled):focus-visible {
+    background: #44321b !important;
+    color: #fff3cb !important;
+    -webkit-text-fill-color: #fff3cb !important;
+    outline: 2px solid #ffda8a !important;
+    outline-offset: -3px !important;
+}
+/* Disabled controls remain readable but cannot be activated. */
+html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a.leaflet-disabled {
+    background: #242729 !important;
+    color: #ac9565 !important;
+    -webkit-text-fill-color: #ac9565 !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+}
+@media (max-width: 600px) {
+    html body.pg101:not(#pg-x):not(#pg-y):not(#pg-z) .leaflet-container .leaflet-control-zoom a {
+        width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+    }
+}

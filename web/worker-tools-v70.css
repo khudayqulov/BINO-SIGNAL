@@ -1,0 +1,116 @@
+/* BINO SIGNAL v70 · compact worker actions. No changes to Admin / Ijro nazorati. */
+#wp70-worker-tools[hidden], #wp53.wp53-admin-mode #wp70-worker-tools,
+#wp70-chat-dialog:not([open]) { display:none!important; }
+#wp53 .wp70-worker-tools {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;
+  margin:0 0 21px; align-items:start;
+}
+#wp53 .wp70-photo-card, #wp53 .wp70-chat-launch {
+  min-width:0; width:100%; box-sizing:border-box; color:#e9f1fc;
+  border-radius:18px; background:linear-gradient(135deg,#202c3e,#1a2434);
+  border:1px solid #36485f; box-shadow:0 10px 27px #030a132c;
+  overflow:hidden;
+}
+#wp53 .wp70-photo-summary, #wp53 .wp70-chat-launch {
+  display:flex; flex-wrap:nowrap; align-items:center; text-align:left;
+  gap:15px; min-height:89px; padding:16px 19px; cursor:pointer; list-style:none;
+}
+#wp53 .wp70-photo-summary::-webkit-details-marker {display:none;}
+#wp53 .wp70-photo-summary::marker {content:"";}
+#wp53 .wp70-chat-launch {font-family:inherit; appearance:none;}
+#wp53 .wp70-tool-icon {
+  width:47px;height:47px;flex:0 0 47px;display:grid;place-items:center;
+  border:1px solid #526980; border-radius:14px;
+  background:#2b3d50; font-size:22px;
+}
+#wp53 .wp70-tool-copy {min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;}
+#wp53 .wp70-tool-copy strong {font-size:15px;font-weight:800;line-height:1.3;color:#f5f8ff;}
+#wp53 .wp70-tool-copy small {font-size:12px;font-weight:500;line-height:1.5;color:#acbed3;}
+#wp53 .wp70-chevron,#wp53 .wp70-chat-arrow {font-size:20px;font-weight:800;color:#9ad3e3;transition:transform .2s ease;flex:0 0 auto;}
+#wp53 #wp70-photo-details[open] .wp70-chevron {transform:rotate(180deg)}
+#wp53 .wp70-photo-summary:hover, #wp53 .wp70-chat-launch:hover {background:#2b394b;}
+#wp53 .wp70-photo-summary:focus-visible,#wp53 .wp70-chat-launch:focus-visible,
+#wp70-chat-dialog button:focus-visible,#wp70-chat-dialog input:focus-visible,
+#wp70-chat-dialog textarea:focus-visible,#wp70-chat-dialog select:focus-visible,
+#wp70-chat-dialog summary:focus-visible {
+  outline:3px solid #8be1ed;outline-offset:-3px;
+}
+#wp53 .wp70-photo-body {padding:0 19px 19px;border-top:1px solid #34465a;}
+#wp53 .wp70-guidance {font-size:12px;line-height:1.6;color:#b1c3d8;margin:13px 0 16px;}
+#wp53 .wp70-photo-body .wp53-stack {margin-top:9px;}
+#wp53 .wp70-photo-body .wp53-label {color:#c6d8e9;}
+#wp53 .wp70-photo-body .wp53-foot {color:#adbed0;}
+#wp53 .wp70-photo-body .wp53-photo{background:#182232;border-color:#35495d;}
+#wp53 .wp70-photo-body .wp53-photo strong{color:#b5d9e8;}
+#wp53 .wp70-photo-body #wp53-photos {margin-top:17px;}
+#wp53 .wp70-photo-body input[type=file] {max-width:100%;font-size:13px;}
+#wp53 .wp70-photo-body button.wp53-btn {background:#427e8f;color:#fff!important;}
+#wp70-chat-dialog[open] {
+  display:block;position:fixed;inset:0;overflow:hidden; padding:0;
+  margin:auto; width:min(530px,calc(100vw - 22px)); max-width:none;
+  height:min(675px,calc(100dvh - 28px)); max-height:none;
+  color:#e9f2fb; background:#131f2d;
+  border:1px solid #476277;border-radius:21px;
+  box-shadow:0 35px 105px #000b;
+}
+#wp70-chat-dialog::backdrop {background:rgba(4,9,19,.78);backdrop-filter:blur(5px);}
+#wp70-chat-dialog .wp70-chat-frame {height:100%;min-height:0;display:flex;flex-direction:column;}
+#wp70-chat-dialog .wp70-chat-header {
+  display:flex;align-items:center;gap:13px;flex:0 0 auto;padding:17px 19px;
+  background:linear-gradient(115deg,#203344,#203d4b);border-bottom:1px solid #385467;
+}
+#wp70-chat-dialog .wp70-chat-avatar {
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:#39637a;color:#fff;font-weight:850;letter-spacing:.6px;font-size:13px;
+}
+#wp70-chat-dialog .wp70-chat-heading {min-width:0;display:flex;flex:1;flex-direction:column;gap:3px;}
+#wp70-chat-dialog .wp70-chat-heading strong {font-size:17px;color:#f5f9ff;}
+#wp70-chat-dialog .wp70-chat-heading small {color:#b6d5df;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#wp70-chat-dialog .wp70-chat-close {border-radius:12px;border:1px solid #597082;background:#1b2a37;color:#e6f4ff;cursor:pointer;font-size:20px;min-width:42px;min-height:42px;}
+#wp70-chat-dialog .wp70-chat-body {display:flex;flex-direction:column;min-height:0;flex:1;padding:0 14px 14px;gap:11px;}
+#wp70-chat-dialog .wp70-chat-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 3px;color:#aac5d6;font-size:12px;}
+#wp70-chat-dialog .wp53-link {font-size:12px;color:#9ddce9;min-height:34px;}
+#wp70-chat-dialog #wp53-chat {
+  flex:1; min-height:110px;max-height:none;overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;padding:16px 13px;
+  border-radius:14px;background:linear-gradient(180deg,#0c1825,#111e2d);
+  border:1px solid #30465c;
+}
+#wp70-chat-dialog #wp53-chat .wp53-foot {font-size:13px;line-height:1.6;color:#a6bdce;align-self:center;text-align:center;margin:auto;}
+#wp70-chat-dialog .wp53-bubble {background:#243447;border:1px solid #3e566b;max-width:90%;border-radius:13px 13px 13px 3px;padding:10px 13px;}
+#wp70-chat-dialog .wp53-bubble.mine {background:#235368;border-color:#337e92;border-radius:13px 13px 3px 13px;}
+#wp70-chat-dialog .wp53-bubble small {color:#aad7eb;font-size:11px;}
+#wp70-chat-dialog .wp53-bubble p {color:#f3f7fc;font-size:13px;line-height:1.5;}
+#wp70-chat-dialog #wp53-chat-form {display:flex;gap:9px;flex:0 0 auto;margin:0;}
+#wp70-chat-dialog #wp53-chat-form input {
+  flex:1; min-width:0;min-height:46px; background:#1c2d3d;color:#f6fbff;
+  border:1px solid #3d5369;border-radius:14px;padding:11px 14px;font-size:16px;
+}
+#wp70-chat-dialog #wp53-chat-form input::placeholder {color:#a2b6c9;}
+#wp70-chat-dialog #wp53-chat-form button {min-width:48px;min-height:46px;background:#367f96;color:#fff!important;border-radius:12px;cursor:pointer;}
+#wp70-chat-dialog .wp70-help-details {flex:0 1 auto;overflow-y:auto;border:1px solid #3a5167;background:#1b2b3b;border-radius:13px;}
+#wp70-chat-dialog .wp70-help-details>summary {cursor:pointer;min-height:46px;display:flex;align-items:center;gap:11px;list-style:none;padding:9px 13px;color:#e2f1fc;font-weight:750;font-size:13px;}
+#wp70-chat-dialog .wp70-help-details summary::-webkit-details-marker {display:none;}
+#wp70-chat-dialog .wp70-help-details summary::marker {content:"";}
+#wp70-chat-dialog .wp70-help-details .wp70-chevron {margin-left:auto;font-size:18px;color:#aed1dc;}
+#wp70-chat-dialog .wp70-help-details[open] .wp70-chevron {transform:rotate(180deg);}
+#wp70-chat-dialog .wp70-help-body {padding:13px;border-top:1px solid #344d61;}
+#wp70-chat-dialog .wp70-help-body .wp53-label {color:#bfd4e1;font-size:12px;}
+#wp70-chat-dialog .wp70-help-body select,#wp70-chat-dialog .wp70-help-body textarea {
+  min-height:44px;font-size:16px;color:#eef8ff;background:#132131;border:1px solid #456078;border-radius:11px;padding:10px 12px;
+}
+#wp70-chat-dialog .wp70-help-body .wp53-alert {background:#9a5362;color:#fff!important;}
+#wp70-chat-dialog .wp53-help-row {background:#263649;color:#deebf5;border:1px solid #3e5065;}
+#wp70-chat-dialog .wp53-foot {color:#a2b7c9;}
+@media (max-width:700px) {
+  #wp53 .wp70-worker-tools {grid-template-columns:1fr;gap:11px;}
+  #wp53 .wp70-photo-summary,#wp53 .wp70-chat-launch {padding:14px;min-height:76px;}
+  #wp70-chat-dialog[open] {width:calc(100vw - 12px);height:calc(100dvh - 20px);border-radius:15px;}
+  #wp70-chat-dialog .wp70-chat-header {padding:13px;}
+  #wp70-chat-dialog .wp70-chat-body {padding:0 10px 10px;}
+}
+@media (prefers-reduced-motion:reduce){
+  #wp53 .wp70-chevron,#wp53 .wp70-chat-launch,#wp70-chat-dialog * {transition:none!important;animation:none!important}
+}
+
+#wp53 .wp70-inline-status {color:#b8e3ee;font-size:12px;line-height:1.5;margin:12px 0 0;}
