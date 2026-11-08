@@ -14,3 +14,4 @@ GitHub Actions CI with controlled AWS deployment.
 
 ## Security
 Production publication remains restricted until final approval.
+GitHub to AWS deployment test
