@@ -1,0 +1,309 @@
+"""Security regression checks using a throwaway SQLite database.
+
+Only synthetic accounts/records are used. Never connects to the real AWS DB.
+Run in the project root: python -m pytest -q tests
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import secrets
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from starlette.requests import Request
+
+# Set an isolated DB BEFORE importing the app and configuring its SQLAlchemy engine.
+# Do not inherit DATABASE_URL from AWS/.env or the CI runner.
+_TEST_ROOT = Path(tempfile.mkdtemp(prefix='bino-security-tests-'))
+os.environ['DATABASE_URL'] = 'sqlite:///' + str(_TEST_ROOT / 'test.sqlite')
+os.environ['APP_ENV'] = 'development'
+os.environ['REQUIRE_VERIFIED_PHONE'] = '1'
+os.environ['ADMIN_USERNAME'] = 'security-test-admin'
+os.environ['ADMIN_PASSWORD'] = 'RandomSyntheticAdminSecret_4567'
+os.environ['WORKER_USERNAME'] = 'security-test-worker'
+os.environ['WORKER_PASSWORD'] = 'RandomSyntheticWorkerSecret_4567'
+os.environ.pop('TRUSTED_PROXY_IPS', None)
+
+from app import main as m  # noqa: E402
+
+
+@pytest.fixture(scope='module')
+def client():
+    with TestClient(m.app) as c:
+        yield c
+
+
+@pytest.fixture(scope='module')
+def tokens(client):
+    def login(username, password):
+        result = client.post('/api/staff/login', json={'username': username, 'password': password})
+        assert result.status_code == 200, result.text
+        return {'X-Bino-Staff-Token': result.json()['token']}
+    return {
+        'admin': login('security-test-admin', 'RandomSyntheticAdminSecret_4567'),
+        'worker': login('security-test-worker', 'RandomSyntheticWorkerSecret_4567'),
+    }
+
+
+@pytest.fixture(scope='module')
+def pending_issue(client):
+    # Real user text is intentionally absent from these synthetic test records.
+    with m.SessionLocal() as db:
+        issue = m.Issue(
+            code='BINO-TEST-' + secrets.token_hex(4).upper(),
+            title='Private resident issue', category='lights',
+            description='PRIVATE NOT FOR PUBLIC', address='SECRET ADDRESS',
+            lat=41.56, lng=64.20, phone='+998901111111',
+            identity='citizen:1234567', tracking_secret_hash='0' * 64,
+            moderation_status='PENDING', status='RESOLVED',
+            public_title='Safe public heading',
+            public_description='A test-only infrastructure notice',
+            public_area='Zarafshon',
+            public_photo_name='a' * 32 + '.jpg',
+        )
+        db.add(issue)
+        db.commit()
+        return issue.id
+
+
+def test_https_header_like_browser_protection(client):
+    response = client.get('/healthz')
+    assert response.status_code == 200
+    assert response.headers['x-content-type-options'] == 'nosniff'
+    assert response.headers['x-frame-options'] == 'SAMEORIGIN'
+    assert 'default-src' in response.headers['content-security-policy']
+
+
+def test_csrf_rejects_cross_site_browser_writes(client):
+    form = {'username': 'does-not-exist', 'password': 'does-not-exist'}
+    assert client.post('/api/staff/login', json=form,
+                       headers={'Origin': 'https://evil.example'}).status_code == 403
+    assert client.post('/api/staff/login', json=form,
+                       headers={'Sec-Fetch-Site': 'cross-site'}).status_code == 403
+    # A different *scheme* is not the same origin, even if the host matches.
+    assert client.post('/api/staff/login', json=form,
+                       headers={'Origin': 'https://testserver'}).status_code == 403
+    # Same-origin request reaches the login handler and fails for bad credentials.
+    assert client.post('/api/staff/login', json=form,
+                       headers={'Origin': 'http://testserver'}).status_code == 401
+
+
+def test_staging_origin_check_requires_public_https(monkeypatch):
+    # TLS termination at Nginx can make the internal request's scheme http.
+    req = Request({'type': 'http', 'method': 'POST', 'path': '/api/staff/login',
+                   'scheme': 'http', 'server': ('testserver', 80),
+                   'client': ('127.0.0.1', 1000),
+                   'headers': [(b'host', b'bino-signal.duckdns.org')]})
+    monkeypatch.setenv('APP_ENV', 'staging')
+    monkeypatch.setenv('PUBLIC_URL', 'https://bino-signal.duckdns.org')
+    assert m.allowed_write_origin(req, 'https://bino-signal.duckdns.org')
+    assert not m.allowed_write_origin(req, 'http://bino-signal.duckdns.org')
+    assert not m.allowed_write_origin(req, 'https://evil.example')
+    assert not m.allowed_write_origin(req, 'https://bino-signal.duckdns.org.evil.example')
+    assert not m.allowed_write_origin(req, 'https://bino-signal.duckdns.org/private')
+    assert not m.allowed_write_origin(req, 'null')
+
+
+def test_private_api_needs_staff_token(client):
+    assert client.get('/api/staff/issues').status_code == 401
+    assert client.get('/api/staff/me').status_code == 401
+
+
+def test_pending_issue_and_photo_not_public(client, pending_issue):
+    response = client.get('/api/issues')
+    assert response.status_code == 200
+    assert response.json() == []
+    assert client.get(f'/api/issues/{pending_issue}').status_code == 404
+    assert client.get('/public-photos/' + 'a' * 32 + '.jpg').status_code == 404
+    assert client.get('/photos/' + 'a' * 32 + '.jpg').status_code == 404
+    assert client.get(f'/api/my/issues/{pending_issue}/photo').status_code in (401, 404)
+
+
+def test_worker_cannot_publish_or_see_draft(client, tokens, pending_issue):
+    assert client.patch(f'/api/staff/issues/{pending_issue}/moderation',
+                        headers=tokens['worker'], json={'status': 'PUBLISHED'}).status_code == 403
+    assert client.get(f'/api/staff/issues/{pending_issue}/public-draft',
+                      headers=tokens['worker']).status_code == 403
+    assert client.get(f'/api/staff/issues/{pending_issue}/public-photo-draft',
+                      headers=tokens['worker']).status_code == 403
+    assert client.get(f'/api/staff/issues/{pending_issue}/publication-preflight',
+                      headers=tokens['worker']).status_code == 403
+
+
+def test_admin_publication_remains_locked(client, tokens, pending_issue):
+    result = client.patch(f'/api/staff/issues/{pending_issue}/moderation',
+                          headers=tokens['admin'], json={'status': 'PUBLISHED'})
+    assert result.status_code == 409
+    with m.SessionLocal() as db:
+        assert db.get(m.Issue, pending_issue).moderation_status == 'PENDING'
+
+
+def test_private_text_not_exposed_in_safe_serializer(client, pending_issue):
+    with m.SessionLocal() as db:
+        issue = db.get(m.Issue, pending_issue)
+        public = m.issue_public_safe(issue, db)
+        assert 'SECRET ADDRESS' not in repr(public)
+        assert 'PRIVATE NOT FOR PUBLIC' not in repr(public)
+        assert 'phone' not in public and public['lat'] is None and public['lng'] is None
+        assert public['photo_url'] is None
+
+
+def test_rate_limit_trusts_only_configured_reverse_proxy(monkeypatch):
+    def req(peer, claimed):
+        return Request({'type': 'http', 'method': 'GET', 'path': '/healthz',
+                        'scheme': 'http', 'server': ('testserver', 80),
+                        'client': (peer, 1000),
+                        'headers': [(b'x-real-ip', claimed.encode()), (b'host', b'testserver')]})
+
+    # Internet callers cannot spoof X-Real-IP to bypass per-address limits.
+    monkeypatch.delenv('TRUSTED_PROXY_IPS', raising=False)
+    untrusted = req('198.51.100.5', '8.8.8.8')
+    assert m.rate_client_ip(untrusted) == '198.51.100.5'
+    monkeypatch.setenv('TRUSTED_PROXY_IPS', '127.0.0.1,::1')
+    assert m.rate_client_ip(untrusted) == '198.51.100.5'
+    assert m.rate_client_ip(req('127.0.0.1', '203.0.113.9')) == '203.0.113.9'
+    assert m.rate_client_ip(req('127.0.0.1', 'not-an-ip')) == '127.0.0.1'
+
+    m._rate_hits.clear()
+    try:
+        m.check_rate(req('127.0.0.1', '203.0.113.9'), 'test_proxy', 1, 60)
+        m.check_rate(req('127.0.0.1', '203.0.113.10'), 'test_proxy', 1, 60)
+        with pytest.raises(m.HTTPException) as ex:
+            m.check_rate(req('127.0.0.1', '203.0.113.9'), 'test_proxy', 1, 60)
+        assert ex.value.status_code == 429
+    finally:
+        m._rate_hits.clear()
+
+
+def test_secure_one_time_citizen_cookie(client, monkeypatch):
+    # Synthetic code and synthetic phone; never use a real Telegram/SMS account.
+    code = secrets.token_hex(6).upper()
+    uid = 1500000000 + secrets.randbelow(20000000)
+    phone = '+9989' + str(10000000 + secrets.randbelow(89999999))
+    with m.SessionLocal() as db:
+        db.add(m.CitizenPhone(telegram_id=uid, chat_id=uid, phone=phone))
+        db.add(m.CitizenPhoneCode(
+            code_hash=hashlib.sha256(code.encode()).hexdigest(),
+            telegram_id=uid, expires_at=datetime.now(timezone.utc) + timedelta(minutes=10)))
+        db.commit()
+    monkeypatch.setenv('COOKIE_SECURE', '1')
+    r = client.post('/api/citizen/phone/confirm', json={'code': code})
+    assert r.status_code == 200, r.text
+    cookie = r.headers['set-cookie'].lower()
+    assert 'bino_sms_session=' in cookie
+    assert 'httponly' in cookie and 'secure' in cookie and 'samesite=lax' in cookie
+    assert client.post('/api/citizen/phone/confirm', json={'code': code}).status_code == 400
+
+
+def test_production_mode_does_not_start(client, monkeypatch):
+    monkeypatch.setenv('APP_ENV', 'production')
+    monkeypatch.setenv('COOKIE_SECURE', '1')
+    with pytest.raises(RuntimeError, match='Production vaqtincha bloklangan'):
+        m.startup()
+
+
+def test_public_text_revision_requires_new_approval(client, tokens, pending_issue):
+    path = f'/api/staff/issues/{pending_issue}/public-draft'
+    initial = client.get(path, headers=tokens['admin'])
+    assert initial.status_code == 200
+    digest = initial.json()['draft_sha256']
+    assert digest and len(digest) == 64
+    approved = client.post(path + '/approve', headers=tokens['admin'],
+                           json={'draft_sha256': digest, 'privacy_reviewed': True})
+    assert approved.status_code == 200, approved.text
+    assert approved.json()['text_approved'] is True
+    # Any edit invalidates the prior manual privacy review.
+    modified = client.patch(path, headers=tokens['admin'], json={
+        'title': 'New safe public heading',
+        'description': 'A different safe infrastructure notice',
+        'area': 'Zarafshon'})
+    assert modified.status_code == 200, modified.text
+    assert modified.json()['text_approved'] is False
+    stale = client.post(path + '/approve', headers=tokens['admin'],
+                        json={'draft_sha256': digest, 'privacy_reviewed': True})
+    assert stale.status_code == 409
+    assert client.get('/api/issues').json() == []
+
+
+def test_photo_draft_review_and_private_approval(client, tokens, monkeypatch):
+    from PIL import Image
+    import io
+
+    safe_dir = _TEST_ROOT / 'test_photo_storage'
+    (safe_dir / 'public_photo_drafts').mkdir(parents=True, exist_ok=True)
+    (safe_dir / 'public_photos').mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(m, 'DATA', safe_dir)
+
+    with m.SessionLocal() as db:
+        issue = m.Issue(
+            code='BINO-TEST-PHOTO-' + secrets.token_hex(3).upper(),
+            title='Synthetic photo review', category='lights',
+            description='Synthetic public-approval photo test',
+            address='Synthetic test location', phone='+998900000000',
+            identity='citizen:photo-test', tracking_secret_hash='1' * 64,
+            moderation_status='PENDING', status='NEW',
+        )
+        db.add(issue)
+        db.commit()
+        issue_id = issue.id
+
+    output = io.BytesIO()
+    Image.new('RGB', (100, 80), (10, 90, 120)).save(output, 'JPEG')
+    upload = client.post(f'/api/staff/issues/{issue_id}/public-photo-draft',
+                         headers=tokens['admin'],
+                         files={'photo': ('synthetic.jpg', output.getvalue(), 'image/jpeg')})
+    assert upload.status_code == 200, upload.text
+    assert client.get(f'/api/staff/issues/{issue_id}/public-photo-review',
+                      headers=tokens['worker']).status_code == 403
+    review = client.get(f'/api/staff/issues/{issue_id}/public-photo-review',
+                        headers=tokens['admin'])
+    assert review.status_code == 200
+    assert review.json()['has_draft'] is True
+    digest = review.json()['draft_sha256']
+    assert len(digest) == 64
+    stale = client.post(f'/api/staff/issues/{issue_id}/public-photo/approve',
+                        headers=tokens['admin'],
+                        json={'draft_sha256': '0' * 64, 'privacy_reviewed': True})
+    assert stale.status_code == 409
+    accepted = client.post(f'/api/staff/issues/{issue_id}/public-photo/approve',
+                           headers=tokens['admin'],
+                           json={'draft_sha256': digest, 'privacy_reviewed': True})
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()['approved'] is True
+    with m.SessionLocal() as db:
+        issue = db.get(m.Issue, issue_id)
+        assert issue.moderation_status == 'PENDING'
+        assert issue.public_photo_name and not issue.public_photo_draft_name
+        approved_name = issue.public_photo_name
+    # The *approved* file remains inaccessible until separately published.
+    assert client.get('/public-photos/' + approved_name).status_code == 404
+    assert client.get(f'/api/issues/{issue_id}').status_code == 404
+
+
+def test_private_photo_is_reencoded_and_created_owner_only():
+    import io
+    import stat
+    from PIL import Image
+    from starlette.datastructures import UploadFile
+
+    private = _TEST_ROOT / 'new_private_uploads'
+    private.mkdir(mode=0o700)
+    source = io.BytesIO()
+    im = Image.new('RGB', (64, 64), (80, 30, 10))
+    im.save(source, format='JPEG', exif=b'EXIF test metadata')
+    upload = UploadFile(filename='user-supplied-name.jpg', file=io.BytesIO(source.getvalue()),
+                        headers={'content-type': 'image/jpeg'})
+    filename = m.save_image(upload, private)
+    assert filename.endswith('.jpg') and filename != 'user-supplied-name.jpg'
+    result = private / filename
+    assert result.exists()
+    if os.name != 'nt':
+        assert stat.S_IMODE(result.stat().st_mode) == 0o600
+    with Image.open(result) as decoded:
+        assert decoded.format == 'JPEG'
+        assert not decoded.getexif()

@@ -15,5 +15,5 @@ async function cacheTasks(staff){
    db.close();
   }catch{/* No network should never block normal work. */}
 }
-window.binoSmartOfflineBoot=staff=>{link.hidden=staff?.role!=='worker';if(staff?.role==='worker')cacheTasks(staff);};
+window.binoSmartOfflineBoot=staff=>{link.hidden=staff?.role!=='worker';if(staff?.role==='worker'){sessionStorage.setItem('bino_offline_staff_id',String(staff.id));cacheTasks(staff);}else{sessionStorage.removeItem('bino_offline_staff_id');}};
 })();
