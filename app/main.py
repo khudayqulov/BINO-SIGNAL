@@ -12,6 +12,7 @@ import asyncio
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import os
 import re
@@ -21,7 +22,7 @@ from datetime import datetime, timedelta, timezone, date
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlsplit
 
 import httpx
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
@@ -54,10 +55,13 @@ DATA = ROOT / 'data'
 UPLOAD = DATA / 'uploads'
 PROOF_UPLOAD = DATA / 'proofs'  # Private: never mounted as static/public files
 STAFF_PHOTOS = DATA / 'staff_photos'  # Private until administrator approval
-DATA.mkdir(exist_ok=True)
-UPLOAD.mkdir(exist_ok=True)
-PROOF_UPLOAD.mkdir(exist_ok=True)
-STAFF_PHOTOS.mkdir(exist_ok=True)
+# Owner-only for newly created private storage directories. Existing deployments
+# should tighten the permissions of older directories/files in a separate audited
+# maintenance step, without changing ownership during an application restart.
+DATA.mkdir(mode=0o700, exist_ok=True)
+UPLOAD.mkdir(mode=0o700, exist_ok=True)
+PROOF_UPLOAD.mkdir(mode=0o700, exist_ok=True)
+STAFF_PHOTOS.mkdir(mode=0o700, exist_ok=True)
 
 # Built-in .env loader: no extra dependency. Shell environment overrides .env.
 def load_env():
@@ -491,6 +495,52 @@ app.mount('/assets', StaticFiles(directory=str(ROOT / 'assets')), name='map-asse
 # BINO_PUBLIC_PRIVACY_GATE_V1
 # Citizen photos are served through a moderated API route below.
 
+def allowed_write_origin(request: Request, origin: str) -> bool:
+    """Validate the *scheme and authority*, not merely the Host header.
+
+    An http:// Origin to an HTTPS staging site is cross-origin even when its
+    hostname matches. Trust PUBLIC_URL (HTTPS only) behind the Nginx TLS proxy;
+    the direct backend request may appear as HTTP on loopback. The normal
+    development server instead compares against its actual origin.
+    """
+    try:
+        parsed = urlsplit(origin)
+        if (not parsed.hostname or parsed.username or parsed.password or
+                parsed.path or parsed.query or parsed.fragment or
+                parsed.scheme not in ('http', 'https')):
+            return False
+        if os.getenv('APP_ENV', '').lower() in ('staging', 'production'):
+            expected = urlsplit(os.getenv('PUBLIC_URL', ''))
+            return (parsed.scheme == 'https' and
+                    parsed.scheme == expected.scheme and
+                    parsed.netloc.casefold() == expected.netloc.casefold())
+        return (parsed.scheme == request.url.scheme and
+                parsed.netloc.casefold() == request.headers.get('host', '').casefold())
+    except ValueError:
+        return False
+
+
+def rate_client_ip(request: Request) -> str:
+    """Only honor a proxy-supplied IP for an explicitly trusted *socket peer*.
+
+    If a reverse proxy forwards to local Uvicorn and the ASGI server has not
+    already resolved a trustworthy client address, request.client can be
+    127.0.0.1 for everyone, accidentally sharing all application-level quotas.
+    Set TRUSTED_PROXY_IPS and Nginx `proxy_set_header X-Real-IP $remote_addr;`
+    together; NEVER trust an arbitrary Internet-supplied X-Forwarded-For header.
+    """
+    peer = request.client.host if request.client else 'unknown'
+    trusted = {item.strip() for item in os.getenv('TRUSTED_PROXY_IPS', '').split(',')
+               if item.strip()}
+    if peer not in trusted:
+        return peer
+    claimed = request.headers.get('x-real-ip', '').strip()
+    try:
+        return str(ipaddress.ip_address(claimed))
+    except ValueError:
+        return peer
+
+
 # Headers protect against MIME confusion and clickjacking. A cautious CSP keeps
 # Leaflet tiles and inline map styles compatible.
 @app.middleware('http')
@@ -503,21 +553,8 @@ async def security_headers(request: Request, call_next):
         if request.headers.get('sec-fetch-site', '').lower() == 'cross-site':
             return JSONResponse(status_code=403, content={'detail':'Cross-site so‘rov bloklandi'})
         origin = request.headers.get('origin')
-        if origin:
-            from urllib.parse import urlsplit
-            try:
-                parsed = urlsplit(origin)
-                same_host = (parsed.netloc.casefold() == request.headers.get('host', '').casefold()
-                             and parsed.scheme in ('http', 'https')
-                             and not parsed.username and not parsed.password)
-                # HTTPS reverse-proxy may terminate TLS; host check is deliberate,
-                # and only exact public URL is accepted for a separately configured frontend.
-                expected = urlsplit(os.getenv('PUBLIC_URL',''))
-                public_match = bool(expected.netloc) and origin.rstrip('/') == f'{expected.scheme}://{expected.netloc}'
-            except ValueError:
-                same_host = public_match = False
-            if not (same_host or public_match):
-                return JSONResponse(status_code=403, content={'detail':'Boshqa saytdan yuborilgan so‘rov bloklandi'})
+        if origin and not allowed_write_origin(request, origin):
+            return JSONResponse(status_code=403, content={'detail':'Boshqa saytdan yuborilgan so‘rov bloklandi'})
     response = await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
@@ -537,12 +574,12 @@ async def security_headers(request: Request, call_next):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
-# Development protection: per-process limiter. For real multi-worker deployment
-# replace with an IP-safe Redis / reverse-proxy limiter (never trust XFF by default).
+# Defense in depth: in-memory limits apply per process. Multi-worker/cloud
+# deployment needs matching limits at Nginx or a shared store (e.g. Redis).
 _rate_lock = threading.Lock()
 _rate_hits: dict[str, list[float]] = {}
 def check_rate(request: Request, scope: str, max_requests: int, interval: int):
-    key = scope + ':' + (request.client.host if request.client else 'unknown')
+    key = scope + ':' + rate_client_ip(request)
     now = time.monotonic()
     with _rate_lock:
         if len(_rate_hits) >= 5000 and key not in _rate_hits:
@@ -2032,7 +2069,16 @@ def save_image(photo: UploadFile | None, target_dir: Path = UPLOAD) -> str | Non
             img = img.convert('RGB')
             img.thumbnail((1800, 1800))
             name = secrets.token_hex(16) + '.jpg'
-            img.save(target_dir / name, 'JPEG', quality=84, optimize=True)  # EXIF metadata discarded
+            destination = target_dir / name
+            # Private photos must NEVER be briefly created world-readable.
+            # O_EXCL also protects against an unlikely filename collision.
+            fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                with os.fdopen(fd, 'wb') as output:
+                    img.save(output, format='JPEG', quality=84, optimize=True)  # EXIF discarded
+            except Exception:
+                destination.unlink(missing_ok=True)
+                raise
             return name
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
         raise HTTPException(400, 'Rasm fayli yaroqsiz')

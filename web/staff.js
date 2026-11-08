@@ -86,6 +86,9 @@ function enforceDarkTheme(){
     try{localStorage.removeItem('bino_theme');}catch{}
 }
 function showWorkspace(){
+    // Gate locally cached offline notes to the active worker account.
+    if(S.staff?.role === 'worker' && !S.staff.must_change_password) sessionStorage.setItem('bino_offline_staff_id', String(S.staff.id));
+    else sessionStorage.removeItem('bino_offline_staff_id');
     if(S.staff?.must_change_password){showPasswordChange();return;}
     $('#password-change-view').classList.add('hidden');
     $('#login-view').classList.add('hidden');$('#workspace').classList.remove('hidden');
@@ -123,6 +126,7 @@ async function logout(callServer=true){
     document.body.classList.remove('wp53-worker-mode');
     S.staff=null;S.staffIssues=[];S.members=[];S.selectedIssue=null;S.token='';S.workerTab='current';S.quick='all';
     sessionStorage.removeItem('bino_staff');
+    sessionStorage.removeItem('bino_offline_staff_id');
     if(workerProofUrl){URL.revokeObjectURL(workerProofUrl);workerProofUrl=null;}
     $('#workspace').classList.add('hidden');$('#password-change-view').classList.add('hidden');$('#login-view').classList.remove('hidden');
     $('#login-message').textContent='';$('#login-form').reset();$('#staff-login-password').type='password';$('#toggle-password').setAttribute('aria-pressed','false');$('#profile-modal').classList.add('hidden');
