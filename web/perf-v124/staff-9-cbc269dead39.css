@@ -1,0 +1,344 @@
+
+/* SOURCE: rounded-corners-v119.css */
+
+/* BINO SIGNAL - ROUNDED UI v119 */
+
+/* Barcha asosiy UI elementlari */
+
+html body :is(
+    .staff-sidebar,
+    .sidebar-navigation,
+    .sidebar-section,
+    .sidebar-section-toggle,
+    .sidebar-subtitle,
+    .sidebar-tab,
+    .wp73-sidebar-more,
+    .page-header,
+    .form-card,
+    .panel-list,
+    .panel-detail,
+    .auth-form,
+    .hero,
+    .top,
+    .topbar,
+    .topnav,
+    .map-card,
+    .side-card,
+    .map,
+    #map,
+    #location-map,
+    [class*="card"],
+    [class*="panel"],
+    [class*="modal"],
+    [class*="toolbar"],
+    [class*="widget"]
+) {
+    border-radius: 20px !important;
+}
+
+/* ISH BO'LIMLARI - maxsus tuzatish */
+
+html body .sidebar-subtitle.sidebar-section-toggle,
+html body .sidebar-section-toggle,
+html body #sidebar-section-toggle {
+    border-radius: 18px !important;
+    overflow: hidden;
+}
+
+/* Tugmalar */
+
+html body :is(
+    button,
+    .btn,
+    .navbtn,
+    .sidebar-tab,
+    summary
+) {
+    border-radius: 15px !important;
+}
+
+/* Inputlar */
+
+html body input:not([type="checkbox"]):not([type="radio"]),
+html body select,
+html body textarea {
+    border-radius: 14px !important;
+}
+
+/* Belgilar */
+
+html body :is(
+    .badge,
+    .chip,
+    [class*="badge"],
+    [class*="pill"]
+) {
+    border-radius: 999px !important;
+}
+
+/* Telefon versiyasi */
+
+@media (max-width: 767px) {
+
+    html body .sidebar-section-toggle,
+    html body .sidebar-subtitle {
+        border-radius: 18px !important;
+    }
+
+    html body :is(
+        .form-card,
+        .map-card,
+        .side-card,
+        .panel-list,
+        .panel-detail
+    ) {
+        border-radius: 20px !important;
+    }
+}
+
+
+
+/* SOURCE: mobile-ui-v120.css */
+
+/* BINO SIGNAL - MOBILE REDESIGN v120 */
+
+@media screen and (max-width: 767px) {
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* GLOBAL SPACING */
+
+    body {
+        max-width: 100%;
+    }
+
+    body :is(
+        .page,
+        .content,
+        .form-card,
+        .panel-list,
+        .panel-detail,
+        .map-card,
+        .side-card
+    ) {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* CITIZEN NAVIGATION */
+
+    body:not(.staff-page) .topnav {
+        gap: 8px !important;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body:not(.staff-page) .topnav .navbtn {
+        min-height: 46px;
+        padding: 10px 14px;
+        border-radius: 15px !important;
+        scroll-snap-align: start;
+    }
+
+    /* CITIZEN MAIN */
+
+    #main {
+        max-width: 100%;
+        min-width: 0;
+        padding-inline: 12px;
+        box-sizing: border-box;
+    }
+
+    #page-home .hero {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 18px;
+        padding: 20px 16px !important;
+        border-radius: 24px !important;
+    }
+
+    #page-home .hero-left,
+    #page-home .hero-right {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #page-home .hero h1 {
+        font-size: clamp(29px, 8vw, 42px) !important;
+        line-height: 1.15;
+        overflow-wrap: break-word;
+    }
+
+    #page-home .hero-actions {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 10px;
+    }
+
+    #page-home .hero-actions > * {
+        width: 100%;
+        min-height: 46px;
+        box-sizing: border-box;
+    }
+
+    /* CARDS */
+
+    #main :is(
+        .form-card,
+        .panel-list,
+        .panel-detail,
+        .bs76-citizen-card
+    ) {
+        border-radius: 22px !important;
+    }
+
+    #main .bs76-citizen-card {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* REPORT FORM */
+
+    #main .two-col,
+    #main .panel-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px;
+    }
+
+    #report-form :is(
+        input,
+        textarea,
+        select
+    ) {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        font-size: 16px !important;
+        border-radius: 14px !important;
+    }
+
+    #report-form :is(input, select) {
+        min-height: 46px;
+    }
+
+    #main :is(
+        .map-toolbar,
+        .map-controls,
+        .panel-toolbar
+    ) {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #location-map {
+        width: 100% !important;
+        min-height: 290px;
+        max-width: 100%;
+        border-radius: 20px !important;
+    }
+
+    /* STAFF AND WORKER */
+
+    body.staff-page .staff-sidebar,
+    body.staff-page .sidebar-navigation {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    body.staff-page .sidebar-section-toggle,
+    body.staff-page .sidebar-subtitle {
+        border-radius: 20px !important;
+        padding: 14px 16px;
+    }
+
+    body.staff-page .sidebar-tab {
+        min-height: 46px;
+        border-radius: 15px !important;
+    }
+
+    body.staff-page :is(
+        input,
+        textarea,
+        select
+    ) {
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        font-size: 16px !important;
+    }
+
+    /* PUBLIC MAP */
+
+    body.bs93-gold-map .layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px;
+    }
+
+    body.bs93-gold-map :is(
+        .content,
+        .map-card,
+        .side-card
+    ) {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        border-radius: 22px !important;
+    }
+
+    body.bs93-gold-map :is(
+        .topbar,
+        .map-toolbar,
+        .map-actions
+    ) {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    body.bs93-gold-map #map {
+        width: 100%;
+        min-height: 300px;
+        height: 48vh;
+        max-width: 100%;
+        border-radius: 20px !important;
+    }
+
+    /* REMOVED BOTTOM NAVIGATION */
+
+    .bs76-mobile-citizen {
+        display: none !important;
+    }
+
+    /* FOOTER */
+
+    .footer {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+    }
+}
+
+@media screen and (max-width: 380px) {
+
+    #page-home .hero h1 {
+        font-size: 28px !important;
+    }
+
+    #page-home .hero-actions > * {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+}
+

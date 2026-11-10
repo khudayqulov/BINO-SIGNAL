@@ -1,0 +1,95 @@
+
+/* BINO SIGNAL - ROUNDED UI v119 */
+
+/* Barcha asosiy UI elementlari */
+
+html body :is(
+    .staff-sidebar,
+    .sidebar-navigation,
+    .sidebar-section,
+    .sidebar-section-toggle,
+    .sidebar-subtitle,
+    .sidebar-tab,
+    .wp73-sidebar-more,
+    .page-header,
+    .form-card,
+    .panel-list,
+    .panel-detail,
+    .auth-form,
+    .hero,
+    .top,
+    .topbar,
+    .topnav,
+    .map-card,
+    .side-card,
+    .map,
+    #map,
+    #location-map,
+    [class*="card"],
+    [class*="panel"],
+    [class*="modal"],
+    [class*="toolbar"],
+    [class*="widget"]
+) {
+    border-radius: 20px !important;
+}
+
+/* ISH BO'LIMLARI - maxsus tuzatish */
+
+html body .sidebar-subtitle.sidebar-section-toggle,
+html body .sidebar-section-toggle,
+html body #sidebar-section-toggle {
+    border-radius: 18px !important;
+    overflow: hidden;
+}
+
+/* Tugmalar */
+
+html body :is(
+    button,
+    .btn,
+    .navbtn,
+    .sidebar-tab,
+    summary
+) {
+    border-radius: 15px !important;
+}
+
+/* Inputlar */
+
+html body input:not([type="checkbox"]):not([type="radio"]),
+html body select,
+html body textarea {
+    border-radius: 14px !important;
+}
+
+/* Belgilar */
+
+html body :is(
+    .badge,
+    .chip,
+    [class*="badge"],
+    [class*="pill"]
+) {
+    border-radius: 999px !important;
+}
+
+/* Telefon versiyasi */
+
+@media (max-width: 767px) {
+
+    html body .sidebar-section-toggle,
+    html body .sidebar-subtitle {
+        border-radius: 18px !important;
+    }
+
+    html body :is(
+        .form-card,
+        .map-card,
+        .side-card,
+        .panel-list,
+        .panel-detail
+    ) {
+        border-radius: 20px !important;
+    }
+}

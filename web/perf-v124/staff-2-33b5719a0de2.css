@@ -1,0 +1,573 @@
+
+/* SOURCE: work-progress.css */
+/* v19 · citizen timeline and worker work-updates */
+.owner-assignee{display:flex;gap:14px;align-items:flex-start;padding:17px 18px;margin:15px 0;border:1px solid rgba(114,71,188,.36);border-radius:16px;background:linear-gradient(100deg,rgba(121,80,193,.12),rgba(121,80,193,.035));color:var(--ink,#12192c)}
+.owner-assignee-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:rgba(105,58,187,.2);font-size:21px}
+.owner-assignee-copy{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}.owner-assignee-copy small{font-size:12px;opacity:.85}.owner-assignee-copy strong{font-size:17px}.owner-assignee-copy span{font-size:13px;opacity:.85}.owner-staff-link{font-weight:700;color:var(--gold,#5b2fa6);font-size:13px;margin-top:5px}
+.owner-assignee.waiting{border-style:dashed;opacity:.87}
+.owner-last-update{padding:15px 17px;border-left:4px solid #815ac4;border-radius:11px;background:rgba(129,88,200,.12);margin:14px 0}.owner-last-update p{line-height:1.6;margin:8px 0 0;overflow-wrap:anywhere}
+.owner-work-history{margin-top:22px}.owner-work-history h4{margin:0 0 15px;font-size:17px}.owner-work-history .timeline{padding-left:30px}
+.owner-work-history .timeline li{padding:8px 4px 15px 14px}.owner-work-history .timeline li.owner-progress-item{padding:13px;border-radius:12px;border:1px solid rgba(119,78,191,.35);background:rgba(119,78,191,.09);margin:8px 0}
+.owner-timeline-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.owner-timeline-head time{font-size:12px;opacity:.75}.owner-work-history .timeline p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.my-report{overflow-wrap:anywhere}
+.work-progress-form{background:rgba(129,87,203,.11);border:1px solid rgba(129,87,203,.4);border-radius:16px;padding:20px;margin-bottom:18px}
+.work-progress-form h3{margin:0 0 8px}.work-progress-form p{line-height:1.6}.work-progress-form textarea{display:block;width:100%;min-height:95px;font:inherit}
+.work-progress-form button{margin-top:12px}.timeline .progress-item{background:rgba(123,82,194,.12);border-radius:10px;padding:12px}
+@media(max-width:560px){.owner-assignee{padding:12px;gap:10px}.owner-timeline-head{display:block}.owner-timeline-head time{display:block;margin-top:5px}.work-progress-form{padding:14px}}
+@media(prefers-reduced-motion:reduce){.owner-assignee,.owner-last-update,.work-progress-form{animation:none;transition:none}}
+
+
+
+/* SOURCE: admin-onboard.css */
+/* BINO SIGNAL v20 — admin onboarding and enforced first-login password change */
+.admin-onboard-workspace,.staff-first-login{color:#212737}
+.onboard-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:27px 30px;border-radius:22px;background:linear-gradient(125deg,#161f36,#2a3451);color:#efebf5;margin:0 0 20px;box-shadow:0 12px 28px #0f172e1a;animation:staffAppear .36s ease-out both}
+.onboard-hero h2{font-size:clamp(24px,2.9vw,34px);line-height:1.2;color:#eeeaf4;margin:9px 0}
+.onboard-hero p{line-height:1.7;color:#d1d5df;max-width:610px}
+.onboard-hero .kicker{color:#9471d1;letter-spacing:.12em}
+.onboard-hero-icon{font-size:66px;font-weight:700;line-height:1;color:#ae8de8;opacity:.8}
+.onboard-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.85fr);gap:20px;align-items:start}
+.onboard-card,.onboard-side{min-width:0;background:#fff;border:1px solid #dee0e7;border-radius:20px;box-shadow:0 7px 25px #151c2f0d;animation:staffAppear .4s ease-out both}
+.onboard-card{padding:25px}.onboard-side{padding:25px;background:linear-gradient(160deg,#f7f5fa,#fff)}
+.onboard-card-title{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #e3e0e8;color:#242b3e;gap:10px}
+.onboard-card-title strong{font-size:18px}
+.onboard-card-title span{font-size:12px;font-weight:800;letter-spacing:.13em;color:#7e59bf}
+.onboard-card .dispatch-form{margin-top:23px;gap:15px}
+.onboard-card .dispatch-form>label{font-size:13px;color:#3c4254}
+.onboard-card .dispatch-specializations{border:1px solid #dfe2e9;border-radius:12px;padding:10px 12px}
+.onboard-card .dispatch-specializations legend{color:#444b5f;font-weight:750}
+.onboard-card .dispatch-form input:not([type=checkbox]):focus{outline:2px solid #8760ca;outline-offset:1px}
+.onboard-password-note{border:1px solid #c0aae5;background:#ece8f4;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;color:#3b265f}
+.onboard-side .kicker{color:#5f38a1;letter-spacing:.1em}
+.onboard-side h3{font-size:21px;color:#1d253a;margin:11px 0}
+.onboard-side p{color:#525b74;line-height:1.7;font-size:14px}
+.onboard-instructions{display:flex;align-items:start;gap:12px;border-top:1px solid #dcd3ea;margin-top:22px;padding-top:20px}
+.onboard-instructions span{font-size:24px}.onboard-instructions p{white-space:pre-line;margin:0}
+.onboard-credentials{background:#dfd8ec;border:1px solid #8968c2;border-radius:14px;padding:15px;margin-top:22px;word-break:break-word}
+.onboard-secret-row{display:flex;flex-direction:column;gap:7px;padding:11px 0;border-bottom:1px solid #ad9acd}
+.onboard-secret-row small{color:#4d445c;font-size:12px;font-weight:750}
+.onboard-secret-row strong,.onboard-secret-row code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:17px;color:#182139;overflow-wrap:anywhere}
+.onboard-secret-row code{background:transparent;padding:0}
+.onboard-credentials p{color:#42286e;font-size:12px;margin:15px 0}
+.staff-first-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:35px 18px;background:radial-gradient(circle at 12% 15%,#c1b1dc70,transparent 40%),linear-gradient(145deg,#12192c,#1f2a47)}
+.first-login-card{background:#fbfafd;border:1px solid #b095de;box-shadow:0 30px 65px #090e1c60;border-radius:26px;padding:clamp(22px,4vw,40px);width:min(100%,530px);animation:staffAppear .35s ease-out both}
+.first-login-icon{display:grid;place-items:center;font-size:31px;width:64px;height:64px;border-radius:17px;background:#e0d9ec;margin-bottom:18px}
+.first-login-card .kicker{color:#6e4aab}
+.first-login-card h2{color:#1a243d;font-size:clamp(24px,4vw,31px);margin:12px 0}
+.first-login-card>p{font-size:14px;line-height:1.65;color:#59637e;margin-bottom:16px}
+.first-login-form{display:grid;gap:15px}
+.first-login-form label{display:grid;gap:7px;color:#262f48;font-weight:750;font-size:14px}
+.first-login-form input{font-size:16px;padding:13px 14px;width:100%;border-radius:11px;border:1px solid #caceda;background:#fff;color:#1e222f}
+.first-login-form input:focus{outline:2px solid #8563bf;outline-offset:1px}
+.first-login-form .first-login-tip{background:#eae5f2;color:#42286e;padding:12px;border-radius:11px;margin:0;font-size:13px}
+.first-login-actions{display:flex;flex-wrap:wrap;gap:10px}
+.first-login-actions .btn{min-height:44px}
+html[data-theme="dark"] .onboard-card,html[data-theme="dark"] .onboard-side{background:#1b202f;border-color:#3d4456;color:#ebedf2}
+html[data-theme="dark"] .onboard-card-title,html[data-theme="dark"] .onboard-card .dispatch-form>label,html[data-theme="dark"] .onboard-card .dispatch-specializations legend{color:#e0daeb;border-color:#424a5e}
+html[data-theme="dark"] .onboard-side h3{color:#e2dbee}html[data-theme="dark"] .onboard-side p{color:#c0c5d2}
+html[data-theme="dark"] .onboard-password-note{color:#ccb3f6;background:#2c213f;border-color:#513c75}
+html[data-theme="dark"] .onboard-credentials{background:#202534;border-color:#624a8a}
+html[data-theme="dark"] .onboard-secret-row small,html[data-theme="dark"] .onboard-secret-row strong,html[data-theme="dark"] .onboard-secret-row code,html[data-theme="dark"] .onboard-credentials p{color:#d0baf6}
+html[data-theme="dark"] .first-login-card{background:#1b202f;border-color:#4d3f64}html[data-theme="dark"] .first-login-card h2,html[data-theme="dark"] .first-login-form label{color:#ece8f4}html[data-theme="dark"] .first-login-card>p{color:#c1c6d3}html[data-theme="dark"] .first-login-form input{background:#0f1320;border-color:#545d77;color:#fff}
+.staff-first-login.hidden,.admin-onboard-workspace.hidden{display:none!important}
+@media(max-width:960px){.onboard-grid{grid-template-columns:minmax(0,1fr)}.onboard-side{order:-1}}
+@media(max-width:480px){.onboard-hero{padding:20px}.onboard-card,.onboard-side{padding:18px}.onboard-hero-icon{display:none}.first-login-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.onboard-hero,.onboard-card,.onboard-side,.first-login-card{animation:none!important;transition:none!important}}
+
+
+
+/* SOURCE: v23-staff.css */
+/* BINO SIGNAL v23: clear public/private stats, specialty badge and safer offboarding */
+.work-direction{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;background:#b498e440;color:#502f89;border:1px solid #8c6dc266;border-radius:999px;font-size:12px;font-weight:750;line-height:1.5;overflow-wrap:anywhere;max-width:100%;margin-top:7px}
+.v23-direction-large{margin:0 0 18px;font-size:14px;border-radius:14px}
+.employee-scorebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px;align-items:stretch}
+.employee-scorebar>div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;background:var(--bg,#f1f3f7);border:1px solid var(--line,#d5d9e2);min-width:0}
+.employee-scorebar span{font-size:11px;font-weight:700;color:var(--muted,#5d6884);line-height:1.4}.employee-scorebar strong{font-size:clamp(15px,2vw,23px);color:#6842aa}
+.employee-card .employee-scorebar{margin:17px 0 0}
+.admin-employee-card .work-direction{font-size:11px;padding:3px 8px;justify-self:start}
+.v23-offboard-danger{background:#923f3f!important;color:#fff!important;border:1px solid #a84848!important;min-height:45px;padding:10px 14px;border-radius:12px;font-weight:750;cursor:pointer}
+.v23-offboard-danger:hover{background:#762f2f!important}.v23-offboard-danger:focus-visible{outline:3px solid #d19e9e;outline-offset:3px}.v23-offboard-danger:disabled{opacity:.6;cursor:wait}
+.v23-offboard-modal{position:fixed;inset:0;background:#0a0e1ac9;z-index:9999;display:grid;place-items:center;padding:16px;overflow:auto}
+.v23-offboard-modal.hidden{display:none}
+.v23-offboard-card{width:min(100%,500px);background:var(--card,#fff);color:var(--text,#1c253c);border:1px solid var(--line,#c4c9d6);border-radius:24px;padding:clamp(19px,4vw,31px);box-shadow:0 25px 60px #0005}
+.v23-offboard-card h2{font-size:clamp(21px,3vw,27px);margin:12px 0}.v23-offboard-card p{font-size:13px;line-height:1.6;color:var(--muted,#5f6985)}
+.v23-offboard-subject{font-weight:800!important;color:var(--text,#21283a)!important;background:#8866c422;padding:12px;border-radius:12px}
+.v23-offboard-card label{display:grid;gap:9px;margin:15px 0;font-weight:730;font-size:13px}
+.v23-offboard-card textarea,.v23-offboard-card input{font:inherit;font-size:16px;color:var(--text,#22293c);background:var(--bg,#f1f3f7);border:1px solid var(--line,#cbcfda);padding:12px;border-radius:12px;width:100%}
+.v23-offboard-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.v23-archived{padding:13px;border-radius:11px;border:1px solid #bc7f7f;background:#9a4a4a13;overflow-wrap:anywhere}
+html[data-theme="dark"] .work-direction{background:#8161b925;border-color:#755aa4;color:#c6aaf5}
+html[data-theme="dark"] .employee-scorebar>div{background:#131928;border-color:#4b5369}
+html[data-theme="dark"] .employee-scorebar span{color:#b6bccc}
+html[data-theme="dark"] .v23-offboard-card{background:#1d222f;color:#e2dbed;border-color:#525b74}
+html[data-theme="dark"] .v23-offboard-card input,html[data-theme="dark"] .v23-offboard-card textarea{background:#121726;color:#fff;border-color:#5a647f}
+html[data-theme="dark"] .v23-offboard-subject{color:#d2bdf7!important}
+@media(max-width:430px){.employee-scorebar{gap:5px}.employee-scorebar>div{padding:10px 7px}.employee-scorebar span{font-size:10px}.employee-scorebar strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.v23-offboard-danger,.employee-scorebar{transition:none}}
+
+/* v24: The employee's specialty sticker replaces the generic tools emoji in the sidebar. */
+#staff-icon.staff-identity-icon {
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    border: 1px solid rgba(145,106,213, .35);
+    background: linear-gradient(135deg, rgba(153,114,220, .20), rgba(153,114,220, .065));
+    font-size: 25px;
+    line-height: 1;
+    transition: transform .18s ease, border-color .18s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+    .staff-identity:hover #staff-icon { transform: scale(1.06); border-color: rgba(145,106,213,.68); }
+}
+@media (prefers-reduced-motion:reduce) {#staff-icon.staff-identity-icon {transition:none}}
+
+
+
+/* SOURCE: map-rating-v25.css */
+/* BINO SIGNAL v25 — gold map pin and transparent task rating visualizations */
+.bino-map-marker{background:transparent;border:0;text-align:center;filter:drop-shadow(0 3px 4px #141a2a70)}
+.bino-map-marker span{font-size:31px;display:block;line-height:40px;cursor:grab}
+.bino-map-marker:active span{cursor:grabbing}
+#gps-accuracy{line-height:1.45;overflow-wrap:anywhere;flex:1;min-width:180px;color:var(--muted,#505870)}
+#map-clear{white-space:nowrap}
+.v25-rating-card{margin:17px 0 8px;padding:17px 18px 15px;background:linear-gradient(135deg,#f8f7fb,#e6e1f0);border:1px solid #b29bda;border-radius:17px;color:#2c3242}
+.v25-rating-head{display:flex;justify-content:space-between;gap:13px;align-items:center;flex-wrap:wrap}
+.v25-rating-head small{display:block;font-size:11px;color:#5b467f;font-weight:700}
+.v25-rating-head strong{display:block;font-size:31px;line-height:1.2;font-weight:850;color:#402373;margin:4px 0}
+.v25-rating-head strong small{display:inline;font-size:14px;color:#71599a}
+.v25-stars{position:relative;display:inline-block;font-size:23px;letter-spacing:1.5px;white-space:nowrap}
+.v25-stars-back{color:#cdc8d7}.v25-stars-fill{color:#6030b3;white-space:nowrap;overflow:hidden;position:absolute;left:0;top:0}
+.v25-rating-count{display:block;margin-bottom:13px;color:#635875;font-size:11px}
+.v25-rating-rows{display:grid;gap:7px;margin:10px 0}
+.v25-rating-row{display:grid;grid-template-columns:28px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:11px;font-weight:750;color:#5e438e}
+.v25-rating-row>span:last-child{text-align:right}
+.v25-rating-bar{height:7px;background:#d0cbda;border-radius:50px;overflow:hidden}
+.v25-rating-bar i{display:block;height:100%;background:linear-gradient(90deg,#a584de,#5c32a4);border-radius:50px}
+.v25-rating-footnote{color:#606b88;line-height:1.55;display:block;margin-top:13px}
+.v25-admin-rating{border:1px solid #af9ad4;border-radius:16px;padding:16px 18px;margin:15px 0;background:linear-gradient(135deg,#faf9fc,#eeecf3);color:#293146}
+.v25-admin-rating-head{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px;font-weight:650;color:#564476}
+.v25-admin-score{color:#59329d;font-size:25px;font-weight:850}
+.v25-admin-rating small{display:block;color:#606b88;line-height:1.5;margin-top:7px}
+html[data-theme='dark'] .v25-rating-card,html[data-theme='dark'] .v25-admin-rating{background:linear-gradient(120deg,#202739,#212532);color:#ddd5eb;border-color:#53456c}
+html[data-theme='dark'] .v25-rating-head strong,html[data-theme='dark'] .v25-admin-score{color:#aa84eb}
+html[data-theme='dark'] .v25-rating-head small,html[data-theme='dark'] .v25-rating-count,html[data-theme='dark'] .v25-rating-footnote,html[data-theme='dark'] .v25-admin-rating small{color:#c4bad6}
+html[data-theme='dark'] .v25-rating-row{color:#aa84eb}html[data-theme='dark'] .v25-rating-bar{background:#41485c}
+@media(max-width:430px){.v25-rating-card{padding:14px}.v25-rating-head strong{font-size:25px}.v25-stars{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.v25-rating-bar i{transition:none}}
+
+.v25-self-rating .v25-admin-rating{margin:0 0 17px}.v25-self-rating .v25-admin-rating small{font-size:12px}
+
+
+
+/* SOURCE: v29-design.css */
+/* BINO SIGNAL v29 — Oltin sahar / new daylight style and unobtrusive UI motion */
+html:not([data-theme="dark"]) {
+  --bg:#e9ecf2; --paper:#f3f5f9; --white:#ffffff; --ink:#18213a;
+  --dark:#121d3b; --line:#d5d9e5; --muted:#59637d;
+  --gold:#643ea6; --gold2:#9a73de; --goldlite:#eeeaf4;
+  --radius:22px;
+}
+html:not([data-theme="dark"]) body{
+  background:
+    radial-gradient(ellipse at 10% 5%,rgba(152,167,210,.35),transparent 45%),
+    radial-gradient(ellipse at 95% 42%,rgba(183,150,240,.29),transparent 38%),
+    #ebedf3;
+  color:#19233c;
+}
+html:not([data-theme="dark"]) .top{
+  background:rgba(255,255,255,.92);border-bottom:1px solid #cbd0de;
+  box-shadow:0 12px 32px rgba(39,54,93,.06);backdrop-filter:blur(16px);
+}
+html:not([data-theme="dark"]) .site{background:transparent;}
+html:not([data-theme="dark"]) .hero{
+  background:linear-gradient(120deg,#142040 0%,#1c2e61 53%,#424a5e 100%);
+  box-shadow:0 21px 60px rgba(23,36,71,.18);border:1px solid #ffffff50;
+}
+html:not([data-theme="dark"]) .hero-medal{background:radial-gradient(circle at 35% 15%,#704dad30,#141f3c 74%);border-color:#aa86e8}
+html:not([data-theme="dark"]) .hero-chip{background:rgba(201,177,241,.15)}
+html:not([data-theme="dark"]) .stat,
+html:not([data-theme="dark"]) .step,
+html:not([data-theme="dark"]) .form-card,
+html:not([data-theme="dark"]) .issue-card,
+html:not([data-theme="dark"]) .panel-detail,
+html:not([data-theme="dark"]) .my-report,
+html:not([data-theme="dark"]) .employee-card,
+html:not([data-theme="dark"]) .admin-employee-details,
+html:not([data-theme="dark"]) .admin-employee-card,
+html:not([data-theme="dark"]) .directory-workspace {
+  border:1px solid #d0d5e2;background:#fff;
+  box-shadow:0 14px 36px rgba(23,36,71,.045);
+}
+html:not([data-theme="dark"]) .stat{border-top:0;border-left:4px solid #8e6bcb;}
+html:not([data-theme="dark"]) .step{border-bottom:4px solid #bdc5db;}
+html:not([data-theme="dark"]) .btn-gold,html:not([data-theme="dark"]) .sidebar-tab.is-active{background:linear-gradient(110deg,#c9b0f5,#875ecd);color:#18223b;border-color:#7650b7}
+html:not([data-theme="dark"]) .btn-light{background:#f0f2f7;color:#1c2b55;border-color:#ced3e2}
+html:not([data-theme="dark"]) .tip,html:not([data-theme="dark"]) .gold-note{background:#f1eef6;color:#47277d;border-color:#c0a7ea}
+html:not([data-theme="dark"]) input,html:not([data-theme="dark"]) textarea,html:not([data-theme="dark"]) select{accent-color:#223b7e;}
+html:not([data-theme="dark"]) .form-card input:not([type=checkbox]):not([type=radio]),html:not([data-theme="dark"]) .form-card textarea,html:not([data-theme="dark"]) .form-card select{background:#f6f7fa;color:#1a233c;border-color:#d3d7e4}
+/* Staff workspace: new translucent paper treatment in daylight */
+html:not([data-theme="dark"]) .staff-page{background:linear-gradient(130deg,#edf0f6,#eff1f7 55%,#ece8f3);}
+html:not([data-theme="dark"]) .staff-main,html:not([data-theme="dark"]) .staff-workspace{background:transparent;color:#1a233c}
+html:not([data-theme="dark"]) .staff-sidebar{background:linear-gradient(165deg,#162346,#1d2d57 65%,#473763)}
+html:not([data-theme="dark"]) .auth-right{background:#f1f3f8}
+html:not([data-theme="dark"]) .auth-form{box-shadow:0 24px 65px #1924431c;border:1px solid #cbd1e0}
+html:not([data-theme="dark"]) .directory-heading .kicker,html:not([data-theme="dark"]) .page-header .kicker{color:#4e2d88}
+/* Universal ease-in, not disruptive for long lists or reduced-motion users */
+@keyframes bs29-reveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bs29-pulse{0%,100%{opacity:.8}50%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .page:not(.hidden) .page-header,.page:not(.hidden) .stats,
+  .staff-workspace:not(.hidden),.directory-workspace:not(.hidden),
+  .admin-onboard-workspace:not(.hidden),.dispatch-workspace:not(.hidden),
+  .employee-expanded,.my-report-expanded,.admin-employee-details:not(:empty),
+  .auth-form,.sms-v29{animation:bs29-reveal .32s ease both}
+  .btn,.navbtn,.view-tab,.sidebar-tab,.employee-card,.my-report,
+  .employee-compact-arrow,.my-report-compact-arrow,.admin-employee-card{
+    transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,border-color .22s ease,color .22s ease;
+  }
+  @media(hover:hover){.btn:not(:disabled):hover,.view-tab:hover{transform:translateY(-2px)}
+    .employee-disclosure:hover,.my-report-disclosure:hover{box-shadow:0 15px 38px rgba(23,36,71,.12);}}
+}
+@media(prefers-reduced-motion:reduce){.employee-expanded,.my-report-expanded,.sms-v29{animation:none!important;transition:none!important}}
+/* Employees: small compact cards show personal details only when opened */
+.employees-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:15px;align-items:start}
+.employee-disclosure{padding:0!important;overflow:hidden;border-radius:22px!important;min-width:0}
+.employee-compact{display:flex;align-items:center;gap:12px;min-height:103px;padding:17px 16px;cursor:pointer;list-style:none;}
+.employee-compact::-webkit-details-marker,.my-report-compact::-webkit-details-marker{display:none}
+.employee-compact-info,.my-report-compact-info{flex:1;min-width:0;display:grid;gap:3px}
+.employee-compact-info strong,.my-report-compact-info strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere;color:var(--ink)}
+.employee-compact-info small,.my-report-compact-info small{font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.employee-compact-score{white-space:nowrap;font-weight:850;color:#6843a9;font-size:13px}
+.employee-compact-arrow,.my-report-compact-arrow{color:var(--muted);font-size:19px}
+.employee-disclosure[open] .employee-compact-arrow,.my-report-disclosure[open] .my-report-compact-arrow{transform:rotate(180deg)}
+.employee-expanded{border-top:1px solid var(--line);padding:18px 19px 24px;display:grid;gap:13px;}
+.employee-expanded>p{margin:0;color:var(--muted);font-size:13px}
+.employee-expanded .employee-scorebar{grid-template-columns:repeat(3,minmax(0,1fr))}
+.employee-expanded .v25-rating-card{max-width:100%;min-width:0}
+.employee-compact:focus-visible,.my-report-compact:focus-visible{outline:3px solid #7e55c4;outline-offset:-3px}
+html[data-theme="dark"] .employee-compact-info strong,html[data-theme="dark"] .my-report-compact-info strong{color:#dbd3e9}
+html[data-theme="dark"] .employee-expanded{border-color:#434b5f}
+/* My requests: collapsed status previews; open to inspect the timeline & review. */
+.my-issues{display:grid;gap:14px}
+.my-report-disclosure{padding:0!important;overflow:hidden;border-radius:19px;min-width:0}
+.my-report-compact{display:flex;align-items:center;gap:14px;min-height:82px;padding:18px 20px;cursor:pointer;list-style:none}
+.my-report-compact-icon{font-size:24px;display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:13px;background:#eef0f6}
+.my-report-compact-status{font-size:11px;white-space:normal;text-align:center;padding:6px 10px;border-radius:19px;background:#e8ebf2;color:#29375d;font-weight:800}
+.my-report-expanded{padding:2px 21px 24px;border-top:1px solid var(--line)}
+html[data-theme="dark"] .my-report-compact-icon{background:#252c40}
+html[data-theme="dark"] .my-report-compact-status{background:#2e364c;color:#dbe0ee}
+/* Archive lives outside current staff, but keeps the historical work ledger. */
+.admin-employee-view-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 15px}
+.view-tab{min-height:44px;border-radius:13px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:10px 16px;font-weight:800}
+.view-tab.is-active{background:var(--goldlite);border-color:#906ccf;color:#422477}
+html[data-theme="dark"] .view-tab{background:#1c2335;border-color:#424a5e;color:#d9cdee}
+html[data-theme="dark"] .view-tab.is-active{background:#35294b;border-color:#8f6ec9;color:#c8aef5}
+/* SMS OTP verification card */
+.sms-v29{padding:18px;border:1px solid #bcc4db;border-radius:17px;background:linear-gradient(130deg,#f2f3f8,#f2eff7);margin-top:12px;display:grid;gap:9px}
+.sms-v29 strong{font-size:14px;color:#1e2c53}
+.sms-v29 p{font-size:13px;margin:0;color:#353e57}
+.sms-v29 small{font-size:11px;color:#5f6985}
+.sms-v29-actions{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+.sms-v29-code{flex:1 1 140px;max-width:220px;font-weight:750;font-size:12px;color:#242e47}
+.sms-v29-code input{margin-top:5px;display:block;width:100%;min-height:43px;border:1px solid #c4cadb;border-radius:12px;padding:9px 11px;background:white;color:#1c253c;font-size:16px}
+html[data-theme="dark"] .sms-v29{background:linear-gradient(120deg,#1e2436,#281e3a);border-color:#4c3e64}
+html[data-theme="dark"] .sms-v29 strong,html[data-theme="dark"] .sms-v29 p,html[data-theme="dark"] .sms-v29-code{color:#dfd7ec}
+html[data-theme="dark"] .sms-v29-code input{background:#1a2032;color:#e6e0f0;border-color:#545d77}
+@media(max-width:560px){.my-report-compact{padding:15px 12px;gap:9px}.my-report-compact-status{font-size:10px}.my-report-compact-icon{width:40px;height:40px}.employee-expanded .employee-scorebar{gap:5px}.view-tab{flex:1}}
+
+
+
+/* SOURCE: v30-sticky-status-gold.css */
+/* BINO SIGNAL v30 • Sidebar stays visible + distinct lifecycle colors.
+   Gold = brand/action; green = resolved; amber = in progress; red = rejected. */
+:root {
+  --bs30-gold: #7950bf;
+  --bs30-gold-light: #ceb8f4;
+  --bs30-forest: #11182b;
+  --bs30-resolved: #203672;
+  --bs30-active: #421393;
+  --bs30-rejected: #b33840;
+}
+
+/* Desktop: sidebar stays in sight while only the right-hand document scrolls.
+   If navigation itself is too tall it independently scrolls instead of being cut off. */
+@media (min-width:731px) {
+  .staff-page .staff-workspace {
+    align-items: stretch;
+  }
+  .staff-page .staff-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #685190 #182037;
+    z-index: 40;
+    box-sizing: border-box;
+  }
+  .staff-page .staff-sidebar::-webkit-scrollbar { width: 7px; }
+  .staff-page .staff-sidebar::-webkit-scrollbar-thumb { background: #6d5695; border-radius: 12px; }
+  .staff-page .staff-sidebar::-webkit-scrollbar-track { background: #182037; }
+}
+
+/* Gold City palette: warm gold in a restrained emerald frame. */
+.staff-page .staff-sidebar,
+html:not([data-theme="dark"]) .staff-page .staff-sidebar {
+  background: linear-gradient(169deg, #19223b 0%, #151e35 49%, #141a2a 100%);
+  border-right: 1px solid #8763c656;
+  box-shadow: 4px 0 22px #080d1a17;
+}
+.staff-page .staff-brand { border-bottom-color: #9770db36; }
+.staff-page .staff-brand-icon {
+  background: linear-gradient(140deg, #b797ee25, #5b359c20);
+  border-color: #8d6aca;
+  color: #b392ed;
+}
+.staff-page .staff-brand em { color: #a47aee; }
+.staff-page .staff-identity {
+  background: linear-gradient(110deg, #b797ed19, #ffffff07);
+  border: 1px solid #9a79d342;
+}
+.staff-page .staff-identity-icon { background: #ac8ce440; color: #c4aaf2; }
+.staff-page .sidebar-subtitle { color: #ac92d9; }
+.staff-page .sidebar-tab { color: #dfe2eb; }
+.staff-page .sidebar-tab:not(.is-active):hover,
+.staff-page .sidebar-tab:not(.is-active):focus-visible {
+  background: #b896f21c;
+  color: #d2bcf7;
+}
+.staff-page .sidebar-tab.is-active,
+html:not([data-theme="dark"]) .staff-page .sidebar-tab.is-active {
+  background: linear-gradient(110deg, #c3a7f3, #855ccb);
+  color: #1f2534;
+  box-shadow: inset 0 1px #e1daed, 0 5px 16px #0000001c;
+}
+.staff-page .sidebar-tab .sidebar-count {
+  background: #a079e21c;
+  color: #cdb8f2;
+}
+.staff-page .sidebar-tab.is-active .sidebar-count {
+  color: #252934;
+  background: #3c2c5820;
+}
+.staff-page .sidebar-tab:focus-visible { outline: 2px solid #b592f2; outline-offset: -2px; }
+.staff-page .online-dot { background: #6583d4; box-shadow: 0 0 0 3px #6583d41c; }
+
+/* Warmer, unified daylight panel colors; no washed-out text. */
+html:not([data-theme="dark"]) .staff-page .staff-topbar {
+  background: #fbfafd;
+  border-bottom: 1px solid #c7b8e0;
+}
+html:not([data-theme="dark"]) .staff-page .staff-board,
+html:not([data-theme="dark"]) .staff-page .staff-content .stat,
+html:not([data-theme="dark"]) .staff-page .staff-content .panel-detail {
+  border-color: #d4c9e7;
+  background: #fcfcfd;
+  box-shadow: 0 13px 32px #2e16580a;
+}
+html:not([data-theme="dark"]) .staff-page .staff-intro {
+  background: linear-gradient(115deg,#17203b,#2f3a59 72%,#443164);
+  border: 1px solid #936ed271;
+}
+html:not([data-theme="dark"]) .staff-page .staff-intro h2,
+html:not([data-theme="dark"]) .staff-page .staff-intro p { color: #eae6f2; }
+html:not([data-theme="dark"]) .staff-page .staff-content .stat { border-top: 3px solid #855ccc; }
+html:not([data-theme="dark"]) .staff-page .btn-gold { background: linear-gradient(105deg,#c2a6f3,#7a4ec6); color:#242936; }
+
+/* Lifecycle labels: status, NOT priority. The class .badge.high is untouched. */
+.badge[data-status="RESOLVED"],
+.task-state[data-status="RESOLVED"],
+.my-report-compact-status[data-status="RESOLVED"] {
+  background: #dfe3ef;
+  color: #1a2c5f;
+  border: 1px solid #97a6d0;
+}
+.badge[data-status="REJECTED"],
+.task-state[data-status="REJECTED"],
+.my-report-compact-status[data-status="REJECTED"] {
+  background: #ffe3e3;
+  color: #9f2534;
+  border: 1px solid #e7a0a5;
+}
+.badge[data-status="IN_PROGRESS"],
+.task-state[data-status="IN_PROGRESS"],
+.my-report-compact-status[data-status="IN_PROGRESS"] {
+  background: #d4c0f7;
+  color: #360f79;
+  border: 1px solid #a077e7;
+}
+.badge[data-status="RESOLVED"], .badge[data-status="REJECTED"],
+.badge[data-status="IN_PROGRESS"] { font-weight: 850; }
+
+/* Colored edge cues in staff/administrator task lists and public requests. */
+.staff-page .staff-content .worker-task[data-status="RESOLVED"],
+.issue-card[data-status="RESOLVED"] { border-left: 4px solid #3d579f; }
+.staff-page .staff-content .worker-task[data-status="REJECTED"],
+.issue-card[data-status="REJECTED"] { border-left: 4px solid #c8494f; }
+.staff-page .staff-content .worker-task[data-status="IN_PROGRESS"],
+.issue-card[data-status="IN_PROGRESS"] { border-left: 4px solid #753cd7; }
+.staff-page .staff-content .worker-task[data-status="RESOLVED"].selected { border-left-color: #1d3883; }
+.staff-page .staff-content .worker-task[data-status="REJECTED"].selected { border-left-color: #aa2e3a; }
+.staff-page .staff-content .worker-task[data-status="IN_PROGRESS"].selected { border-left-color: #521bb2; }
+.my-report-compact[data-status="RESOLVED"] { box-shadow: inset 4px 0 #415ba2; }
+.my-report-compact[data-status="REJECTED"] { box-shadow: inset 4px 0 #ce4c51; }
+.my-report-compact[data-status="IN_PROGRESS"] { box-shadow: inset 4px 0 #7743d1; }
+
+/* Preserve readability in dark mode; active tab remains gold. */
+html[data-theme="dark"] .badge[data-status="RESOLVED"],
+html[data-theme="dark"] .task-state[data-status="RESOLVED"],
+html[data-theme="dark"] .my-report-compact-status[data-status="RESOLVED"] {
+  background: #19223b;
+  color: #a2b5ea;
+  border-color: #374878;
+}
+html[data-theme="dark"] .badge[data-status="REJECTED"],
+html[data-theme="dark"] .task-state[data-status="REJECTED"],
+html[data-theme="dark"] .my-report-compact-status[data-status="REJECTED"] {
+  background: #49262c;
+  color: #ffacb1;
+  border-color: #8c4750;
+}
+html[data-theme="dark"] .badge[data-status="IN_PROGRESS"],
+html[data-theme="dark"] .task-state[data-status="IN_PROGRESS"],
+html[data-theme="dark"] .my-report-compact-status[data-status="IN_PROGRESS"] {
+  background: #2d1d48;
+  color: #bd9df3;
+  border-color: #593892;
+}
+
+/* Small screens: keep a compact horizontal navigation at the top,
+   rather than taking up the entire viewport as a fixed full-height sidebar. */
+@media (max-width:730px) {
+  .staff-page .staff-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 10px 12px 12px;
+    gap: 8px;
+    overflow: visible;
+    box-shadow: 0 7px 18px #090e1b35;
+  }
+  .staff-page .staff-brand { padding: 0 0 6px; }
+  .staff-page .sidebar-navigation {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+    padding-bottom: 3px;
+  }
+  .staff-page .sidebar-tab {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 39px;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .staff-page .staff-topbar { padding: 13px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .staff-page .staff-sidebar,
+  .staff-page .sidebar-tab { scroll-behavior: auto; }
+}
+
+
+
+/* SOURCE: v31-dark-aura.css */
+/* BINO SIGNAL v31 – only the Oltin Shahar night design.
+   All glow layers are decorative and cannot capture clicks. */
+:root, html[data-theme="dark"] {
+    color-scheme: dark;
+    --bs31-night: #0c0f18;
+    --bs31-panel: #1b202f;
+    --bs31-gold: #9471d1;
+    --bs31-softgold: rgba(145,108,210, .21);
+}
+html[data-theme="dark"],html[data-theme="dark"] body {background-color:var(--bs31-night);}
+/* Dark mode is the only available mode; the browser must not override controls with light UI. */
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select {
+    color-scheme: dark;
+}
+html[data-theme="dark"] :is(.staff-topbar,.staff-board,.panel-detail,.stat,.form-card,.dispatch-card,
+    .brigade-card,.directory-workspace,.directory-form,.employee-card,.issue-card,.my-report,
+    .admin-employee-card,.admin-employee-details,.auth-form,.first-login-card,.sms-v29) {
+    border-color:rgba(147,112,207,.29);
+}
+html[data-theme="dark"] :is(.staff-content .stat,.staff-board,.form-card,.dispatch-card,
+    .directory-workspace,.employee-card,.issue-card,.my-report,.admin-employee-card,
+    .admin-employee-details,.auth-form,.first-login-card) {
+    box-shadow: 0 10px 35px rgba(0,0,0,.26), 0 0 25px rgba(133,87,212,.07);
+}
+/* A subtle continuous golden shadow BEHIND large panels and cards, not over their text. */
+@keyframes bs31-aura {
+    0%,100% {box-shadow:0 9px 26px rgba(0,0,0,.26),0 0 0 1px rgba(135,97,201,.055),0 0 18px rgba(132,88,207,.09);}
+    50% {box-shadow:0 13px 35px rgba(0,0,0,.34),0 0 0 1px rgba(135,97,201,.15),0 0 33px rgba(137,92,216,.21);}
+}
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme="dark"] :is(.staff-board,.staff-content > .stats > .stat,.staff-intro,
+        .form-card,.dispatch-card,.directory-workspace,.auth-form,.first-login-card,
+        .issue-card,.employee-card,.my-report,.admin-employee-card,.admin-employee-details) {
+        animation: bs31-aura 7s ease-in-out infinite;
+    }
+    html[data-theme="dark"] :is(.staff-board,.dispatch-card,.form-card,.auth-form):nth-of-type(2n) {
+        animation-delay: -3.5s;
+    }
+}
+/* Floating light, aligned to the exact point of interaction on the screen. */
+.bs31-tap-wave {
+    position: fixed;
+    width: 16px;height:16px;
+    left:0;top:0;
+    border:2px solid rgba(189,158,243,.92);
+    border-radius:9999px;
+    background:radial-gradient(circle,rgba(164,121,238,.24),transparent 65%);
+    box-shadow:0 0 22px rgba(142,90,232,.4);
+    pointer-events:none;
+    z-index:99999;
+    transform: translate(-50%, -50%) scale(.2);
+    animation:bs31-tap-pop .55s cubic-bezier(.16,.67,.32,1) forwards;
+}
+@keyframes bs31-tap-pop {
+    0% {opacity: .95;transform:translate(-50%,-50%) scale(.25);}
+    75% {opacity: .55;transform:translate(-50%,-50%) scale(2.65);}
+    100% {opacity: 0;transform:translate(-50%,-50%) scale(3.4);}
+}
+html[data-theme="dark"] :is(button,a,summary,.sidebar-tab,.employee-card,.issue-card,.my-report) {
+    -webkit-tap-highlight-color:rgba(141,97,216,.18);
+}
+html[data-theme="dark"] :is(button,a,summary):focus-visible {
+    outline: 2px solid #b999f0;outline-offset:3px;
+}
+/* Keep status labels semantic (green / red / amber) rather than overwriting with gold. */
+@media (prefers-reduced-motion:reduce){
+    html[data-theme="dark"] :is(.staff-board,.staff-content > .stats > .stat,.staff-intro,
+        .form-card,.dispatch-card,.directory-workspace,.auth-form,.first-login-card,
+        .issue-card,.employee-card,.my-report,.admin-employee-card,.admin-employee-details) {
+        animation:none!important;
+    }
+    .bs31-tap-wave{display:none!important;}
+}
+/* Dark-only hero action: enough contrast on a dark green banner. */
+html[data-theme="dark"] .btn-glass {
+    color:#d4c2f4;
+    background:rgba(152,113,220,.12);
+    border-color:rgba(165,127,231,.42);
+}
+html[data-theme="dark"] .btn-glass:hover {background:rgba(152,113,220,.20);}
+html[data-theme="dark"] .staff-page .subtle,
+html[data-theme="dark"] .staff-page .filter-count {
+    color:#b8becd;
+}
+

@@ -1,0 +1,99 @@
+
+/* SOURCE: map-v41.css */
+/* BINO SIGNAL v41 — map UI in gold night mode. Leaflet controls remain readable. */
+#issues-map,#location-map{border:1px solid #553b82;box-shadow:0 0 0 1px #a57ee850,0 19px 50px #06080cb3;border-radius:19px;min-height:350px;background:#181c28}
+#issues-map{min-height:430px}
+.map-v41-bottom{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin:12px 0;padding:12px 14px;background:#181c28;border:1px solid #4c3c68;border-radius:14px;color:#c7afef;font-size:12px}
+.map-v41-legend{display:flex;gap:12px;flex-wrap:wrap}.map-v41-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.map-v41-legend i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #282d3c}
+.map-v41-new{background:#73b2e6}.map-v41-progress{background:#905fe6}.map-v41-done{background:#3759b4}.map-v41-rejected{background:#e45d66}
+.bino-v41-popup{min-width:150px;color:#22293c}.bino-v41-popup strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere;display:block}.bino-v41-popup p{margin:7px 0 9px;color:#3b4153;font-size:12px;overflow-wrap:anywhere}.bino-v41-popup button{font-size:12px;padding:8px 10px;min-height:35px;width:100%}
+.btn-show-on-map{margin:10px 0 8px;font-size:12px;min-height:34px;padding:7px 12px}
+.issue-card.map-highlight{border-color:#b28fee!important;box-shadow:0 0 0 3px #7b4bcf66,0 15px 35px #04070d7a!important;animation:bino-v41-focus 1.2s ease-out 1}
+@keyframes bino-v41-focus{0%{transform:scale(1)}30%{transform:scale(1.012)}100%{transform:scale(1)}}
+#issues-map .leaflet-popup-content-wrapper,#location-map .leaflet-popup-content-wrapper{border:1px solid #6d4da5}
+#issues-map .leaflet-control-attribution,#location-map .leaflet-control-attribution{font-size:10px;line-height:1.4}
+@media(max-width:600px){#issues-map{min-height:345px}#location-map{min-height:320px}.map-v41-bottom{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.issue-card.map-highlight{animation:none!important}}
+
+/* Staff issue map is loaded on demand and only shows authorized tasks. */
+.staff-v41-location{margin:17px 0 20px;border:1px solid #5d4b7d;border-radius:17px;background:linear-gradient(140deg,#1e2434,#131723);color:#bda0ee;overflow:hidden}
+.staff-v41-location>summary{list-style:none;cursor:pointer;padding:16px 19px;font-weight:850;display:flex;align-items:center;gap:8px;min-height:51px}
+.staff-v41-location>summary::-webkit-details-marker{display:none}.staff-v41-location>summary:after{content:'⌄';margin-left:auto;transition:transform .2s}.staff-v41-location[open]>summary:after{transform:rotate(180deg)}
+.staff-v41-location>summary small{font-weight:500;font-size:11px;color:#a287d1}
+.staff-v41-inner{border-top:1px solid #503e6f;padding:17px}.staff-v41-head{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+#staff-v41-map{height:355px;min-height:355px;border-radius:12px;border:1px solid #684f93;overflow:hidden;background:#212738;color:#bea3ec;position:relative}
+.staff-v41-help{font-size:12px;color:#b5a8cc;margin:9px 0 0}
+@media(max-width:600px){.staff-v41-inner{padding:11px}#staff-v41-map{height:315px;min-height:315px}}
+
+/* v47 — restored map controls without altering the original gold theme. */
+.map-toggle-controls{display:flex;gap:8px;flex-wrap:wrap}
+#issues-map.hidden,#issues-list.hidden{display:none!important}
+.issue-card.map-highlight{outline:3px solid #976ce1;outline-offset:3px;scroll-margin-top:110px}
+.issue-map-focus{margin:10px 0}
+.staff-v41-map-wrap{margin:12px 0 20px;padding:12px;border:1px solid #7d63ab;border-radius:14px}
+.staff-v41-map-wrap summary{cursor:pointer;font-weight:700}
+#staff-v41-map{height:340px;min-height:260px;border-radius:12px;margin-top:10px;z-index:1}
+#staff-v41-counter{font-size:13px;margin:8px 0;color:inherit}
+@media(max-width:650px){#staff-v41-map{height:280px}.map-toggle-controls{width:100%}}
+
+
+
+/* SOURCE: sidebar-collapse-v49.css */
+/* BINO SIGNAL v49: compact, accessible staff navigation accordion. */
+.staff-page .sidebar-section-toggle {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 13px;
+    margin: 0;
+    text-align: left;
+    border: 1px solid #9b7ad347;
+    border-radius: 12px;
+    background: #af89f00c;
+    color: #b393eb;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+.staff-page .sidebar-section-toggle:hover,
+.staff-page .sidebar-section-toggle[aria-expanded="true"] {
+    background: #b393eb18;
+    border-color: #b393eb75;
+}
+.staff-page .sidebar-section-toggle:focus-visible {
+    outline: 3px solid #cdb6f6;
+    outline-offset: 3px;
+}
+.staff-page .sidebar-toggle-chevron {
+    font-size: 23px;
+    line-height: 1;
+    flex: none;
+    transition: transform .2s ease;
+}
+.staff-page .sidebar-section-toggle[aria-expanded="true"] .sidebar-toggle-chevron {
+    transform: rotate(180deg);
+}
+/* Overrides responsive flex/grid rules so the navigation stays hidden until clicked. */
+.staff-page #worker-tabs[hidden] { display: none !important; }
+.staff-page #worker-tabs:not([hidden]) { animation: binoNavEnter .18s ease-out both; }
+@keyframes binoNavEnter {
+    from { opacity: .3; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:730px) {
+    /* Old staff.css hides the subtitle on mobile; our clickable heading must remain visible. */
+    .staff-page .sidebar-section-toggle { display: flex !important; min-height: 44px; }
+    .staff-page .sidebar-navigation:not([hidden]) { padding-top: 5px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .staff-page #worker-tabs:not([hidden]) { animation: none !important; }
+    .staff-page .sidebar-toggle-chevron { transition: none !important; }
+}
+

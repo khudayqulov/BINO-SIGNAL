@@ -174,4 +174,9 @@ document.querySelectorAll('.map-center').forEach(b=>b.addEventListener('click',(
     map.setView(initialCoords,14);map.invalidateSize(true);
 }));
 // The feed refreshes automatically without requiring an ID or secret.
-setInterval(()=>{if(S.page==='track')loadMyIssues();},15000);
+setInterval(()=>{
+          if(!document.hidden && S.page==='track') loadMyIssues();
+        },15000);
+        document.addEventListener('visibilitychange',()=>{
+          if(!document.hidden && S.page==='track') loadMyIssues();
+        });

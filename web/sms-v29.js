@@ -25,6 +25,41 @@
         if(confirmed)setTimeout(()=>{field.value=confirmed;field.readOnly=true;},0);
     });
     window.addEventListener('bino:citizen-changed',refresh);
-    window.addEventListener('pageshow',refresh);
+    // Refresh verification after returning from Telegram.
+    window.addEventListener('pageshow', refresh);
+
+    window.addEventListener('focus', refresh);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            refresh();
+        }
+    });
+
+    // Temporarily check verification after opening Telegram.
+    const botLink = document.querySelector('[data-bino-login-bot]');
+
+    let pollTimer = null;
+
+    botLink?.addEventListener('click', () => {
+        if (pollTimer) clearInterval(pollTimer);
+
+        let attempts = 0;
+
+        pollTimer = setInterval(() => {
+            attempts++;
+
+            if (attempts > 36 || confirmed) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+                return;
+            }
+
+            if (!document.hidden) {
+                refresh();
+            }
+        }, 5000);
+    });
+
     refresh();
 })();

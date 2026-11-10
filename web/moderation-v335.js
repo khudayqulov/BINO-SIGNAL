@@ -1496,7 +1496,17 @@
     }
 
     monitor();
-    setInterval(monitor, 1500);
+    setInterval(() => {
+    if (!document.hidden) {
+        monitor();
+    }
+}, 1500);
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        monitor();
+    }
+});;
 
     window.addEventListener(
       'pagehide',

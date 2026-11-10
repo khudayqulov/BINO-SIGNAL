@@ -236,21 +236,37 @@ async def handle(client, update: dict):
     if contact is not None:
         status = save_contact(uid, uid, contact)
         if status.startswith('✅'):
-            await _send(client, uid, status, {'remove_keyboard': True})
-            await _code(client, uid)
+            await _send(
+                client,
+                uid,
+                status + '\n🔐 Kirish kodini olish uchun pastdagi tugmani bosing.',
+                {
+                    'keyboard': [
+                        [{'text': GET_CODE}]
+                    ],
+                    'resize_keyboard': True,
+                    'is_persistent': True
+                }
+            )
         else:
             await _send(client, uid, status)
         return
     command = str(message.get('text') or '').strip().split('@', 1)[0]
-    if command in ('/start', '/help', '/code'):
-        # Chat-scoped old menus can override a default reset. Refresh on demand.
-        try:
-            await reset_private_chat_menu(client, uid)
-        except (httpx.HTTPError, OSError, RuntimeError, ValueError):
-            pass
+    # Avoid unnecessary Telegram menu reset requests.
     if command in ('/start', '/help'):
         if is_verified(uid):
-            await _code(client, uid)
+            await _send(
+                client,
+                uid,
+                '✅ Telefoningiz tasdiqlangan. Kod olish uchun pastdagi tugmani bosing.',
+                {
+                    'keyboard': [
+                        [{'text': GET_CODE}]
+                    ],
+                    'resize_keyboard': True,
+                    'is_persistent': True
+                }
+            )
         else:
             await _send(client, uid, 'BINO SIGNAL — Zarafshon. Kirish kodi uchun faqat o‘zingizning Telegram kontaktingizni yuboring.',
                         {'keyboard': [[{'text': SHARE_CONTACT, 'request_contact': True}]],

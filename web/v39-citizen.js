@@ -113,6 +113,11 @@
     window.addEventListener('bino:citizen-changed',()=>{clear();refresh(true);});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
     window.addEventListener('hashchange',()=>refresh());
-    setInterval(()=>refresh(),15000);
-    refresh(true);
+    setInterval(()=>{
+          if(!document.hidden) refresh();
+        },15000);
+        document.addEventListener('visibilitychange',()=>{
+          if(!document.hidden) refresh();
+        });
+        refresh(true);
 })();
