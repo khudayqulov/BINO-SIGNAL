@@ -2339,6 +2339,8 @@ def current_staff(request: Request, authorization: Annotated[str | None, Header(
     if staff.must_change_password and request.url.path not in (
             '/api/staff/me', '/api/staff/logout', '/api/staff/change-password'):
         raise HTTPException(403, 'Avval vaqtinchalik parolni o‘zgartiring')
+    # v134: trusted actor attribution bound to the SAME DB transaction.
+    db.info['bino_actor'] = (staff.id, staff.username, staff.role)
     return staff
 
 @app.post('/api/staff/logout')
@@ -4086,6 +4088,9 @@ def approve_public_photo(
             'Avval mavjud surat tasdiqini bekor qiling',
         )
 
+    # v134: mandatory human review of any citizen-uploaded original image.
+    _bino_internal_ops_v134['require_approved_raw_photo'](db, issue)
+
     draft_name, draft_path, content, digest = (
         _bino_checked_photo_draft(issue)
     )
@@ -5186,3 +5191,11 @@ def export_csv(staff: Staff = Depends(current_staff), db: Session = Depends(get_
 # v61-v64 additive city features. Imported after core models/routes to preserve old schema.
 from . import smart_features  # noqa: E402,F401
 from . import analytics_v86  # noqa: E402,F401
+
+
+# BINO_INTERNAL_OPS_V134: register additive models/routes BEFORE FastAPI startup.
+from .internal_ops_v134 import install as _bino_ops_install
+_bino_internal_ops_v134 = _bino_ops_install(
+    app=app, Base=Base, Issue=Issue, Staff=Staff, BrigadeIssue=BrigadeIssue,
+    get_db=get_db, current_staff=current_staff, web_root=WEB, data_root=DATA,
+)
