@@ -3157,6 +3157,8 @@ def brigade_create(data: BrigadeForm, staff: Staff = Depends(current_staff), db:
     db.add(team)
     db.flush()
     db.add_all([BrigadeMember(brigade_id=team.id, staff_id=sid) for sid in ids])
+    _audit_v135_admin(db, staff, 'BRIGADE_CREATED', 'brigade', team.id,
+                      {'leader_id': team.leader_id, 'members': len(ids), 'active': bool(team.active)})
     db.commit()
     return brigade_public(team, db)
 
@@ -3179,6 +3181,8 @@ def brigade_update(brigade_id: int, data: BrigadeForm,
         db.delete(old)
     db.flush()
     db.add_all([BrigadeMember(brigade_id=team.id, staff_id=sid) for sid in ids])
+    _audit_v135_admin(db, staff, 'BRIGADE_UPDATED', 'brigade', team.id,
+                      {'leader_id': team.leader_id, 'members': len(ids), 'active': bool(team.active)})
     db.commit()
     return brigade_public(team, db)
 
@@ -3230,6 +3234,8 @@ def dispatch_create_worker(data: DispatchNewWorker, staff: Staff = Depends(curre
     db.flush()
     db.add(StaffDispatchProfile(staff_id=worker.id, categories_json=json.dumps(categories),
                                 zone=data.zone.strip(), capacity=data.capacity, available=data.available))
+    _audit_v135_admin(db, staff, 'WORKER_CREATED', 'staff', worker.id,
+                      {'capacity': data.capacity, 'available': bool(data.available)})
     db.commit()
     return dispatch_info(worker, db.get(StaffDispatchProfile, worker.id), dispatch_workloads(db))
 
@@ -3267,6 +3273,8 @@ def admin_add_worker(data: AdminNewWorker, request: Request,
         db.flush()
         db.add(StaffDispatchProfile(staff_id=worker.id, categories_json=json.dumps(categories),
                                     zone=data.zone.strip(), capacity=data.capacity, available=data.available))
+        _audit_v135_admin(db, staff, 'WORKER_CREATED', 'staff', worker.id,
+                          {'capacity': data.capacity, 'available': bool(data.available)})
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -3312,6 +3320,9 @@ def dispatch_update_worker(worker_id: int, data: DispatchWorkerSettings,
     profile.zone = data.zone.strip()
     profile.capacity = data.capacity
     profile.available = data.available
+    _audit_v135_admin(db, staff, 'WORKER_DISPATCH_UPDATED', 'staff', worker_id,
+                      {'available': bool(profile.available), 'capacity': profile.capacity,
+                       'category_count': len(categories), 'zone_changed': True})
     db.commit()
     return dispatch_info(target, profile, dispatch_workloads(db))
 
@@ -5199,3 +5210,23 @@ _bino_internal_ops_v134 = _bino_ops_install(
     app=app, Base=Base, Issue=Issue, Staff=Staff, BrigadeIssue=BrigadeIssue,
     get_db=get_db, current_staff=current_staff, web_root=WEB, data_root=DATA,
 )
+
+
+# BINO_INTERNAL_TEAMS_V135: additive staff/brigade coordination and approvals.
+from .internal_teams_v135 import install as _bino_teams_install
+_bino_internal_teams_v135 = _bino_teams_install(
+    app=app, Base=Base, Staff=Staff, StaffDispatchProfile=StaffDispatchProfile,
+    Brigade=Brigade, BrigadeMember=BrigadeMember,
+    Audit=_bino_internal_ops_v134['Audit'], get_db=get_db, current_staff=current_staff,
+    dispatch_worker_list=dispatch_worker_list, check_rate=check_rate, web_root=WEB,
+)
+
+
+def _audit_v135_admin(db: Session, staff: Staff, action: str, target_type: str,
+                      target_id: int, changes: dict):
+    """Write metadata-only admin audit event in the same DB transaction."""
+    db.add(_bino_internal_ops_v134['Audit'](
+        actor_id=staff.id, actor_name=staff.username[:100], action=action,
+        target_type=target_type, target_id=target_id,
+        details_json=json.dumps(changes, ensure_ascii=False, sort_keys=True),
+    ))
