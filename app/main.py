@@ -3212,6 +3212,9 @@ def brigade_assign(data: BrigadeAssign, staff: Staff = Depends(current_staff), d
                       message='Vazifa ' + team.name + ' brigadasiga biriktirildi'))
     queue_staff_notification(db, issue, members)
     queue_citizen_notification(db, issue, '👷 Murojaatingiz brigadaga biriktirildi', 'assigned')
+    _audit_v135_admin(db, staff, 'DISPATCH_BRIGADE_ASSIGNED', 'issue', issue.id,
+                      {'brigade_id': team.id, 'leader_id': team.leader_id,
+                       'worker_count': len(members)})
     db.commit()
     return {'ok': True, 'issue_id': issue.id, 'brigade_id': team.id, 'status': issue.status}
 
@@ -3351,6 +3354,8 @@ def dispatch_assign(data: DispatchAssign, staff: Staff = Depends(current_staff),
                       actor='admin', message='Vazifa mas’ul xodimga biriktirildi'))
     queue_staff_notification(db, issue, [worker.id])
     queue_citizen_notification(db, issue, '👷 Murojaatingiz mas’ul ijrochiga biriktirildi', 'assigned')
+    _audit_v135_admin(db, staff, 'DISPATCH_WORKER_ASSIGNED', 'issue', issue.id,
+                      {'worker_id': worker.id})
     db.commit()
     return {'ok': True, 'issue_id': issue.id, 'worker_id': worker.id, 'status': issue.status}
 
@@ -4762,6 +4767,7 @@ async def update_issue(issue_id: int, patch: ChangeIssue, staff: Staff = Depends
     if issue.status in CLOSED_STATUSES and (patch.status is not None or patch.assigned_to is not None):
         raise HTTPException(409, 'Yopilgan murojaat holatini bu oynadan o‘zgartirib bo‘lmaydi')
     previous_assignee = issue.assigned_to
+    previous_status = issue.status
     if patch.assigned_to is not None:
         if db.get(BrigadeIssue, issue.id):
             raise HTTPException(409, 'Brigadaga biriktirilgan vazifaning ijrochisini alohida almashtirib bo‘lmaydi')
@@ -4801,6 +4807,13 @@ async def update_issue(issue_id: int, patch: ChangeIssue, staff: Staff = Depends
         queue_citizen_notification(db, issue, caption)
     if issue.status == 'PENDING_REVIEW':
         queue_admin_alert(db, issue, f'🔄 {issue.code}: {issue.status} ({staff.username})')
+    if staff.role == 'admin' and (previous_status != issue.status or
+                                   previous_assignee != issue.assigned_to or patch.note.strip()):
+        _audit_v135_admin(db, staff, 'ISSUE_ADMIN_EDIT', 'issue', issue.id,
+                          {'previous_status': previous_status, 'status': issue.status,
+                           'previous_assignee': previous_assignee,
+                           'assigned_to': issue.assigned_to,
+                           'note_changed': bool(patch.note.strip())})
     db.commit()
     return staff_issue(issue, db)
 
@@ -5230,3 +5243,14 @@ def _audit_v135_admin(db: Session, staff: Staff, action: str, target_type: str,
         target_type=target_type, target_id=target_id,
         details_json=json.dumps(changes, ensure_ascii=False, sort_keys=True),
     ))
+
+
+# BINO_INTERNAL_DISPATCH_V136: dispatch visibility, private staff inbox and audit.
+# This module reuses v134 audit and the existing transactional notification outbox.
+from .internal_dispatch_v136 import install as _bino_dispatch_install
+_bino_internal_dispatch_v136 = _bino_dispatch_install(
+    app=app, Issue=Issue, StaffNotification=StaffNotification,
+    Audit=_bino_internal_ops_v134['Audit'], get_db=get_db,
+    current_staff=current_staff, accessible_worker_issues=accessible_worker_issues,
+    check_rate=check_rate, closed_statuses=CLOSED_STATUSES, web_root=WEB,
+)
