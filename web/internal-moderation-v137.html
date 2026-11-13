@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>BINO SIGNAL · Moderatsiya v137</title>
+<link rel="stylesheet" href="/static/internal-teams-v135.css?v=135">
+<link rel="stylesheet" href="/static/internal-moderation-v137.css?v=137">
+<script defer src="/static/internal-moderation-v137.js?v=137"></script>
+</head><body><main class="page">
+<header><div><small>✦ BINO SIGNAL · INTERNAL SYSTEMS v137</small><h1>Surat moderatsiyasi va xatolar nazorati</h1>
+<p>Faqat Admin · suratlarni tasdiqlash ommaga nashr etish emas</p></div>
+<nav><a href="/staff" class="btn ghost">← Xodimlar portali</a><a href="/staff/ops" class="btn ghost">Monitoring</a><button id="refresh" class="btn" type="button">Yangilash</button></nav>
+</header>
+<p id="notice" class="notice" role="status" aria-live="polite">Sessiya tekshirilmoqda…</p>
+<div id="app" hidden>
+<section class="metric-row" id="summary" aria-label="Ko‘rsatkichlar"></section>
+<section class="panel"><h2>Fuqaro suratlari</h2><p class="hint">Himoyalangan asl surat faqat Admin so‘rovi orqali yuklanadi. Tasdiq statusi faqat suratning ayni versiyasi uchun amal qiladi.</p>
+<div class="actions"><label for="photo-status">Holat</label><select id="photo-status"><option value="PENDING">Ko‘rib chiqilmagan</option><option value="APPROVED">Tasdiqlangan</option><option value="REJECTED">Rad etilgan</option><option value="ALL">Barchasi</option></select><button id="photo-filter" type="button" class="btn ghost">Filtrlash</button></div>
+<div id="photos" class="photo-grid"></div>
+<div class="actions"><button id="photos-next" type="button" class="btn ghost" hidden>Yana suratlar</button></div>
+</section>
+<section class="panel"><h2>Server xatolari</h2><p class="hint">Faqat 5xx va ushlanmagan xatolar metama’lumotlari. IP, URL, telefon, surat, matn, token va so‘rov tarkibi yozilmaydi. 401/403 oddiy rad javoblari bu ro‘yxatga tushmaydi.</p>
+<label class="inline"><input id="only-open" type="checkbox"> Faqat tekshirilmagan xatolar</label>
+<div class="scroll"><table><thead><tr><th>Vaqt (UTC)</th><th>Xato turi</th><th>HTTP</th><th>Metod</th><th>Holat</th><th>Harakat</th></tr></thead><tbody id="errors"></tbody></table></div>
+<div class="actions"><button id="errors-next" type="button" class="btn ghost" hidden>Yana xatolar</button></div>
+</section>
+<p class="hint">Bu panel xatolarni avtomatik tuzatmaydi. Sentry yuborish alohida sozlanadi; sozlanmagan bo‘lsa server jurnali va shu ichki jadval ishlaydi.</p>
+</div></main></body></html>

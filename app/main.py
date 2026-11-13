@@ -5254,3 +5254,13 @@ _bino_internal_dispatch_v136 = _bino_dispatch_install(
     current_staff=current_staff, accessible_worker_issues=accessible_worker_issues,
     check_rate=check_rate, closed_statuses=CLOSED_STATUSES, web_root=WEB,
 )
+
+# BINO_INTERNAL_MODERATION_V137: version-safe photos and PII-free 5xx monitoring.
+from .internal_moderation_v137 import install as _bino_moderation_install
+_bino_internal_moderation_v137 = _bino_moderation_install(
+    app=app, Base=Base, Issue=Issue,
+    PhotoReview=_bino_internal_ops_v134['PhotoReview'],
+    Audit=_bino_internal_ops_v134['Audit'], get_db=get_db,
+    SessionLocal=SessionLocal, current_staff=current_staff,
+    check_rate=check_rate, web_root=WEB,
+)
