@@ -5273,3 +5273,12 @@ _bino_ads_v138 = _bino_ads_install(
     get_db=get_db, hash_password=hash_password, check_rate=check_rate,
     web_root=WEB, data_root=DATA,
 )
+
+# BINO_CITIZEN_ADS_V139: public ad gallery + separate consent-based browser push.
+# Register models before startup creates additional tables; no issue/staff schema changes.
+from .ads_public_v139 import install as _bino_ads_public_install
+_bino_ads_public_v139 = _bino_ads_public_install(
+    app=app, Base=Base, Campaign=_bino_ads_v138['Campaign'], Staff=Staff,
+    get_db=get_db, require_ads_admin=_bino_ads_v138['require_ads_admin'],
+    check_rate=check_rate, today=tashkent_today, web_root=WEB,
+)
