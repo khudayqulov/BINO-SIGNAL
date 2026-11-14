@@ -5264,3 +5264,12 @@ _bino_internal_moderation_v137 = _bino_moderation_install(
     SessionLocal=SessionLocal, current_staff=current_staff,
     check_rate=check_rate, web_root=WEB,
 )
+
+# BINO_LOCAL_ADS_V138: isolated advertising role, database tables and routes.
+# Imported before startup so Base.metadata.create_all includes the new tables.
+from .ads_v138 import install as _bino_ads_install
+_bino_ads_v138 = _bino_ads_install(
+    app=app, Base=Base, Staff=Staff, StaffToken=StaffToken,
+    get_db=get_db, hash_password=hash_password, check_rate=check_rate,
+    web_root=WEB, data_root=DATA,
+)
