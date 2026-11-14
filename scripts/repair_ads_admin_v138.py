@@ -86,6 +86,30 @@ def main():
         )
         if not verified:
             raise SystemExit('Tekshiruv muvaffaqiyatsiz: akkauntni ko‘rib chiqing.')
+    # A local in-process HTTP call verifies the REAL FastAPI login path,
+    # using the same demo database; it never calls the live AWS server.
+    from fastapi.testclient import TestClient
+    with TestClient(__import__('app.main', fromlist=['app']).app) as client:
+        result = client.post(
+            '/api/ads/admin/login',
+            json={'username': username, 'password': password},
+        )
+        if result.status_code != 200:
+            raise SystemExit(
+                f'FAIL: lokal login API HTTP {result.status_code}. '
+                'Parolni brauzerda qayta-qayta sinamang.'
+            )
+        body = result.json()
+        if body.get('role') != 'ads_admin' or not body.get('token'):
+            raise SystemExit('FAIL: reklama admin sessiyasi noto‘g‘ri.')
+        # The diagnostic token should not remain valid after the check.
+        response = client.post(
+            '/api/ads/admin/logout',
+            headers={'X-Bino-Ads-Token': body['token']},
+        )
+        if response.status_code != 200:
+            raise SystemExit('FAIL: demo sessiyani yakunlab bo‘lmadi.')
+    print('PASS: FastAPI login endpoint HTTP 200, ads_admin role; test sessiya yopildi.')
     print('PASS: akkaunt demo bazada yaratildi/yangi parol tasdiqlandi.')
     print('Login:', username)
     print('Parol ko‘rsatilmaydi. Lokal Uvicorn serverini qayta ishga tushiring.')
