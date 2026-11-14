@@ -450,4 +450,5 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
                                 headers={'Cache-Control': 'no-store'})
 
     return {'Advertiser': AdsAdvertiser, 'Campaign': AdsCampaign,
-            'Payment': AdsPayment, 'Expense': AdsExpense, 'Audit': AdsAudit}
+            'Payment': AdsPayment, 'Expense': AdsExpense, 'Audit': AdsAudit,
+            'require_ads_admin': ads_admin}
