@@ -13,21 +13,21 @@ import io
 import ipaddress
 import re
 import secrets
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import Depends, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text, func, select
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Integer, String, Text, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 def _today() -> date:
-    return datetime.now(ZoneInfo('Asia/Tashkent')).date()
+    try:\n        return datetime.now(ZoneInfo('Asia/Tashkent')).date()\n    except ZoneInfoNotFoundError:\n        return datetime.now(timezone(timedelta(hours=5))).date()
 
 
 def _now() -> datetime:
@@ -39,7 +39,7 @@ def _safe_link(value: str) -> str:
     parsed = urlsplit(value)
     if len(value) > 500 or parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
         raise ValueError("Faqat haqiqiy HTTPS reklama havolasi qabul qilinadi")
-    if parsed.port not in (None, 443):
+    try:\n        port = parsed.port\n    except ValueError:\n        raise ValueError('Noto‘g‘ri HTTPS port')\n    if port not in (None, 443):
         raise ValueError("Noodatiy portdagi havolalar qabul qilinmaydi")
     try:
         ipaddress.ip_address(parsed.hostname)
@@ -47,7 +47,7 @@ def _safe_link(value: str) -> str:
         pass
     else:
         raise ValueError("IP manzilga olib boruvchi reklama havolasi qabul qilinmaydi")
-    if '.' not in parsed.hostname or any(ch.isspace() for ch in value):
+    if '.' not in parsed.hostname or parsed.hostname.lower().endswith(('.local', '.internal', '.localhost')) or any(ch.isspace() for ch in value):
         raise ValueError("Noto‘g‘ri domen")
     return value
 
@@ -147,7 +147,7 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
         description: Mapped[str] = mapped_column(String(280), default='')
         target_url: Mapped[str] = mapped_column(String(500))
         image_url: Mapped[str] = mapped_column(String(100), default='')
-        price_som: Mapped[int] = mapped_column(Integer, default=0)
+        price_som: Mapped[int] = mapped_column(BigInteger, default=0)
         start_date: Mapped[date] = mapped_column(Date)
         end_date: Mapped[date] = mapped_column(Date)
         status: Mapped[str] = mapped_column(String(15), default='draft', index=True)
@@ -159,7 +159,7 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
         __tablename__ = 'ads_payments_v138'
         id: Mapped[int] = mapped_column(primary_key=True)
         campaign_id: Mapped[int] = mapped_column(ForeignKey('ads_campaigns_v138.id'), index=True)
-        amount_som: Mapped[int] = mapped_column(Integer)
+        amount_som: Mapped[int] = mapped_column(BigInteger)
         method: Mapped[str] = mapped_column(String(40), default='bank')
         note: Mapped[str] = mapped_column(String(250), default='')
         created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
@@ -168,7 +168,7 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
     class AdsExpense(Base):
         __tablename__ = 'ads_expenses_v138'
         id: Mapped[int] = mapped_column(primary_key=True)
-        amount_som: Mapped[int] = mapped_column(Integer)
+        amount_som: Mapped[int] = mapped_column(BigInteger)
         category: Mapped[str] = mapped_column(String(60), default='other')
         note: Mapped[str] = mapped_column(String(250), default='')
         created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
