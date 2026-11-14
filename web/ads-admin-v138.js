@@ -277,6 +277,28 @@
         } finally { select.disabled = false; }
       });
       controls.append(select);
+      if (stage === 'live') {
+        const sendPush = make('button', 'record-action', '🔔 Push xabar yuborish');
+        sendPush.type = 'button';
+        sendPush.title = 'Bu reklama uchun rozilik bergan fuqarolarga bir marta xabar yuborish';
+        sendPush.addEventListener('click', async () => {
+          if (!window.confirm('“' + c.title +
+            '” reklamasi haqida bildirishnomani rozilik bergan qurilmalarga yuborishni tasdiqlaysizmi? ' +
+            'Bitta kampaniya uchun bu amal faqat bir marta bajariladi.')) return;
+          sendPush.disabled = true;
+          try {
+            const result = await api('/api/ads/admin/push/announce/' + c.id, {
+              method: 'POST',
+            });
+            notice('Push yuborish navbatiga ' + result.queued + ' ta obuna qo‘shildi. ' +
+              'Yetkazish uchun push xizmati ishlashi kerak.', 'success');
+          } catch (error) {
+            notice(error.message, 'error');
+            sendPush.disabled = false;
+          }
+        });
+        controls.append(sendPush);
+      }
       footer.append(controls);
       block.append(footer);
       row.append(block);
