@@ -47,3 +47,21 @@ Skriptni AWS serverda tasodifan ishga tushirmang. Sizning `DATABASE_URL` qaysi b
 
 ## Deploy
 Hozircha **DEPLOY QILMANG**. Avval barcha CI/testlar va staging browser sinovlari PASS bo‘lsin. So‘ng DB backup, monitoring va rollback bilan alohida reja tuzing.
+
+## Lokal login 429 yoki login/parol mos kelmasa
+`429` — noto‘g‘ri kirish urinishlari sababli 5 daqiqalik autentifikatsiya limiti. 
+Birinchi navbatda demo akkaunti aynan Uvicorn ishga tushgan bir xil SQLite bazada borligini tasdiqlash kerak.
+
+1. Lokal server terminalida `Ctrl+C` bilan Uvicorn'ni to‘xtating.
+2. **Git Bash**, loyiha ildizi:
+```bash
+APP_ENV=development DATABASE_URL='sqlite:///./data/ads_v138_demo.sqlite' python -m scripts.repair_ads_admin_v138
+```
+Login: `admin_ads` (yoki o‘zingiz tanlagan); 16+ belgili yangi parolni 2 marta yashirin kiriting. Natijada `PASS` chiqadi.
+3. Xuddi shu lokal SQLite bazasi bilan Uvicorn ishga tushiring:
+```bash
+APP_ENV=development DATABASE_URL='sqlite:///./data/ads_v138_demo.sqlite' python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
+```
+4. `http://127.0.0.1:8010/ads-admin` ni qayta ochib login qiling.
+
+Ushbu repair skripti **faqat** `APP_ENV=development` va demo `DATABASE_URL` bilan ishlaydi: serverdagi PostgreSQL akkauntlarga ta’sir qilmaydi. Agar yangi parol qo‘yilsa, oldingi demo sessiyalar bekor qilinadi. Hech qachon parolni chatga yoki Git’ga yubormang.
