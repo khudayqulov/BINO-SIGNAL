@@ -1,5 +1,6 @@
 (()=>{'use strict';
 let token=sessionStorage.getItem('bino_ads_v138_token')||'';
+let loginCooldownUntil=0;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('uz-UZ').format(Number(n||0))+' so‘m';
 const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text==null?'':String(text);if(cls)el.className=cls;return el};
@@ -9,7 +10,17 @@ async function api(path,opts={}){
  if(opts.body && !(opts.body instanceof FormData))headers['Content-Type']='application/json';
  const r=await fetch(path,{...opts,headers,cache:'no-store'});
  if(r.status===401||r.status===403){if(path!=='/api/ads/admin/login'){token='';sessionStorage.removeItem('bino_ads_v138_token');loginView();}}
- if(!r.ok){let msg='HTTP '+r.status;try{msg=(await r.json()).detail||msg}catch{}throw Error(typeof msg==='string'?msg:JSON.stringify(msg))}
+ if(!r.ok){
+   let msg='HTTP '+r.status;
+   try{msg=(await r.json()).detail||msg}catch{}
+   if(r.status===429 && path==='/api/ads/admin/login'){
+     const headerSeconds=Number(r.headers.get('Retry-After'));
+     const seconds=Number.isFinite(headerSeconds)&&headerSeconds>0?Math.ceil(headerSeconds):60;
+     loginCooldownUntil=Date.now()+seconds*1000;
+     msg='Kirish urinishlari limiti tugadi. '+seconds+' soniyadan keyin qayta urinib ko‘ring.';
+   }
+   throw Error(typeof msg==='string'?msg:JSON.stringify(msg));
+ }
  return r.headers.get('content-type')?.includes('json')?r.json():r;
 }
 function loginView(){const yes=!!token;$('login-panel').hidden=yes;$('workspace').hidden=!yes;$('logout').hidden=!yes}
@@ -34,7 +45,25 @@ async function refresh(){
   $('expense-list').replaceChildren(...(e.length?e.map(x=>{const el=node('div',null,'record');el.append(record(money(x.amount_som),x.category+' · '+x.note));return el}):[node('p','Xarajatlar yo‘q')]));
  }catch(e){notice(e.message)}
 }
-$('login-form').addEventListener('submit',async ev=>{ev.preventDefault();try{const r=await api('/api/ads/admin/login',{method:'POST',body:JSON.stringify(payload(ev.currentTarget))});token=r.token;sessionStorage.setItem('bino_ads_v138_token',token);ev.currentTarget.reset();loginView();notice('Xush kelibsiz');await refresh()}catch(e){notice(e.message)}});
+$('login-form').addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ if(Date.now()<loginCooldownUntil){
+   notice('Kirish vaqtincha cheklangan. '+Math.ceil((loginCooldownUntil-Date.now())/1000)+' soniyadan keyin urinib ko‘ring.');
+   return;
+ }
+ const button=ev.currentTarget.querySelector('button');
+ button.disabled=true;
+ try{
+   const r=await api('/api/ads/admin/login',{method:'POST',body:JSON.stringify(payload(ev.currentTarget))});
+   token=r.token;
+   sessionStorage.setItem('bino_ads_v138_token',token);
+   ev.currentTarget.reset();
+   loginView();
+   notice('Xush kelibsiz');
+   await refresh();
+ }catch(e){notice(e.message)}
+ finally{button.disabled=false}
+});
 $('logout').addEventListener('click',async()=>{try{await api('/api/ads/admin/logout',{method:'POST'})}catch{}token='';sessionStorage.removeItem('bino_ads_v138_token');loginView();notice('Chiqildi')});
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('selected',x===btn));document.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==btn.dataset.tab)}));
 $('business-form').addEventListener('submit',ev=>{ev.preventDefault();submit(ev.currentTarget,'/api/ads/admin/advertisers',refresh)});
