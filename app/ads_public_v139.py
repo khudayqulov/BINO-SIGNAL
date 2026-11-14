@@ -159,7 +159,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
 
     @app.post('/api/ads/admin/push/announce/{campaign_id}')
     def send_ad_announcement(campaign_id: int, request: Request,
-                             staff: Staff = Depends(require_ads_admin),
+                             staff = Depends(require_ads_admin),
                              db: Session = Depends(get_db)):
         check_rate(request, 'ads_v139_admin_announce', 6, 3600)
         if not is_push_configured():
@@ -191,7 +191,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
                 'detail': 'Reklama xabari rozilik bergan qurilmalarga navbatga qo‘yildi'}
 
     @app.get('/api/ads/admin/push/status')
-    def ad_push_status(staff: Staff = Depends(require_ads_admin),
+    def ad_push_status(staff = Depends(require_ads_admin),
                        db: Session = Depends(get_db)):
         waiting = db.scalar(select(func.count(AdPushDelivery.id)).where(
             AdPushDelivery.sent_at.is_(None),
