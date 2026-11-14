@@ -1,6 +1,6 @@
 (()=>{'use strict';
 let token=sessionStorage.getItem('bino_ads_v138_token')||'';
-let loginCooldownUntil=Number(sessionStorage.getItem('bino_ads_v138_cooldown')||0);
+let loginCooldownUntil=0;
 function cooldownDisplay(){
  const left=Math.max(0,Math.ceil((loginCooldownUntil-Date.now())/1000));
  const button=$('login-form').querySelector('button');
@@ -9,7 +9,6 @@ function cooldownDisplay(){
    notice('Kirish vaqtincha cheklangan: '+left+' soniya qoldi.');
  }else if(button.disabled && $('workspace').hidden){
    button.disabled=false;
-   sessionStorage.removeItem('bino_ads_v138_cooldown');
    notice('Cheklov muddati tugadi. Parolni tekshirib, bir marta kiring.');
  }
 }
@@ -29,7 +28,6 @@ async function api(path,opts={}){
      const headerSeconds=Number(r.headers.get('Retry-After'));
      const seconds=Number.isFinite(headerSeconds)&&headerSeconds>0?Math.ceil(headerSeconds):60;
      loginCooldownUntil=Date.now()+seconds*1000;
-     sessionStorage.setItem('bino_ads_v138_cooldown',String(loginCooldownUntil));
      msg='Kirish urinishlari limiti tugadi. '+seconds+' soniyadan keyin qayta urinib ko‘ring.';
    }
    throw Error(typeof msg==='string'?msg:JSON.stringify(msg));
