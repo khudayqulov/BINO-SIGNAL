@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>BINO SIGNAL · Dispatch v136</title>
+<link rel="stylesheet" href="/static/internal-teams-v135.css?v=135">
+<link rel="stylesheet" href="/static/internal-dispatch-v136.css?v=136">
+<script defer src="/static/internal-dispatch-v136.js?v=136"></script>
+</head><body><main class="page">
+<header><div><small>✦ BINO SIGNAL · INTERNAL SYSTEMS v136</small><h1>Dispatch va bildirishnomalar</h1><p>Yuklama kuzatuvi, xodim xabarlari va audit · faqat xodimlar</p></div>
+<nav><a class="btn ghost" href="/staff">← Xodimlar portali</a><a class="btn ghost" href="/staff/teams">Jamoalar</a><button id="refresh" type="button" class="btn">↻ Yangilash</button></nav></header>
+<p class="notice" id="notice" role="status" aria-live="polite">Sessiya tekshirilmoqda…</p>
+<div id="app" hidden>
+<section id="admin-view" hidden>
+ <section class="metric-row" id="summary" aria-label="Dispatch ko‘rsatkichlari"></section>
+ <article class="panel"><h2>Dispatch harakatlari tarixi</h2><p class="hint">Audit yozuvlari tranzaksiyada saqlanadi. Bu sahifa haqiqiy fuqarolar telefonlari, manzillari yoki tokenlarni ko‘rsatmaydi.</p>
+ <div class="scroll"><table><thead><tr><th>Vaqt</th><th>Xodim ID</th><th>Harakat</th><th>Obyekt</th><th>Metadata</th></tr></thead><tbody id="events"></tbody></table></div>
+ <div class="actions"><button id="older-events" class="btn ghost" type="button">Oldingi yozuvlar</button></div></article>
+ <article class="panel"><h2>Yetkazish tizimi</h2><p class="hint">Telegram yetkazilishi va xodimning saytdagi xabarni o‘qigani ikki mustaqil holat. Xabarni qayta yuborish bu oynada mavjud emas.</p><p id="delivery-info"></p></article>
+</section>
+<section id="worker-view" hidden>
+ <article class="panel"><h2>Mening vazifa xabarlarim</h2><p class="hint">Faqat sizga hozir biriktirilgan faol vazifalar ko‘rinadi. «O‘qildi» Telegramga yetkazilganini anglatmaydi.</p><div id="inbox" class="cards"></div><div class="actions"><button id="older-inbox" type="button" class="btn ghost">Oldingi xabarlar</button></div></article>
+</section>
+<footer>Maxfiy xodim tokeni faqat ushbu tabning sessiyasidan olinadi; URL ga qo‘shilmaydi.</footer>
+</div></main></body></html>

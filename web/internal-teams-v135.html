@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>BINO SIGNAL · Jamoalar v135</title>
+<link rel="stylesheet" href="/static/internal-teams-v135.css?v=135">
+<script defer src="/static/internal-teams-v135.js?v=135"></script></head>
+<body><main class="page">
+<header><div><small>✦ BINO SIGNAL · INTERNAL SYSTEMS v135</small><h1>Jamoalar va ishga tayyorlik</h1><p>Xodimlar, brigadalar va navbatchilik so‘rovlari · faqat avtorizatsiyalangan xodimlar</p></div>
+<nav><a class="btn ghost" href="/staff">← Xodimlar portali</a><button type="button" id="refresh" class="btn">↻ Yangilash</button></nav></header>
+<p class="notice" id="notice" role="status" aria-live="polite">Sessiya tekshirilmoqda…</p>
+<div id="app" hidden>
+<section id="summary" class="metric-row" aria-label="Jamoa ko‘rsatkichlari"></section>
+<section id="admin-view" hidden>
+<div class="two-col">
+<article class="panel"><h2>Tasdiqlashni kutayotgan so‘rovlar</h2><p class="hint">Ijrochi o‘z ishga tayyorlik holatini bevosita o‘zgartira olmaydi — admin tasdiqlaydi.</p><div id="requests" class="cards"></div></article>
+<article class="panel"><h2>Brigadalar holati</h2><p class="hint">Tarkibdagi nomuvofiqliklar yoki nofaol a’zolar haqida ogohlantirish.</p><div id="brigades" class="cards"></div></article>
+</div>
+<article class="panel"><h2>Ijrochilar yuklamasi</h2><div class="scroll"><table><thead><tr><th>Xodim</th><th>Hudud</th><th>Vazifalar</th><th>Sig‘im</th><th>Tayyor</th><th>Holat</th></tr></thead><tbody id="workers"></tbody></table></div></article>
+</section>
+<section id="worker-view" hidden>
+<div class="two-col">
+<article class="panel"><h2>Mening navbatchiligim</h2><div id="my-status" class="cards"></div><form id="availability-form"><label for="desired">So‘ralayotgan holat</label><select id="desired"><option value="false">Ishga vaqtincha tayyor emasman</option><option value="true">Ishga tayyorman</option></select><label for="reason">Sabab</label><select id="reason"><option value="shift_start">Smena boshlanishi</option><option value="shift_end">Smena tugashi</option><option value="break">Tanaffus</option><option value="other">Boshqa</option></select><button class="btn" type="submit">Admin tasdig‘iga yuborish</button></form></article>
+<article class="panel"><h2>Mening brigadalarim</h2><div id="my-brigades" class="cards"></div></article>
+</div>
+</section>
+<footer>Shaxsiy telefonlar, fuqaro manzillari, tracking kalitlari va parollar bu sahifada ko‘rsatilmaydi. <a href="/staff">Xodimlar paneliga qaytish</a></footer>
+</div></main></body></html>

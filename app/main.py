@@ -3157,6 +3157,8 @@ def brigade_create(data: BrigadeForm, staff: Staff = Depends(current_staff), db:
     db.add(team)
     db.flush()
     db.add_all([BrigadeMember(brigade_id=team.id, staff_id=sid) for sid in ids])
+    _audit_v135_admin(db, staff, 'BRIGADE_CREATED', 'brigade', team.id,
+                      {'leader_id': team.leader_id, 'members': len(ids), 'active': bool(team.active)})
     db.commit()
     return brigade_public(team, db)
 
@@ -3179,6 +3181,8 @@ def brigade_update(brigade_id: int, data: BrigadeForm,
         db.delete(old)
     db.flush()
     db.add_all([BrigadeMember(brigade_id=team.id, staff_id=sid) for sid in ids])
+    _audit_v135_admin(db, staff, 'BRIGADE_UPDATED', 'brigade', team.id,
+                      {'leader_id': team.leader_id, 'members': len(ids), 'active': bool(team.active)})
     db.commit()
     return brigade_public(team, db)
 
@@ -3208,6 +3212,9 @@ def brigade_assign(data: BrigadeAssign, staff: Staff = Depends(current_staff), d
                       message='Vazifa ' + team.name + ' brigadasiga biriktirildi'))
     queue_staff_notification(db, issue, members)
     queue_citizen_notification(db, issue, '👷 Murojaatingiz brigadaga biriktirildi', 'assigned')
+    _audit_v135_admin(db, staff, 'DISPATCH_BRIGADE_ASSIGNED', 'issue', issue.id,
+                      {'brigade_id': team.id, 'leader_id': team.leader_id,
+                       'worker_count': len(members)})
     db.commit()
     return {'ok': True, 'issue_id': issue.id, 'brigade_id': team.id, 'status': issue.status}
 
@@ -3230,6 +3237,8 @@ def dispatch_create_worker(data: DispatchNewWorker, staff: Staff = Depends(curre
     db.flush()
     db.add(StaffDispatchProfile(staff_id=worker.id, categories_json=json.dumps(categories),
                                 zone=data.zone.strip(), capacity=data.capacity, available=data.available))
+    _audit_v135_admin(db, staff, 'WORKER_CREATED', 'staff', worker.id,
+                      {'capacity': data.capacity, 'available': bool(data.available)})
     db.commit()
     return dispatch_info(worker, db.get(StaffDispatchProfile, worker.id), dispatch_workloads(db))
 
@@ -3267,6 +3276,8 @@ def admin_add_worker(data: AdminNewWorker, request: Request,
         db.flush()
         db.add(StaffDispatchProfile(staff_id=worker.id, categories_json=json.dumps(categories),
                                     zone=data.zone.strip(), capacity=data.capacity, available=data.available))
+        _audit_v135_admin(db, staff, 'WORKER_CREATED', 'staff', worker.id,
+                          {'capacity': data.capacity, 'available': bool(data.available)})
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -3312,6 +3323,9 @@ def dispatch_update_worker(worker_id: int, data: DispatchWorkerSettings,
     profile.zone = data.zone.strip()
     profile.capacity = data.capacity
     profile.available = data.available
+    _audit_v135_admin(db, staff, 'WORKER_DISPATCH_UPDATED', 'staff', worker_id,
+                      {'available': bool(profile.available), 'capacity': profile.capacity,
+                       'category_count': len(categories), 'zone_changed': True})
     db.commit()
     return dispatch_info(target, profile, dispatch_workloads(db))
 
@@ -3340,6 +3354,8 @@ def dispatch_assign(data: DispatchAssign, staff: Staff = Depends(current_staff),
                       actor='admin', message='Vazifa mas’ul xodimga biriktirildi'))
     queue_staff_notification(db, issue, [worker.id])
     queue_citizen_notification(db, issue, '👷 Murojaatingiz mas’ul ijrochiga biriktirildi', 'assigned')
+    _audit_v135_admin(db, staff, 'DISPATCH_WORKER_ASSIGNED', 'issue', issue.id,
+                      {'worker_id': worker.id})
     db.commit()
     return {'ok': True, 'issue_id': issue.id, 'worker_id': worker.id, 'status': issue.status}
 
@@ -4751,6 +4767,7 @@ async def update_issue(issue_id: int, patch: ChangeIssue, staff: Staff = Depends
     if issue.status in CLOSED_STATUSES and (patch.status is not None or patch.assigned_to is not None):
         raise HTTPException(409, 'Yopilgan murojaat holatini bu oynadan o‘zgartirib bo‘lmaydi')
     previous_assignee = issue.assigned_to
+    previous_status = issue.status
     if patch.assigned_to is not None:
         if db.get(BrigadeIssue, issue.id):
             raise HTTPException(409, 'Brigadaga biriktirilgan vazifaning ijrochisini alohida almashtirib bo‘lmaydi')
@@ -4790,6 +4807,13 @@ async def update_issue(issue_id: int, patch: ChangeIssue, staff: Staff = Depends
         queue_citizen_notification(db, issue, caption)
     if issue.status == 'PENDING_REVIEW':
         queue_admin_alert(db, issue, f'🔄 {issue.code}: {issue.status} ({staff.username})')
+    if staff.role == 'admin' and (previous_status != issue.status or
+                                   previous_assignee != issue.assigned_to or patch.note.strip()):
+        _audit_v135_admin(db, staff, 'ISSUE_ADMIN_EDIT', 'issue', issue.id,
+                          {'previous_status': previous_status, 'status': issue.status,
+                           'previous_assignee': previous_assignee,
+                           'assigned_to': issue.assigned_to,
+                           'note_changed': bool(patch.note.strip())})
     db.commit()
     return staff_issue(issue, db)
 
@@ -5198,4 +5222,63 @@ from .internal_ops_v134 import install as _bino_ops_install
 _bino_internal_ops_v134 = _bino_ops_install(
     app=app, Base=Base, Issue=Issue, Staff=Staff, BrigadeIssue=BrigadeIssue,
     get_db=get_db, current_staff=current_staff, web_root=WEB, data_root=DATA,
+)
+
+
+# BINO_INTERNAL_TEAMS_V135: additive staff/brigade coordination and approvals.
+from .internal_teams_v135 import install as _bino_teams_install
+_bino_internal_teams_v135 = _bino_teams_install(
+    app=app, Base=Base, Staff=Staff, StaffDispatchProfile=StaffDispatchProfile,
+    Brigade=Brigade, BrigadeMember=BrigadeMember,
+    Audit=_bino_internal_ops_v134['Audit'], get_db=get_db, current_staff=current_staff,
+    dispatch_worker_list=dispatch_worker_list, check_rate=check_rate, web_root=WEB,
+)
+
+
+def _audit_v135_admin(db: Session, staff: Staff, action: str, target_type: str,
+                      target_id: int, changes: dict):
+    """Write metadata-only admin audit event in the same DB transaction."""
+    db.add(_bino_internal_ops_v134['Audit'](
+        actor_id=staff.id, actor_name=staff.username[:100], action=action,
+        target_type=target_type, target_id=target_id,
+        details_json=json.dumps(changes, ensure_ascii=False, sort_keys=True),
+    ))
+
+
+# BINO_INTERNAL_DISPATCH_V136: dispatch visibility, private staff inbox and audit.
+# This module reuses v134 audit and the existing transactional notification outbox.
+from .internal_dispatch_v136 import install as _bino_dispatch_install
+_bino_internal_dispatch_v136 = _bino_dispatch_install(
+    app=app, Issue=Issue, StaffNotification=StaffNotification,
+    Audit=_bino_internal_ops_v134['Audit'], get_db=get_db,
+    current_staff=current_staff, accessible_worker_issues=accessible_worker_issues,
+    check_rate=check_rate, closed_statuses=CLOSED_STATUSES, web_root=WEB,
+)
+
+# BINO_INTERNAL_MODERATION_V137: version-safe photos and PII-free 5xx monitoring.
+from .internal_moderation_v137 import install as _bino_moderation_install
+_bino_internal_moderation_v137 = _bino_moderation_install(
+    app=app, Base=Base, Issue=Issue,
+    PhotoReview=_bino_internal_ops_v134['PhotoReview'],
+    Audit=_bino_internal_ops_v134['Audit'], get_db=get_db,
+    SessionLocal=SessionLocal, current_staff=current_staff,
+    check_rate=check_rate, web_root=WEB,
+)
+
+# BINO_LOCAL_ADS_V138: isolated advertising role, database tables and routes.
+# Imported before startup so Base.metadata.create_all includes the new tables.
+from .ads_v138 import install as _bino_ads_install
+_bino_ads_v138 = _bino_ads_install(
+    app=app, Base=Base, Staff=Staff, StaffToken=StaffToken,
+    get_db=get_db, hash_password=hash_password, check_rate=check_rate,
+    web_root=WEB, data_root=DATA,
+)
+
+# BINO_CITIZEN_ADS_V139: public ad gallery + separate consent-based browser push.
+# Register models before startup creates additional tables; no issue/staff schema changes.
+from .ads_public_v139 import install as _bino_ads_public_install
+_bino_ads_public_v139 = _bino_ads_public_install(
+    app=app, Base=Base, Campaign=_bino_ads_v138['Campaign'], Staff=Staff,
+    get_db=get_db, require_ads_admin=_bino_ads_v138['require_ads_admin'],
+    check_rate=check_rate, today=tashkent_today, web_root=WEB,
 )

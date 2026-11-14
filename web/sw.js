@@ -30,10 +30,16 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('push', event=>{
  let msg={title:'BINO SIGNAL',body:'Yangi bildirishnoma',url:'/xodim'};
  try{const data=event.data?.json();if(data&&typeof data==='object')msg={...msg,...data};}catch{}
- const safeUrl=msg.url==='/xodim'?'/xodim':'/xodim';
+ // Staff and optional citizen advertising notifications have separate destinations.
+ // Never trust an arbitrary URL supplied by a push payload.
+ const safeUrl=(msg.kind==='ads' && msg.url==='/reklamalar')?'/reklamalar':'/xodim';
  event.waitUntil(self.registration.showNotification(String(msg.title).slice(0,80),{
-  body:String(msg.body).slice(0,220),icon:'/static/icons/icon-192.png',data:{url:safeUrl}}));
+  body:String(msg.body).slice(0,220),icon:'/static/icons/icon-192.png',
+  tag:msg.kind==='ads'?'bino-ads-announcement':undefined,
+  data:{url:safeUrl}}));
 });
 self.addEventListener('notificationclick', event=>{
- event.notification.close();event.waitUntil(self.clients.openWindow('/xodim'));
+ event.notification.close();
+ const url=event.notification.data?.url==='/reklamalar'?'/reklamalar':'/xodim';
+ event.waitUntil(self.clients.openWindow(url));
 });
