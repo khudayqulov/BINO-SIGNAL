@@ -333,3 +333,17 @@ input[type="file"]::file-selector-button { border: 0; border-radius: 7px; paddin
   html { scroll-behavior: auto; }
   * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.business-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, #645536, #354054);
+  border-radius: 12px;
+  border: 1px solid #71624a;
+  color: #f4d9a9;
+  font-size: 19px;
+  font-weight: 800;
+}
