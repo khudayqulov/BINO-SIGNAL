@@ -2,7 +2,7 @@
 let token=sessionStorage.getItem('bino_ads_v138_token')||'';
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('uz-UZ').format(Number(n||0))+' so‘m';
-const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=String(text??'');if(cls)el.className=cls;return el};
+const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text==null?'':String(text);if(cls)el.className=cls;return el};
 const notice=t=>$('notice').textContent=t||'';
 async function api(path,opts={}){
  const headers={'X-Bino-Ads-Token':token,...(opts.headers||{})};
