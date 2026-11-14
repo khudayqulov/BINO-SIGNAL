@@ -7,7 +7,7 @@ function cooldownDisplay(){
  if(left>0){
    button.disabled=true;
    notice('Kirish vaqtincha cheklangan: '+left+' soniya qoldi.');
- }else if(button.disabled && !$('workspace').hidden===false){
+ }else if(button.disabled && $('workspace').hidden){
    button.disabled=false;
    sessionStorage.removeItem('bino_ads_v138_cooldown');
    notice('Cheklov muddati tugadi. Parolni tekshirib, bir marta kiring.');
@@ -75,7 +75,7 @@ $('login-form').addEventListener('submit',async ev=>{
    notice('Xush kelibsiz');
    await refresh();
  }catch(e){notice(e.message)}
- finally{button.disabled=false}
+ finally{button.disabled=Date.now()<loginCooldownUntil}
 });
 $('logout').addEventListener('click',async()=>{try{await api('/api/ads/admin/logout',{method:'POST'})}catch{}token='';sessionStorage.removeItem('bino_ads_v138_token');loginView();notice('Chiqildi')});
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('selected',x===btn));document.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==btn.dataset.tab)}));
