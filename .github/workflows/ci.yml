@@ -2,7 +2,7 @@ name: BINO SIGNAL CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/local-ads-v138]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -51,6 +51,9 @@ jobs:
           python -m py_compile telegram_bot.py
           python -m py_compile telegram_security.py
           python -m py_compile verification_bot.py
+
+      - name: ADS Center v138 async login UI regression
+        run: node scripts/smoke_ads_login_ui_v138.cjs
 
       - name: Check JavaScript syntax
         run: |
