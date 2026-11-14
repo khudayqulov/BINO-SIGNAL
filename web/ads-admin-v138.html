@@ -1,13 +1,208 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101827">
-<title>BINO SIGNAL · ADS CENTER</title><link rel="stylesheet" href="/static/ads-admin-v138.css?v=138.3">
-<script defer src="/static/ads-admin-v138.js?v=138.5"></script></head>
-<body><div class="shell"><header class="head"><div><div class="eyebrow">BINO SIGNAL · ZARAFSHON</div><h1>ADS <span>CENTER</span></h1><p>Mahalliy reklama va moliya boshqaruvi · v138</p></div><button id="logout" class="secondary" hidden>Chiqish</button></header>
-<section id="login-panel" class="login box"><h2>Reklama administratori</h2><p>Faqat reklama boshqaruvi uchun alohida akkaunt.</p><form id="login-form"><label>Login<input name="username" autocomplete="username" required maxlength="100"></label><label>Parol<input name="password" type="password" autocomplete="current-password" required></label><button>Kirish</button></form></section>
-<main id="workspace" hidden><nav class="tabs" aria-label="Reklama boshqaruvi"><button data-tab="overview" class="selected">Dashboard</button><button data-tab="businesses">Bizneslar</button><button data-tab="campaigns">Reklamalar</button><button data-tab="finance">Moliya</button></nav>
-<section data-panel="overview"><div class="stats"><article><small>Tushum</small><strong id="revenue">—</strong></article><article><small>Xarajat</small><strong id="expenses">—</strong></article><article><small>Sof foyda</small><strong id="profit">—</strong></article><article><small>Faol reklamalar</small><strong id="active">—</strong></article><article><small>Ko‘rishlar</small><strong id="views">—</strong></article><article><small>Bosishlar</small><strong id="clicks">—</strong></article></div><p class="hint">Ko‘rishlar — reklama API javoblari soni, noyob tashrif buyuruvchilar soni emas. Tushum — qo‘lda tasdiqlangan to‘lovlar.</p><a id="report" class="button-link" href="#">CSV hisobotni olish</a></section>
-<section data-panel="businesses" hidden><div class="box"><h2>Reklama beruvchi qo‘shish</h2><form id="business-form" class="gridform"><label>Biznes nomi<input name="name" minlength="2" maxlength="150" required></label><label>Mas’ul shaxs<input name="contact_name" maxlength="100"></label><label>Telefon<input name="contact_phone" maxlength="40"></label><label>Izoh<input name="notes" maxlength="500"></label><button>Saqlash</button></form></div><div class="box"><h2>Bizneslar</h2><div id="business-list" class="records"></div></div></section>
-<section data-panel="campaigns" hidden><div class="box"><h2>Yangi reklama</h2><form id="campaign-form" class="gridform"><label>Reklama beruvchi<select name="advertiser_id" id="business-select" required></select></label><label>Sarlavha<input name="title" minlength="2" maxlength="110" required></label><label>Qisqa matn<input name="description" maxlength="280"></label><label>HTTPS havola<input name="target_url" type="url" placeholder="https://example.uz" required></label><label>Reklama narxi (so‘m)<input name="price_som" type="number" min="0" max="100000000000" required></label><label>Boshlanish<input name="start_date" type="date" required></label><label>Tugash<input name="end_date" type="date" required></label><label>Holat<select name="status"><option value="draft">Qoralama</option><option value="active">Faol</option><option value="paused">To‘xtatilgan</option></select></label><label>Rasm (JPG/PNG/WebP, 3 MB)<input id="campaign-image" type="file" accept="image/jpeg,image/png,image/webp"></label><button>Reklama qo‘shish</button></form></div><div class="box"><h2>Reklamalar</h2><div id="campaign-list" class="records"></div></div></section>
-<section data-panel="finance" hidden><div class="cols"><div class="box"><h2>To‘lov kiritish</h2><form id="payment-form" class="gridform"><label>Reklama<select name="campaign_id" id="payment-campaign" required></select></label><label>To‘langan (so‘m)<input name="amount_som" min="1" type="number" required></label><label>Usul<input name="method" maxlength="40" value="bank"></label><label>Izoh<input name="note" maxlength="250"></label><button>To‘lovni qayd etish</button></form></div><div class="box"><h2>Xarajat kiritish</h2><form id="expense-form" class="gridform"><label>Xarajat (so‘m)<input name="amount_som" type="number" min="1" required></label><label>Tur<input name="category" maxlength="60" value="server"></label><label>Izoh<input name="note" maxlength="250"></label><button>Xarajatni qayd etish</button></form></div></div><div class="cols"><div class="box"><h2>To‘lovlar</h2><div id="payment-list" class="records"></div></div><div class="box"><h2>Xarajatlar</h2><div id="expense-list" class="records"></div></div></div></section></main>
-<p id="notice" role="status" aria-live="polite"></p><footer>© BINO SIGNAL · Reklama boshqaruvi · Ma’lumotlar maxfiy</footer></div></body></html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0d1420">
+  <meta name="description" content="BINO SIGNAL mahalliy reklama administratorining alohida boshqaruv paneli">
+  <title>BINO SIGNAL — Reklama boshqaruvi</title>
+  <link rel="stylesheet" href="/static/ads-admin-v138.css?v=138.7">
+  <script defer src="/static/ads-admin-v138.js?v=138.7"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Asosiy bo‘limga o‘tish</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="logo" href="/ads-admin" aria-label="BINO SIGNAL Reklama boshqaruvi">
+        <span class="logo-mark" aria-hidden="true">B<span>✦</span></span>
+        <span class="logo-copy"><strong>BINO SIGNAL</strong><small>ADS CENTER <span class="logo-version">V138</span></small></span>
+      </a>
+      <div class="sidebar-group" id="sidebar-menu" hidden>
+        <p class="nav-caption">BOSHQARUV</p>
+        <nav class="side-nav" aria-label="Asosiy bo‘limlar">
+          <button type="button" data-tab="overview" class="selected" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span> Bosh sahifa</button>
+          <button type="button" data-tab="businesses"><span class="nav-icon" aria-hidden="true">▤</span> Reklama beruvchilar</button>
+          <button type="button" data-tab="campaigns"><span class="nav-icon" aria-hidden="true">◈</span> Reklamalar</button>
+          <button type="button" data-tab="finance"><span class="nav-icon" aria-hidden="true">◫</span> Moliya va foyda</button>
+        </nav>
+        <div class="sidebar-hint">
+          <span class="hint-symbol" aria-hidden="true">?</span>
+          <strong>Ishlash tartibi</strong>
+          <p>Avval biznesni kiriting, keyin reklama yarating va to‘lovni qayd eting.</p>
+        </div>
+      </div>
+      <div class="side-foot"><span class="status-dot" aria-hidden="true"></span> Zarafshon · Mahalliy reklamalar</div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="eyebrow">BINO SIGNAL <span aria-hidden="true">/</span> ZARAFSHON</span>
+          <h1 id="view-title">Reklama boshqaruvi</h1>
+          <p id="view-subtitle">Mahalliy bizneslar uchun qulay reklama tizimi.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="user-chip" id="user-chip" hidden><span class="avatar" aria-hidden="true">A</span><span><small>Reklama admini</small><strong id="logged-username">Administrator</strong></span></span>
+          <button type="button" id="refresh-data" class="btn btn-muted" hidden>↻ Yangilash</button>
+          <button type="button" id="logout" class="btn btn-outline" hidden>Chiqish</button>
+        </div>
+      </header>
+
+      <section id="login-panel" class="login-wrap">
+        <div class="login-illustration">
+          <div class="login-illustration-mark">✦</div>
+          <span class="eyebrow">MAXSUS BOSHQARUV PANELI</span>
+          <h2>Shahrimiz bizneslariga ko‘proq imkoniyat</h2>
+          <p>Reklamalarni joylashtiring, ko‘rishlarni kuzating va tushum bilan xarajatlarni bitta joyda boshqaring.</p>
+          <div class="login-steps"><span>01 · Biznes</span><span>02 · Reklama</span><span>03 · Hisobot</span></div>
+        </div>
+        <div class="box login-box">
+          <span class="mini-label">XUSH KELIBSIZ</span>
+          <h2>Administrator sifatida kirish</h2>
+          <p class="muted">Bu kirish faqat reklama boshqaruviga tegishli. Asosiy xodimlar panelidan alohida.</p>
+          <form id="login-form">
+            <label for="ads-login">Login <input id="ads-login" name="username" type="text" autocomplete="username" placeholder="Masalan: admin_ads" maxlength="100" required></label>
+            <label for="ads-password">Parol <input id="ads-password" name="password" type="password" autocomplete="current-password" placeholder="Parolingizni kiriting" required></label>
+            <button class="btn btn-primary btn-wide" type="submit">Boshqaruv paneliga kirish <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="form-caption">Kirish huquqi reklama administratori uchun yaratilgan akkaunt bilan beriladi.</p>
+        </div>
+      </section>
+
+      <main id="workspace" hidden>
+        <nav class="mobile-nav" aria-label="Bo‘limlar">
+          <button type="button" data-tab="overview" class="selected">Bosh sahifa</button>
+          <button type="button" data-tab="businesses">Bizneslar</button>
+          <button type="button" data-tab="campaigns">Reklamalar</button>
+          <button type="button" data-tab="finance">Moliya</button>
+        </nav>
+
+        <section data-panel="overview" aria-labelledby="overview-heading">
+          <div class="welcome-banner">
+            <div>
+              <span class="banner-eyebrow">REKLAMA BOSHQARUV MARKAZI</span>
+              <h2 id="overview-heading">Barchasi bir joyda.</h2>
+              <p>Bizneslarni ro‘yxatdan o‘tkazing, reklama chiqaring va natijani kuzating.</p>
+              <div class="banner-actions">
+                <button type="button" class="btn btn-primary" data-go="campaigns">＋ Reklama yaratish</button>
+                <button type="button" class="btn btn-light" data-go="businesses">＋ Biznes qo‘shish</button>
+              </div>
+            </div>
+            <div class="banner-deco" aria-hidden="true"><span>ADS</span><span class="deco-ring"></span></div>
+          </div>
+
+          <div class="section-heading">
+            <div><span class="mini-label">UMUMIY KO‘RSATKICHLAR</span><h3>Faoliyat natijalari</h3></div>
+            <span class="section-note">Barcha vaqt uchun</span>
+          </div>
+          <div class="stats">
+            <article class="stat-card stat-profit"><div class="stat-label"><span>Qo‘lga kiritilgan tushum</span><span class="stat-icon" aria-hidden="true">↗</span></div><strong id="revenue">—</strong><small>Haqiqatan qayd etilgan to‘lovlar</small></article>
+            <article class="stat-card"><div class="stat-label"><span>Qayd etilgan xarajat</span><span class="stat-icon" aria-hidden="true">↘</span></div><strong id="expenses">—</strong><small>Reklama faoliyati xarajatlari</small></article>
+            <article class="stat-card"><div class="stat-label"><span>Sof foyda</span><span class="stat-icon" aria-hidden="true">₴</span></div><strong id="profit">—</strong><small>Tushum − xarajat</small></article>
+            <article class="stat-card"><div class="stat-label"><span>Hozir ko‘rsatilayotgan reklama</span><span class="stat-icon" aria-hidden="true">◈</span></div><strong id="active">—</strong><small>Muddati va holati mos kelganlari</small></article>
+            <article class="stat-card"><div class="stat-label"><span>Reklama ko‘rsatilishi</span><span class="stat-icon" aria-hidden="true">◉</span></div><strong id="views">—</strong><small>Reklama API javoblari soni</small></article>
+            <article class="stat-card"><div class="stat-label"><span>Havola bosilishi</span><span class="stat-icon" aria-hidden="true">↗</span></div><strong id="clicks">—</strong><small>Reklama havolasiga o‘tishlar</small></article>
+          </div>
+          <div class="section-heading" id="guide-heading"><div><span class="mini-label">BOSHLASH UCHUN</span><h3>Atigi 3 qadam</h3></div></div>
+          <div class="guide-grid">
+            <button type="button" class="guide-card" data-go="businesses"><span class="guide-number">01</span><span class="guide-graphic" aria-hidden="true">▤</span><strong>Biznesni ro‘yxatga oling</strong><small>Do‘kon yoki xizmat ko‘rsatuvchi tashkilot nomini kiriting.</small><span class="guide-link">Biznes qo‘shish →</span></button>
+            <button type="button" class="guide-card" data-go="campaigns"><span class="guide-number">02</span><span class="guide-graphic" aria-hidden="true">◈</span><strong>Reklama yarating</strong><small>Rasm, havola, muddat va reklamani ko‘rsatish holatini tanlang.</small><span class="guide-link">Reklama yaratish →</span></button>
+            <button type="button" class="guide-card" data-go="finance"><span class="guide-number">03</span><span class="guide-graphic" aria-hidden="true">◫</span><strong>To‘lovni qayd eting</strong><small>Tushgan mablag‘ va xarajatlarni yozib, sof foydani kuzating.</small><span class="guide-link">Moliyaga o‘tish →</span></button>
+          </div>
+          <div class="subtle-info"><strong>Bilish muhim:</strong> Reklama narxi avtomatik tushum hisoblanmaydi. Faqat “Moliya” bo‘limida kiritilgan to‘lovlar tushumga qo‘shiladi. Ko‘rishlar — taxminiy texnik hisoblagich, noyob odamlar soni emas.</div>
+          <div class="report-row"><div><strong>Hisobot kerakmi?</strong><p>Reklamalar, narxlar, to‘lovlar va ko‘rishlar ro‘yxatini CSV fayl sifatida oling.</p></div><a id="report" class="btn btn-muted" href="#">↓ CSV hisobotni yuklash</a></div>
+        </section>
+
+        <section data-panel="businesses" aria-labelledby="businesses-heading" hidden>
+          <div class="page-intro"><div><span class="mini-label">1-QADAM</span><h2 id="businesses-heading">Reklama beruvchilar</h2><p>Reklama bermoqchi bo‘lgan do‘kon, kafe yoki xizmat ko‘rsatish tashkilotini shu yerda qo‘shing.</p></div><span class="count-badge" id="business-count">0 ta biznes</span></div>
+          <div class="split-layout">
+            <div class="box form-box">
+              <div class="box-title"><span class="number-chip">01</span><div><h3>Yangi biznes qo‘shish</h3><p>Avval biznes nomini kiriting. Qolgan ma’lumotlar ixtiyoriy.</p></div></div>
+              <form id="business-form" class="stacked-form">
+                <label for="business-name">Biznes nomi <span class="required">*</span><input id="business-name" name="name" minlength="2" maxlength="150" placeholder="Masalan: Zarafshon Coffee" required></label>
+                <label for="business-owner">Bog‘lanish uchun shaxs <input id="business-owner" name="contact_name" maxlength="100" placeholder="Masalan: Ali Valiyev"></label>
+                <label for="business-phone">Telefon raqami <input id="business-phone" name="contact_phone" type="tel" maxlength="40" placeholder="+998 90 123 45 67"></label>
+                <label for="business-notes">Qo‘shimcha izoh <textarea id="business-notes" name="notes" maxlength="500" rows="3" placeholder="Masalan: manzil, xizmat turi yoki kelishuv"></textarea></label>
+                <button type="submit" class="btn btn-primary btn-wide">＋ Biznesni saqlash</button>
+                <span class="form-caption">Aloqa ma’lumotlari ommaviy reklamada ko‘rsatilmaydi.</span>
+              </form>
+            </div>
+            <div class="box list-box">
+              <div class="box-title box-title-between"><div><h3>Qo‘shilgan bizneslar</h3><p>Ro‘yxatdagi biznesni reklama yaratishda tanlaysiz.</p></div></div>
+              <label class="search-field" for="business-search"><span aria-hidden="true">⌕</span><input id="business-search" type="search" autocomplete="off" placeholder="Biznes nomi bo‘yicha qidirish"></label>
+              <div id="business-list" class="records" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="campaigns" aria-labelledby="campaigns-heading" hidden>
+          <div class="page-intro"><div><span class="mini-label">2-QADAM</span><h2 id="campaigns-heading">Reklamalarni boshqarish</h2><p>Reklama matni, rasmi, muddati va havolasini tanlang. Tayyor bo‘lgach faol holatga o‘tkazing.</p></div><span class="count-badge" id="campaign-count">0 ta reklama</span></div>
+          <div class="split-layout campaign-layout">
+            <div class="box form-box">
+              <div class="box-title"><span class="number-chip">02</span><div><h3>Yangi reklama yaratish</h3><p>Majburiy maydonlar <span class="required">*</span> bilan belgilangan.</p></div></div>
+              <form id="campaign-form" class="stacked-form">
+                <label for="business-select">Qaysi biznes reklamasi? <span class="required">*</span><select id="business-select" name="advertiser_id" required><option value="">Biznesni tanlang</option></select></label>
+                <button id="add-business-shortcut" type="button" class="text-action" data-go="businesses">＋ Biznes ro‘yxatda yo‘qmi? Uni qo‘shish →</button>
+                <label for="campaign-title">Reklama sarlavhasi <span class="required">*</span><input id="campaign-title" name="title" minlength="2" maxlength="110" placeholder="Masalan: Yangi menyu va ajoyib takliflar" required></label>
+                <label for="campaign-desc">Qisqa tavsif <textarea id="campaign-desc" name="description" maxlength="280" rows="3" placeholder="Mijozlar nimani bilishi kerak? Qisqa va tushunarli yozing."></textarea></label>
+                <label for="campaign-url">Reklama bosilganda ochiladigan havola <span class="required">*</span><input id="campaign-url" name="target_url" type="url" inputmode="url" maxlength="500" placeholder="https://example.uz" required><small class="field-help">Faqat HTTPS manzil. Reklamani bosgan odam shu sahifaga o‘tadi.</small></label>
+                <div class="two-fields">
+                  <label for="campaign-price">Reklama narxi (so‘m) <span class="required">*</span><input id="campaign-price" name="price_som" type="number" min="0" max="100000000000" step="1" placeholder="Masalan: 150000" required></label>
+                  <label for="campaign-status">Reklama holati <select id="campaign-status" name="status"><option value="draft">Qoralama (saytda ko‘rinmaydi)</option><option value="active">Faol (sanalar mos bo‘lsa ko‘rinadi)</option><option value="paused">To‘xtatilgan (saytda ko‘rinmaydi)</option></select></label>
+                </div>
+                <div class="two-fields">
+                  <label for="campaign-start">Boshlanish sanasi <span class="required">*</span><input id="campaign-start" name="start_date" type="date" required></label>
+                  <label for="campaign-end">Tugash sanasi <span class="required">*</span><input id="campaign-end" name="end_date" type="date" required></label>
+                </div>
+                <label for="campaign-image">Reklama rasmi (ixtiyoriy) <input id="campaign-image" type="file" accept="image/jpeg,image/png,image/webp"><small class="field-help">JPG, PNG yoki WebP · 3 MB gacha. Rasm bo‘lmasa, matnli reklama chiqadi.</small></label>
+                <div class="image-preview" id="image-preview" hidden><img id="image-preview-img" alt="Tanlangan reklama rasmi"><span>Tanlangan rasm ko‘rinishi</span></div>
+                <button id="campaign-submit" type="submit" class="btn btn-primary btn-wide">＋ Reklamani saqlash</button>
+                <span class="form-caption">Reklama muddati tugasa, avtomatik ko‘rsatishdan to‘xtaydi.</span>
+              </form>
+            </div>
+            <div class="box list-box">
+              <div class="box-title"><div><h3>Barcha reklamalar</h3><p>Holatini o‘zgartirish, ko‘rishlar va to‘lovlarni kuzatish.</p></div></div>
+              <label class="search-field" for="campaign-search"><span aria-hidden="true">⌕</span><input id="campaign-search" type="search" autocomplete="off" placeholder="Reklama yoki biznes nomi..."></label>
+              <label class="filter-field" for="campaign-filter">Holat bo‘yicha <select id="campaign-filter"><option value="all">Barcha reklamalar</option><option value="active">Faol</option><option value="draft">Qoralama</option><option value="paused">To‘xtatilgan</option><option value="expired">Muddati tugagan</option><option value="scheduled">Boshlanishi kutilmoqda</option></select></label>
+              <div id="campaign-list" class="records" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="finance" aria-labelledby="finance-heading" hidden>
+          <div class="page-intro"><div><span class="mini-label">3-QADAM</span><h2 id="finance-heading">Moliya va foyda</h2><p>Biznesdan kelgan to‘lovlarni va reklama uchun sarflangan mablag‘larni alohida yozib boring.</p></div></div>
+          <div class="finance-explainer"><strong>Foyda qanday hisoblanadi?</strong><p><b>To‘langan reklama puli − qayd etilgan xarajatlar = sof foyda.</b> Bu yerda haqiqiy pul o‘tkazmasi amalga oshirilmaydi — to‘lovlar faqat siz kiritganingizda hisobga olinadi.</p></div>
+          <div class="finance-summary"><div><small>Tushum</small><strong id="finance-revenue">—</strong></div><span aria-hidden="true">−</span><div><small>Xarajat</small><strong id="finance-expenses">—</strong></div><span aria-hidden="true">=</span><div><small>Sof foyda</small><strong id="finance-profit">—</strong></div></div>
+          <div class="cols">
+            <div class="box form-box"><div class="box-title"><span class="number-chip">₴</span><div><h3>Kelgan to‘lovni qayd etish</h3><p>Pul haqiqatan olinganidan keyin kiriting.</p></div></div>
+              <form id="payment-form" class="stacked-form">
+                <label for="payment-campaign">Qaysi reklama uchun? <span class="required">*</span><select name="campaign_id" id="payment-campaign" required></select></label>
+                <label for="payment-amount">Olingan summa (so‘m) <span class="required">*</span><input name="amount_som" id="payment-amount" type="number" min="1" max="100000000000" step="1" placeholder="Masalan: 150000" required></label>
+                <label for="payment-method">To‘lov usuli <select name="method" id="payment-method"><option value="bank">Bank o‘tkazmasi</option><option value="cash">Naqd pul</option><option value="card">Karta</option><option value="other">Boshqa</option></select></label>
+                <label for="payment-note">Izoh <input name="note" id="payment-note" maxlength="250" placeholder="Masalan: 7 kunlik reklama to‘lovi"></label>
+                <button type="submit" class="btn btn-primary btn-wide">＋ To‘lovni saqlash</button>
+              </form>
+            </div>
+            <div class="box form-box"><div class="box-title"><span class="number-chip">−</span><div><h3>Xarajatni qayd etish</h3><p>Reklama faoliyati uchun qilingan xarajatlar.</p></div></div>
+              <form id="expense-form" class="stacked-form">
+                <label for="expense-amount">Sarflangan summa (so‘m) <span class="required">*</span><input name="amount_som" id="expense-amount" type="number" min="1" max="100000000000" step="1" placeholder="Masalan: 30000" required></label>
+                <label for="expense-category">Xarajat turi <select name="category" id="expense-category"><option value="server">Server va hosting</option><option value="design">Dizayn</option><option value="marketing">Marketing</option><option value="operations">Ish faoliyati</option><option value="other">Boshqa</option></select></label>
+                <label for="expense-note">Izoh <input name="note" id="expense-note" maxlength="250" placeholder="Masalan: reklama bannerini tayyorlash"></label>
+                <button type="submit" class="btn btn-muted btn-wide">＋ Xarajatni saqlash</button>
+              </form>
+            </div>
+          </div>
+          <div class="cols">
+            <div class="box list-box"><div class="box-title"><div><h3>To‘lovlar tarixi</h3><p>Oxirgi qayd etilgan tushumlar.</p></div></div><div id="payment-list" class="records" aria-live="polite"></div></div>
+            <div class="box list-box"><div class="box-title"><div><h3>Xarajatlar tarixi</h3><p>Oxirgi qayd etilgan xarajatlar.</p></div></div><div id="expense-list" class="records" aria-live="polite"></div></div>
+          </div>
+          <p class="foot-disclaimer">Eslatma: bu buxgalteriya tizimi emas. Hisobotlar qo‘lda kiritilgan yozuvlarga asoslanadi.</p>
+        </section>
+      </main>
+      <div id="notice" class="notice" aria-live="polite" role="status"></div>
+      <footer class="footer"><span>© BINO SIGNAL · ADS CENTER</span><span>Faqat vakolatli reklama administratori uchun</span></footer>
+    </div>
+  </div>
+</body>
+</html>
