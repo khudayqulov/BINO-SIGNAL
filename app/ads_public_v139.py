@@ -45,6 +45,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
         p256dh: Mapped[str] = mapped_column(String(256))
         auth: Mapped[str] = mapped_column(String(256))
         created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+        revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     class AdPushAnnouncement(Base):
         __tablename__ = 'ads_push_announcements_v139'
@@ -137,6 +138,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
             db.add(row)
         row.p256dh = data.p256dh
         row.auth = data.auth
+        row.revoked_at = None
         db.commit()
         return {'ok': True, 'enabled': True}
 
@@ -170,6 +172,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
         if already:
             raise HTTPException(409, 'Bu reklama uchun push avval yuborishga tayyorlangan')
         subscribed = db.scalars(select(AdBrowserPushSubscriber.id)
+                                .where(AdBrowserPushSubscriber.revoked_at.is_(None))
                                 .order_by(AdBrowserPushSubscriber.id)
                                 .limit(10001)).all()
         if not subscribed:
@@ -199,7 +202,8 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
         )) or 0
         return {
             'configured': is_push_configured(),
-            'subscribers': db.scalar(select(func.count(AdBrowserPushSubscriber.id))) or 0,
+            'subscribers': db.scalar(select(func.count(AdBrowserPushSubscriber.id)).where(
+                AdBrowserPushSubscriber.revoked_at.is_(None))) or 0,
             'queued': waiting,
             'sent': success,
         }
@@ -226,7 +230,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
             subscription = db.get(AdBrowserPushSubscriber, entry.subscriber_id)
             announcement = db.get(AdPushAnnouncement, entry.announcement_id)
             campaign = db.get(Campaign, announcement.campaign_id) if announcement else None
-            if not subscription or not is_running(campaign):
+            if not subscription or subscription.revoked_at is not None or not is_running(campaign):
                 entry.failed_at = utc_now()
                 continue
             entry.attempts += 1
@@ -251,7 +255,7 @@ def install(*, app, Base, Campaign, Staff, get_db, require_ads_admin,
             except WebPushException as exc:
                 if getattr(getattr(exc, 'response', None), 'status_code', None) in (404, 410):
                     # Dead browser endpoint, never retry.
-                    db.delete(subscription)
+                    subscription.revoked_at = utc_now()
                     entry.failed_at = utc_now()
                 elif entry.attempts >= 3:
                     entry.failed_at = utc_now()
