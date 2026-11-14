@@ -27,7 +27,10 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 def _today() -> date:
-    try:\n        return datetime.now(ZoneInfo('Asia/Tashkent')).date()\n    except ZoneInfoNotFoundError:\n        return datetime.now(timezone(timedelta(hours=5))).date()
+    try:
+        return datetime.now(ZoneInfo('Asia/Tashkent')).date()
+    except ZoneInfoNotFoundError:
+        return datetime.now(timezone(timedelta(hours=5))).date()
 
 
 def _now() -> datetime:
@@ -39,7 +42,11 @@ def _safe_link(value: str) -> str:
     parsed = urlsplit(value)
     if len(value) > 500 or parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
         raise ValueError("Faqat haqiqiy HTTPS reklama havolasi qabul qilinadi")
-    try:\n        port = parsed.port\n    except ValueError:\n        raise ValueError('Noto‘g‘ri HTTPS port')\n    if port not in (None, 443):
+    try:
+        port = parsed.port
+    except ValueError:
+        raise ValueError('Noto‘g‘ri HTTPS port')
+    if port not in (None, 443):
         raise ValueError("Noodatiy portdagi havolalar qabul qilinmaydi")
     try:
         ipaddress.ip_address(parsed.hostname)
