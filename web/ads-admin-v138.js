@@ -58,17 +58,20 @@ async function refresh(){
 }
 $('login-form').addEventListener('submit',async ev=>{
  ev.preventDefault();
+ // currentTarget is null after an asynchronous event callback yields.
+ // Capture the actual form synchronously before ANY await.
+ const form=ev.currentTarget;
  if(Date.now()<loginCooldownUntil){
    notice('Kirish vaqtincha cheklangan. '+Math.ceil((loginCooldownUntil-Date.now())/1000)+' soniyadan keyin urinib ko‘ring.');
    return;
  }
- const button=ev.currentTarget.querySelector('button');
+ const button=form.querySelector('button');
  button.disabled=true;
  try{
-   const r=await api('/api/ads/admin/login',{method:'POST',body:JSON.stringify(payload(ev.currentTarget))});
+   const r=await api('/api/ads/admin/login',{method:'POST',body:JSON.stringify(payload(form))});
    token=r.token;
    sessionStorage.setItem('bino_ads_v138_token',token);
-   ev.currentTarget.reset();
+   form.reset();
    loginView();
    notice('Xush kelibsiz');
    await refresh();
