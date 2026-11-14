@@ -1,6 +1,18 @@
 (()=>{'use strict';
 let token=sessionStorage.getItem('bino_ads_v138_token')||'';
-let loginCooldownUntil=0;
+let loginCooldownUntil=Number(sessionStorage.getItem('bino_ads_v138_cooldown')||0);
+function cooldownDisplay(){
+ const left=Math.max(0,Math.ceil((loginCooldownUntil-Date.now())/1000));
+ const button=$('login-form').querySelector('button');
+ if(left>0){
+   button.disabled=true;
+   notice('Kirish vaqtincha cheklangan: '+left+' soniya qoldi.');
+ }else if(button.disabled && !$('workspace').hidden===false){
+   button.disabled=false;
+   sessionStorage.removeItem('bino_ads_v138_cooldown');
+   notice('Cheklov muddati tugadi. Parolni tekshirib, bir marta kiring.');
+ }
+}
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('uz-UZ').format(Number(n||0))+' so‘m';
 const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text==null?'':String(text);if(cls)el.className=cls;return el};
@@ -17,6 +29,7 @@ async function api(path,opts={}){
      const headerSeconds=Number(r.headers.get('Retry-After'));
      const seconds=Number.isFinite(headerSeconds)&&headerSeconds>0?Math.ceil(headerSeconds):60;
      loginCooldownUntil=Date.now()+seconds*1000;
+     sessionStorage.setItem('bino_ads_v138_cooldown',String(loginCooldownUntil));
      msg='Kirish urinishlari limiti tugadi. '+seconds+' soniyadan keyin qayta urinib ko‘ring.';
    }
    throw Error(typeof msg==='string'?msg:JSON.stringify(msg));
@@ -79,5 +92,5 @@ $('campaign-form').addEventListener('submit',async ev=>{
  }catch(e){notice(e.message)}finally{btn.disabled=false}
 });
 $('report').addEventListener('click',async e=>{e.preventDefault();try{const r=await api('/api/ads/admin/report.csv');const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bino_ads_v138.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){notice(e.message)}});
-loginView();if(token)api('/api/ads/admin/me').then(refresh).catch(e=>notice(e.message));
+loginView();cooldownDisplay();setInterval(cooldownDisplay,1000);if(token)api('/api/ads/admin/me').then(refresh).catch(e=>notice(e.message));
 })();
