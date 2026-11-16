@@ -8,7 +8,8 @@
   <meta name="description" content="BINO SIGNAL mahalliy reklama administratorining alohida boshqaruv paneli">
   <title>BINO SIGNAL — Reklama boshqaruvi</title>
   <link rel="stylesheet" href="/static/ads-admin-v138.css?v=138.7">
-  <script defer src="/static/ads-admin-v138.js?v=139.1"></script>
+  <link rel="stylesheet" href="/static/ads-admin-v140.css?v=140">
+  <script defer src="/static/ads-admin-v138.js?v=140"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Asosiy bo‘limga o‘tish</a>
@@ -16,20 +17,20 @@
     <aside class="sidebar" id="sidebar">
       <a class="logo" href="/ads-admin" aria-label="BINO SIGNAL Reklama boshqaruvi">
         <span class="logo-mark" aria-hidden="true">B<span>✦</span></span>
-        <span class="logo-copy"><strong>BINO SIGNAL</strong><small>ADS CENTER <span class="logo-version">V138</span></small></span>
+        <span class="logo-copy"><strong>BINO SIGNAL</strong><small>ADS CENTER <span class="logo-version">V140</span></small></span>
       </a>
       <div class="sidebar-group" id="sidebar-menu" hidden>
         <p class="nav-caption">BOSHQARUV</p>
         <nav class="side-nav" aria-label="Asosiy bo‘limlar">
-          <button type="button" data-tab="overview" class="selected" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span> Bosh sahifa</button>
-          <button type="button" data-tab="businesses"><span class="nav-icon" aria-hidden="true">▤</span> Reklama beruvchilar</button>
-          <button type="button" data-tab="campaigns"><span class="nav-icon" aria-hidden="true">◈</span> Reklamalar</button>
-          <button type="button" data-tab="finance"><span class="nav-icon" aria-hidden="true">◫</span> Moliya va foyda</button>
+          <button type="button" data-tab="overview" class="selected" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span> Umumiy holat</button>
+          <button type="button" data-tab="businesses"><span class="nav-icon" aria-hidden="true">▤</span> 1. Bizneslar</button>
+          <button type="button" data-tab="campaigns"><span class="nav-icon" aria-hidden="true">◈</span> 2. Reklamalar</button>
+          <button type="button" data-tab="finance"><span class="nav-icon" aria-hidden="true">◫</span> 3. Hisobot va moliya</button>
         </nav>
         <div class="sidebar-hint">
           <span class="hint-symbol" aria-hidden="true">?</span>
           <strong>Ishlash tartibi</strong>
-          <p>Avval biznesni kiriting, keyin reklama yarating va to‘lovni qayd eting.</p>
+          <p>1. Biznes qo‘shing. 2. Reklama yarating. 3. «Saytda e’lon qilish»ni tanlang. Tayyor!</p>
         </div>
       </div>
       <div class="side-foot"><span class="status-dot" aria-hidden="true"></span> Zarafshon · Mahalliy reklamalar</div>
@@ -44,6 +45,7 @@
         </div>
         <div class="topbar-actions">
           <span class="user-chip" id="user-chip" hidden><span class="avatar" aria-hidden="true">A</span><span><small>Reklama admini</small><strong id="logged-username">Administrator</strong></span></span>
+          <a class="btn btn-light ads-catalog-link-v140" href="/reklamalar" target="_blank" rel="noopener noreferrer">📣 Fuqarolar sahifasi ↗</a>
           <button type="button" id="refresh-data" class="btn btn-muted" hidden>↻ Yangilash</button>
           <button type="button" id="logout" class="btn btn-outline" hidden>Chiqish</button>
         </div>
@@ -72,10 +74,10 @@
 
       <main id="workspace" hidden>
         <nav class="mobile-nav" aria-label="Bo‘limlar">
-          <button type="button" data-tab="overview" class="selected">Bosh sahifa</button>
-          <button type="button" data-tab="businesses">Bizneslar</button>
-          <button type="button" data-tab="campaigns">Reklamalar</button>
-          <button type="button" data-tab="finance">Moliya</button>
+          <button type="button" data-tab="overview" class="selected">Holat</button>
+          <button type="button" data-tab="businesses">1. Bizneslar</button>
+          <button type="button" data-tab="campaigns">2. Reklama</button>
+          <button type="button" data-tab="finance">3. Moliya</button>
         </nav>
 
         <section data-panel="overview" aria-labelledby="overview-heading">
@@ -137,7 +139,8 @@
         </section>
 
         <section data-panel="campaigns" aria-labelledby="campaigns-heading" hidden>
-          <div class="page-intro"><div><span class="mini-label">2-QADAM</span><h2 id="campaigns-heading">Reklamalarni boshqarish</h2><p>Reklama matni, rasmi, muddati va havolasini tanlang. Tayyor bo‘lgach faol holatga o‘tkazing.</p></div><span class="count-badge" id="campaign-count">0 ta reklama</span></div>
+          <div class="page-intro"><div><span class="mini-label">2-QADAM</span><h2 id="campaigns-heading">Reklama chiqarish</h2><p>Biznesni tanlang, e’lonni to‘ldiring va «Saqlash va e’lon qilish»ni bosing.</p></div><span class="count-badge" id="campaign-count">0 ta reklama</span></div>
+          <div class="ads-publish-guide-v140" role="note"><span aria-hidden="true">📣</span><p><strong>Reklama qayerda ko‘rinadi?</strong> «Faol» holatda, boshlanish sanasi kelgan va muddati tugamagan reklama <a href="/reklamalar" target="_blank" rel="noopener noreferrer">fuqarolarning «Reklamalar» bo‘limida</a> avtomatik chiqadi.</p></div>
           <div class="split-layout campaign-layout">
             <div class="box form-box">
               <div class="box-title"><span class="number-chip">02</span><div><h3>Yangi reklama yaratish</h3><p>Majburiy maydonlar <span class="required">*</span> bilan belgilangan.</p></div></div>
@@ -147,22 +150,21 @@
                 <label for="campaign-title">Reklama sarlavhasi <span class="required">*</span><input id="campaign-title" name="title" minlength="2" maxlength="110" placeholder="Masalan: Yangi menyu va ajoyib takliflar" required></label>
                 <label for="campaign-desc">Qisqa tavsif <textarea id="campaign-desc" name="description" maxlength="280" rows="3" placeholder="Mijozlar nimani bilishi kerak? Qisqa va tushunarli yozing."></textarea></label>
                 <label for="campaign-url">Reklama bosilganda ochiladigan havola <span class="required">*</span><input id="campaign-url" name="target_url" type="url" inputmode="url" maxlength="500" placeholder="https://example.uz" required><small class="field-help">Faqat HTTPS manzil. Reklamani bosgan odam shu sahifaga o‘tadi.</small></label>
-                <div class="two-fields">
-                  <label for="campaign-price">Reklama narxi (so‘m) <span class="required">*</span><input id="campaign-price" name="price_som" type="number" min="0" max="100000000000" step="1" placeholder="Masalan: 150000" required></label>
-                  <label for="campaign-status">Reklama holati <select id="campaign-status" name="status"><option value="draft">Qoralama (saytda ko‘rinmaydi)</option><option value="active">Faol (sanalar mos bo‘lsa ko‘rinadi)</option><option value="paused">To‘xtatilgan (saytda ko‘rinmaydi)</option></select></label>
-                </div>
+                <label for="campaign-status">Saytga chiqarish <select id="campaign-status" name="status"><option value="active" selected>📣 Faol — fuqarolarga ko‘rsatish</option><option value="draft">Qoralama — hozircha ko‘rsatmaslik</option></select><small class="field-help">Faol reklama belgilangan sanada fuqarolar sahifasida o‘zi paydo bo‘ladi.</small></label>
+                <details class="ads-advanced-v140"><summary>Qo‘shimcha: reklama narxi (ixtiyoriy)</summary><label for="campaign-price">Reklama narxi (so‘m)<input id="campaign-price" name="price_som" type="number" min="0" max="100000000000" step="1" value="0" required><small class="field-help">Hisobot uchun. Narx avtomatik tushumga qo‘shilmaydi.</small></label></details>
                 <div class="two-fields">
                   <label for="campaign-start">Boshlanish sanasi <span class="required">*</span><input id="campaign-start" name="start_date" type="date" required></label>
                   <label for="campaign-end">Tugash sanasi <span class="required">*</span><input id="campaign-end" name="end_date" type="date" required></label>
                 </div>
                 <label for="campaign-image">Reklama rasmi (ixtiyoriy) <input id="campaign-image" type="file" accept="image/jpeg,image/png,image/webp"><small class="field-help">JPG, PNG yoki WebP · 3 MB gacha. Rasm bo‘lmasa, matnli reklama chiqadi.</small></label>
                 <div class="image-preview" id="image-preview" hidden><img id="image-preview-img" alt="Tanlangan reklama rasmi"><span>Tanlangan rasm ko‘rinishi</span></div>
-                <button id="campaign-submit" type="submit" class="btn btn-primary btn-wide">＋ Reklamani saqlash</button>
-                <span class="form-caption">Reklama muddati tugasa, avtomatik ko‘rsatishdan to‘xtaydi.</span>
+                <button id="campaign-submit" type="submit" class="btn btn-primary btn-wide">📣 Saqlash va e’lon qilish</button>
+                <p id="campaign-publish-result-v140" class="ads-publish-result-v140" role="status" aria-live="polite" hidden></p>
+                <span class="form-caption">Qoralama bo‘lsa saytda ko‘rinmaydi. Muddati tugagan reklama avtomatik yashiriladi.</span>
               </form>
             </div>
             <div class="box list-box">
-              <div class="box-title"><div><h3>Barcha reklamalar</h3><p>Holatini o‘zgartirish, ko‘rishlar va to‘lovlarni kuzatish. Faol reklama yonidagi 🔔 tugmasi bilan rozilik bergan fuqarolarga bir marta push yuborish mumkin.</p></div></div>
+              <div class="box-title"><div><h3>Yaratilgan reklamalar</h3><p>Holatini shu yerdan o‘zgartirasiz. «Saytda faol» — fuqarolar bo‘limida ko‘rinyapti. Push faqat alohida tasdiq bilan yuboriladi.</p></div></div>
               <label class="search-field" for="campaign-search"><span aria-hidden="true">⌕</span><input id="campaign-search" type="search" autocomplete="off" placeholder="Reklama yoki biznes nomi..."></label>
               <label class="filter-field" for="campaign-filter">Holat bo‘yicha <select id="campaign-filter"><option value="all">Barcha reklamalar</option><option value="active">Faol</option><option value="draft">Qoralama</option><option value="paused">To‘xtatilgan</option><option value="expired">Muddati tugagan</option><option value="scheduled">Boshlanishi kutilmoqda</option></select></label>
               <div id="campaign-list" class="records" aria-live="polite"></div>
