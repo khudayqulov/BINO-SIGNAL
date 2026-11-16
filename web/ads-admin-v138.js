@@ -103,9 +103,9 @@
 
   function setTab(tab) {
     const meta = {
-      overview: ['Bosh sahifa', 'Reklamalar, bizneslar va moliya holati bir joyda.'],
+      overview: ['Umumiy holat', 'Barcha reklamalar va hisobotlarni ko‘rish.'],
       businesses: ['Reklama beruvchilar', 'Mahalliy bizneslarni ro‘yxatdan o‘tkazing.'],
-      campaigns: ['Reklamalar', 'Reklamalarni yarating va boshqaring.'],
+      campaigns: ['Reklama chiqarish', 'E’lon yarating va fuqarolar sahifasida ko‘rsating.'],
       finance: ['Moliya va foyda', 'To‘lovlarni, xarajatlarni va sof foydani kuzating.'],
     };
     if (!meta[tab]) return;
@@ -277,6 +277,13 @@
         } finally { select.disabled = false; }
       });
       controls.append(select);
+      if (stage === 'live') {
+        const viewPublic = make('a', 'record-action ads-view-v140', '📣 Fuqarolar sahifasida ko‘rish ↗');
+        viewPublic.href = '/reklamalar';
+        viewPublic.target = '_blank';
+        viewPublic.rel = 'noopener noreferrer';
+        controls.append(viewPublic);
+      }
       if (stage === 'live') {
         const sendPush = make('button', 'record-action', '🔔 Push xabar yuborish');
         sendPush.type = 'button';
@@ -451,10 +458,22 @@
   $('campaign-search').addEventListener('input', renderCampaigns);
   $('campaign-filter').addEventListener('change', renderCampaigns);
 
-  $('business-form').addEventListener('submit', event => {
+  $('business-form').addEventListener('submit', async event => {
     event.preventDefault();
-    submit(event.currentTarget, '/api/ads/admin/advertisers',
-      'Yangi biznes saqlandi. Endi unga reklama yaratishingiz mumkin.');
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const created = await api('/api/ads/admin/advertisers', {
+        method: 'POST', body: JSON.stringify(payload(form)),
+      });
+      form.reset();
+      await refresh();
+      $('business-select').value = String(created.id);
+      stepLink('campaigns');
+      notice('Biznes saqlandi va tanlandi. Endi reklama ma’lumotlarini kiriting.', 'success');
+    } catch (error) { notice(error.message, 'error'); }
+    finally { button.disabled = false; }
   });
   $('payment-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -466,6 +485,14 @@
     submit(event.currentTarget, '/api/ads/admin/expenses',
       'Xarajat qayd etildi. Foyda ko‘rsatkichi yangilandi.');
   });
+
+  const publishStatus = $('campaign-status');
+  function updatePublishAction() {
+    $('campaign-submit').textContent = publishStatus.value === 'active'
+      ? '📣 Saqlash va e’lon qilish' : 'Qoralama sifatida saqlash';
+  }
+  publishStatus.addEventListener('change', updatePublishAction);
+  updatePublishAction();
 
   const start = $('campaign-start');
   const end = $('campaign-end');
@@ -512,6 +539,9 @@
       return;
     }
     button.disabled = true;
+    const resultBox = $('campaign-publish-result-v140');
+    resultBox.hidden = true;
+    resultBox.replaceChildren();
     try {
       const file = $('campaign-image').files?.[0];
       if (file) {
@@ -522,7 +552,7 @@
         });
         data.image_url = response.image_url;
       }
-      await api('/api/ads/admin/campaigns', {
+      const created = await api('/api/ads/admin/campaigns', {
         method: 'POST', body: JSON.stringify(data),
       });
       form.reset();
@@ -535,7 +565,40 @@
       future.setUTCDate(future.getUTCDate() + 6);
       end.value = future.toISOString().slice(0, 10);
       await refresh();
-      notice('Reklama saqlandi. Holatini “Faol” qilsangiz va sanalar mos bo‘lsa, saytda ko‘rinadi.', 'success');
+      updatePublishAction();
+      let message = 'Reklama qoralama sifatida saqlandi. Fuqarolarga hozircha ko‘rinmaydi.';
+      let kind = 'info';
+      const today = zarafshonDate();
+      if (data.status === 'active' && data.start_date > today) {
+        message = 'Reklama saqlandi. ' + formatDate(data.start_date) +
+          ' sanasidan boshlab fuqarolarga ko‘rinadi.';
+      } else if (data.status === 'active' && data.end_date < today) {
+        message = 'Reklama saqlandi, ammo muddati o‘tganligi uchun saytda ko‘rinmaydi.';
+      } else if (data.status === 'active') {
+        try {
+          const publicData = await api('/api/ads/public/list');
+          const visible = Array.isArray(publicData.items) &&
+            publicData.items.some(ad => ad.id === created.id);
+          if (visible) {
+            message = 'Reklama e’lon qilindi va hozir fuqarolar sahifasida ko‘rinmoqda.';
+            kind = 'live';
+          } else {
+            message = 'Reklama saqlandi. Lekin ommaviy ro‘yxatda hozircha tasdiqlanmadi; sanalarni va server holatini tekshiring.';
+          }
+        } catch {
+          message = 'Reklama saqlandi. Fuqarolar sahifasini ochib ko‘rinishini tekshiring.';
+        }
+      }
+      const label = document.createElement('span');
+      label.textContent = message + ' ';
+      const link = make('a', '', 'Reklamalar sahifasini ochish ↗');
+      link.href = '/reklamalar';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      resultBox.dataset.state = kind;
+      resultBox.replaceChildren(label, link);
+      resultBox.hidden = false;
+      notice(message, 'success');
     } catch (error) {
       notice(error.message, 'error');
     } finally {
