@@ -1,0 +1,28 @@
+/* BINO SIGNAL v140 - citizen advertising navigation */
+@media (min-width:1081px) {
+  body:not(.staff-page) .bs76-citizen-guide .bs76-citizen-cards {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+body:not(.staff-page) .bino-citizen-ads-card-v140 {
+  text-decoration:none;
+  border-color:rgba(213,175,105,.62);
+  background:linear-gradient(125deg,#242c38,#302d29);
+}
+body:not(.staff-page) .bino-citizen-ads-card-v140:hover {
+  border-color:#f0c980;
+  background:linear-gradient(125deg,#293648,#3a342b);
+}
+.bino-citizen-ads-card-v140 .bs76-card-symbol {
+  background:#4d4030;
+  border-color:#8f764b;
+}
+.bino-ads-count-v140 {
+  color:#d9bd84;
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+}
+@media(max-width:620px) {
+  .bino-ads-count-v140 {display:inline-block;margin-top:5px}
+}

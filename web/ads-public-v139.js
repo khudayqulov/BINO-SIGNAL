@@ -65,7 +65,10 @@
     return link;
   }
 
+  let loadingAds = false;
   async function loadAds() {
+    if (loadingAds) return;
+    loadingAds = true;
     const button = byId('refresh-ads');
     button.disabled = true;
     try {
@@ -86,7 +89,7 @@
       error.textContent = 'Reklamalarni yuklab bo‘lmadi. Internetni tekshirib, “Yangilash” tugmasini bosing.';
       byId('ads-list').replaceChildren(error);
       byId('ad-count').textContent = '—';
-    } finally { button.disabled = false; }
+    } finally { button.disabled = false; loadingAds = false; }
   }
 
   function pushSupported() {
@@ -194,6 +197,12 @@
   });
 
   byId('refresh-ads').addEventListener('click', loadAds);
+  // An ad published by admin appears when a visitor opens or returns to this page.
+  // Refresh once per minute only while this tab is visible; no push permission needed.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadAds();
+  });
+  window.setInterval(() => { if (!document.hidden) loadAds(); }, 60_000);
   loadAds();
   updatePushUI();
 })();
