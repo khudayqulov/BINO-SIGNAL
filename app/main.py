@@ -1300,6 +1300,17 @@ def issue_public(i: Issue, db: Session, *, votes: int | None = None, building: B
 
 
 
+# BINO_STAGING_PUBLICATION_GATE_V142
+def public_issue_publication_enabled() -> bool:
+    """Off by default; production and all other environments always stay locked.
+
+    Enabled only for controlled staging privacy-review E2E, never by changing
+    APP_ENV to evade the production startup lock.
+    """
+    return (os.getenv('APP_ENV') == 'staging'
+            and os.getenv('ENABLE_PUBLIC_ISSUE_PUBLISH', '0') == '1')
+
+
 # BINO_SAFE_PUBLIC_SERIALIZER_V3362
 def issue_public_safe(
     i,
@@ -1558,6 +1569,8 @@ def approved_public_issue_photo(filename: str, db: Session = Depends(get_db)):
 
     Raw uploads and draft photos remain private. Publication is still locked.
     """
+    if not public_issue_publication_enabled():
+        raise HTTPException(404, 'Rasm topilmadi')
     if not re.fullmatch(r'[0-9a-f]{32}\.jpg', filename):
         raise HTTPException(404, 'Rasm topilmadi')
     approved = db.scalar(select(Issue.id).where(
@@ -1646,6 +1659,8 @@ def private_citizen_issue_photo(
 
 @app.get('/api/issues')
 def list_issues(category: str = '', status: str = '', db: Session = Depends(get_db)):
+    if not public_issue_publication_enabled():
+        return []
     query = select(Issue).where(Issue.moderation_status == 'PUBLISHED').order_by(Issue.created_at.desc()).limit(200)
     if category in CATEGORY_IDS:
         query = query.where(Issue.category == category)
@@ -1657,6 +1672,8 @@ def list_issues(category: str = '', status: str = '', db: Session = Depends(get_
 
 @app.get('/api/issues/{issue_id}')
 def get_issue(issue_id: int, db: Session = Depends(get_db)):
+    if not public_issue_publication_enabled():
+        raise HTTPException(404, 'Murojaat topilmadi')
     issue = db.get(Issue, issue_id)
     if not issue or issue.moderation_status != 'PUBLISHED':
         raise HTTPException(404, 'Murojaat topilmadi')
@@ -2173,6 +2190,8 @@ async def support_issue(issue_id: int, request: Request, response: Response,
                         x_telegram_init_data: Annotated[str | None, Header()] = None,
                         db: Session = Depends(get_db)):
     check_rate(request, 'support', 120, 3600)
+    if not public_issue_publication_enabled():
+        raise HTTPException(404, 'Murojaat topilmadi')
     issue = db.get(Issue, issue_id)
     if not issue or issue.moderation_status != 'PUBLISHED':
         raise HTTPException(404, 'Murojaat topilmadi')
@@ -4586,56 +4605,67 @@ def revoke_public_text_approval(
     return public_draft_response(issue)
 
 
+def _publication_safety_state(issue) -> dict:
+    """Identical checks in preflight and write path; no hidden bypass."""
+    digest = _bino_public_text_digest(issue)
+    approved_text = bool(
+        digest and issue.public_text_approved_hash
+        and hmac.compare_digest(issue.public_text_approved_hash, digest)
+    )
+    approved_name = issue.public_photo_name or ''
+    public_path = DATA / 'public_photos' / approved_name
+    approved_photo = bool(
+        re.fullmatch(r'[0-9a-f]{32}\.jpg', approved_name)
+        and not public_path.is_symlink()
+        and public_path.is_file()
+    )
+    original_photo = bool(issue.photo_name)
+    blockers = []
+    if not approved_text:
+        blockers.append('Ommaviy matnning aynan shu versiyasi tasdiqlanmagan')
+    if approved_name and not approved_photo:
+        blockers.append('Tasdiqlangan surat fayli yaroqsiz yoki topilmadi')
+    if original_photo and not approved_photo:
+        blockers.append('Original surat mavjud: uning ommaviy xavfsiz nusxasi tasdiqlanmagan')
+    if issue.moderation_status == 'HIDDEN':
+        blockers.append('Yashirilgan murojaatni avval PENDING holatiga o‘tkazing')
+    if not public_issue_publication_enabled():
+        blockers.append('Ommaviy nashr server konfiguratsiyasida o‘chirilgan')
+    return {
+        'id': issue.id,
+        'publication_locked': not public_issue_publication_enabled(),
+        'moderation_status': issue.moderation_status,
+        'text_fields_complete': digest is not None,
+        'text_approved': approved_text,
+        'original_photo_exists': original_photo,
+        'approved_public_photo_exists': approved_photo,
+        'photo_will_be_omitted': original_photo and not approved_photo,
+        'requires_manual_privacy_review': True,
+        'blockers': blockers,
+        'ready_for_publication': not blockers,
+    }
+
+
 @app.get('/api/staff/issues/{issue_id}/publication-preflight')
 def publication_preflight(
     issue_id: int,
     staff: Staff = Depends(current_staff),
     db: Session = Depends(get_db),
 ):
-    """Read-only readiness indicators; NOT permission to publish."""
+    """Read-only preflight. Final PATCH separately requires admin privacy confirmation."""
     if staff.role != 'admin':
         raise HTTPException(403, 'Faqat administrator uchun')
     issue = db.get(Issue, issue_id)
     if issue is None:
         raise HTTPException(404, 'Murojaat topilmadi')
-    digest = _bino_public_text_digest(issue)
-    approved_text = bool(digest and issue.public_text_approved_hash == digest)
-    approved_name = issue.public_photo_name or ''
-    approved_photo = bool(
-        re.fullmatch(r'[0-9a-f]{32}\.jpg', approved_name)
-        and not (DATA / 'public_photos' / approved_name).is_symlink()
-        and (DATA / 'public_photos' / approved_name).is_file()
-    )
-    has_original_photo = bool(issue.photo_name)
-    blockers = []
-    if not approved_text:
-        blockers.append('Ommaviy matn tasdiqlanmagan')
-    if approved_name and not approved_photo:
-        blockers.append('Tasdiqlangan surat fayli topilmadi')
-    if has_original_photo and not approved_photo:
-        blockers.append('Original suratning xavfsiz nusxasi tasdiqlanmagan')
-    if issue.moderation_status == 'HIDDEN':
-        blockers.append('Murojaat HIDDEN holatida')
-    blockers.append('Nashr qilish serverda hali bloklangan')
-    return {
-        'id': issue.id,
-        'publication_locked': True,
-        'moderation_status': issue.moderation_status,
-        'text_fields_complete': digest is not None,
-        'text_approved': approved_text,
-        'original_photo_exists': has_original_photo,
-        'approved_public_photo_exists': approved_photo,
-        'photo_will_be_omitted': has_original_photo and not approved_photo,
-        'requires_manual_privacy_review': True,
-        'blockers': blockers,
-        'ready_for_publication': False,
-    }
+    return _publication_safety_state(issue)
 
 
 # BINO_MODERATION_API_V1
 class ModerateIssueRequest(BaseModel):
     status: Literal['PENDING', 'PUBLISHED', 'HIDDEN']
     reason: str = Field(default='', max_length=300)
+    privacy_reviewed: bool = False
 
 
 @app.patch('/api/staff/issues/{issue_id}/moderation')
@@ -4648,18 +4678,18 @@ def moderate_issue(
     if staff.role != 'admin':
         raise HTTPException(403, 'Faqat administrator uchun')
 
-    issue = db.get(Issue, issue_id)
+    issue = db.scalar(select(Issue).where(Issue.id == issue_id).with_for_update())
     if issue is None:
         raise HTTPException(404, 'Murojaat topilmadi')
 
-    # Public publication remains locked until the public API,
-    # address and photo privacy checks are completed.
+    # Fail closed by default. Only explicit, manual, admin-approved staging
+    # publications are possible, and only when the exact public draft is approved.
     if data.status == 'PUBLISHED':
-        raise HTTPException(
-            409,
-            'Ommaviy nashr vaqtincha bloklangan: '
-            'suratlar va shaxsiy ma’lumotlar himoyasi yakunlanmagan'
-        )
+        safety = _publication_safety_state(issue)
+        if not safety['ready_for_publication']:
+            raise HTTPException(409, '; '.join(safety['blockers']))
+        if data.privacy_reviewed is not True:
+            raise HTTPException(409, 'Administrator ommaviy matn va suratning maxfiyligini tasdiqlashi kerak')
 
     previous = issue.moderation_status
 
@@ -4675,7 +4705,8 @@ def moderate_issue(
         action='MODERATION',
         note=(
             previous + ' -> ' + data.status +
-            (': ' + data.reason.strip() if data.reason.strip() else '')
+            ('; public privacy reviewed' if data.status == 'PUBLISHED'
+             else (': ' + data.reason.strip() if data.reason.strip() else ''))
         )[:1000],
     ))
 
