@@ -352,4 +352,3 @@ def test_every_staff_and_ads_admin_api_has_auth_dependency():
     assert audited_staff >= 45, 'Staff API guard scope is unexpectedly small'
     assert audited_ads >= 5, 'ADS Center admin guard scope is unexpectedly small'
     assert not missing, 'Missing authentication dependency: ' + ', '.join(sorted(set(missing)))
-
