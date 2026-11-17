@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import Depends, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Integer, String, Text, func, select
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Integer, String, Text, func, select, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -424,8 +424,10 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
         if not c:
             return Response(content='{}', media_type='application/json',
                             headers={'Cache-Control': 'no-store'})
-        # Views are ad responses, not unique users; no visitor identity is stored.
-        c.views += 1
+        # Views count successful ad responses, not unique visitors. Atomic SQL
+        # prevents overlapping requests from overwriting each other's counts.
+        db.execute(update(AdsCampaign).where(AdsCampaign.id == c.id)
+                   .values(views=AdsCampaign.views + 1))
         db.commit()
         from fastapi.responses import JSONResponse
         return JSONResponse({'id': c.id, 'title': c.title,
@@ -444,7 +446,9 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
             link = _safe_link(c.target_url)
         except ValueError:
             raise HTTPException(404)
-        c.clicks += 1
+        # Concurrent redirects must not lose clicks through ORM read/modify/write.
+        db.execute(update(AdsCampaign).where(AdsCampaign.id == c.id)
+                   .values(clicks=AdsCampaign.clicks + 1))
         db.commit()
         return RedirectResponse(link, status_code=302,
                                 headers={'Cache-Control': 'no-store'})
