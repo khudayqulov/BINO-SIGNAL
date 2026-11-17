@@ -307,3 +307,49 @@ def test_private_photo_is_reencoded_and_created_owner_only():
     with Image.open(result) as decoded:
         assert decoded.format == 'JPEG'
         assert not decoded.getexif()
+
+
+def test_every_staff_and_ads_admin_api_has_auth_dependency():
+    """Guard all registered private routes, not just two example endpoints.
+
+    The app may include routes installed by feature modules; recursively walk
+    FastAPI's actual dependency graph so wrappers cannot mask a missing check.
+    Never sends HTTP calls and never touches a production database.
+    """
+    from fastapi.routing import APIRoute
+
+    staff_guard = m.current_staff
+    ads_guard = m._bino_ads_v138['require_ads_admin']
+
+    def depends_on(dependant, expected):
+        seen = set()
+        queue = [dependant]
+        while queue:
+            dep = queue.pop()
+            if id(dep) in seen:
+                continue
+            seen.add(id(dep))
+            if dep.call is expected:
+                return True
+            queue.extend(dep.dependencies)
+        return False
+
+    audited_staff = 0
+    audited_ads = 0
+    missing = []
+    for route in m.app.routes:
+        if not isinstance(route, APIRoute):
+            continue
+        path = route.path
+        if path.startswith('/api/staff/') and path != '/api/staff/login':
+            audited_staff += 1
+            if not depends_on(route.dependant, staff_guard):
+                missing.append(path)
+        if path.startswith('/api/ads/admin/') and path != '/api/ads/admin/login':
+            audited_ads += 1
+            if not depends_on(route.dependant, ads_guard):
+                missing.append(path)
+    assert audited_staff >= 45, 'Staff API guard scope is unexpectedly small'
+    assert audited_ads >= 5, 'ADS Center admin guard scope is unexpectedly small'
+    assert not missing, 'Missing authentication dependency: ' + ', '.join(sorted(set(missing)))
+
