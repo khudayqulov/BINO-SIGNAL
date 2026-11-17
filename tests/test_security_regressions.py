@@ -386,3 +386,34 @@ def test_every_staff_and_ads_admin_api_has_auth_dependency():
     assert audited_staff >= 45, 'Staff API guard scope is unexpectedly small'
     assert audited_ads >= 5, 'ADS Center admin guard scope is unexpectedly small'
     assert not missing, 'Missing authentication dependency: ' + ', '.join(sorted(set(missing)))
+
+
+def test_telegram_bot_instance_lock_keeps_stable_inode(monkeypatch, tmp_path):
+    """Releasing the OS lock must NOT unlink its path: that permits 2 lock inodes.
+
+    Run only with synthetic test database (configured above); never start bot
+    polling, send Telegram requests, or read any real user records.
+    """
+    import verification_bot as bot
+
+    monkeypatch.setattr(bot, 'RUNTIME', tmp_path)
+    lock_path = tmp_path / 'synthetic_bot.lock'
+    monkeypatch.setattr(bot, 'LOCK', lock_path)
+
+    first = bot._acquire_instance_lock()
+    assert first is not None
+    try:
+        assert bot._acquire_instance_lock() is None
+        assert lock_path.exists()
+    finally:
+        bot._release_instance_lock(first)
+
+    # No unlink window: later processes see the SAME inode at this path.
+    assert lock_path.exists()
+    next_instance = bot._acquire_instance_lock()
+    assert next_instance is not None
+    try:
+        assert bot._acquire_instance_lock() is None
+    finally:
+        bot._release_instance_lock(next_instance)
+    assert lock_path.exists()
