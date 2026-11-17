@@ -70,6 +70,17 @@ def test_mismatched_size_is_flagged(tmp_path):
     assert state['categories']['proofs']['mismatched_size'] == 1
 
 
+def test_same_size_modified_content_is_detected(tmp_path):
+    root = setup(tmp_path)
+    file = root / 'data' / 'public_photos' / 'old.jpg'
+    file.write_bytes(b'hello')
+    archive = make_archive(tmp_path, {'public_photos/old.jpg': b'world'})
+    state = audit(root, archive)
+    assert not state['ok']
+    assert state['categories']['public_photos']['mismatched_size'] == 0
+    assert state['categories']['public_photos']['mismatched_hash'] == 1
+
+
 def test_archive_symlink_is_not_accepted(tmp_path):
     root = setup(tmp_path)
     archive = tmp_path / 'bad.tar.gz'
