@@ -417,3 +417,136 @@ def test_telegram_bot_instance_lock_keeps_stable_inode(monkeypatch, tmp_path):
     finally:
         bot._release_instance_lock(next_instance)
     assert lock_path.exists()
+
+
+def test_staff_telegram_link_code_is_one_time(client, monkeypatch):
+    """Synthetic staff code: second chat cannot link the same account or reuse it."""
+    import asyncio
+    import telegram_bot as bot
+
+    worker = None
+    code = secrets.token_urlsafe(12)
+    digest = hashlib.sha256(code.encode()).hexdigest()
+    with m.SessionLocal() as db:
+        worker = db.scalar(select(m.Staff).where(
+            m.Staff.username == 'security-test-worker'))
+        assert worker is not None
+        db.add(m.StaffTelegramCode(
+            code_hash=digest, staff_id=worker.id,
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=10)))
+        db.commit()
+        staff_id = worker.id
+
+    texts = []
+
+    async def fake_method(_client, name, **params):
+        assert name == 'sendMessage'
+        texts.append(params['text'])
+        return True
+
+    monkeypatch.setattr(bot, 'method', fake_method)
+
+    async def send_link(chat_id):
+        await bot.handle_message(None, {
+            'chat': {'type': 'private', 'id': chat_id},
+            'text': '/link ' + code,
+        })
+
+    first_chat = 1800000000 + secrets.randbelow(10000000)
+    asyncio.run(send_link(first_chat))
+    asyncio.run(send_link(first_chat + 1))
+    assert len(texts) == 2
+    assert 'bog‘landi' in texts[0]
+    assert 'ishlatilgan' in texts[1]
+    with m.SessionLocal() as db:
+        assert db.get(m.StaffTelegramCode, digest) is None
+        link = db.get(m.StaffTelegramLink, staff_id)
+        assert link is not None and link.chat_id == first_chat
+
+
+def test_staff_telegram_expired_link_code_rejected(client, monkeypatch):
+    import asyncio
+    import telegram_bot as bot
+
+    code = secrets.token_urlsafe(12)
+    digest = hashlib.sha256(code.encode()).hexdigest()
+    with m.SessionLocal() as db:
+        worker = db.scalar(select(m.Staff).where(
+            m.Staff.username == 'security-test-worker'))
+        db.add(m.StaffTelegramCode(
+            code_hash=digest, staff_id=worker.id,
+            expires_at=datetime.now(timezone.utc) - timedelta(minutes=1)))
+        db.commit()
+
+    result = []
+
+    async def fake_method(_client, name, **params):
+        result.append(params['text'])
+        return True
+
+    monkeypatch.setattr(bot, 'method', fake_method)
+    asyncio.run(bot.handle_message(None, {
+        'chat': {'type': 'private', 'id': 1900000000 + secrets.randbelow(10000000)},
+        'text': '/link ' + code,
+    }))
+    assert len(result) == 1 and 'ishlatilgan' in result[0]
+
+
+def test_staff_telegram_link_claim_is_atomic():
+    """Prevent reintroducing a non-atomic SELECT then DELETE pairing-code flow."""
+    import inspect
+    import telegram_bot as bot
+
+    source = inspect.getsource(bot.handle_message)
+    assert 'delete(StaffTelegramCode)' in source
+    assert '.returning(StaffTelegramCode.staff_id)' in source
+
+
+def test_telegram_outbox_retries_after_synthetic_failure(client, monkeypatch):
+    """An unsuccessful send must remain pending and be marked on later success."""
+    import asyncio
+    import httpx
+    import telegram_bot as bot
+
+    marker = 'Synthetic v150 notification ' + secrets.token_hex(4)
+    with m.SessionLocal() as db:
+        worker = db.scalar(select(m.Staff).where(
+            m.Staff.username == 'security-test-worker'))
+        issue = m.Issue(
+            code='BINO-TEST-BOT-' + secrets.token_hex(4).upper(),
+            title='Synthetic test issue', category='lights',
+            description='Synthetic notification only', address='Test area',
+            phone='+998900000000', identity='citizen:bot-test',
+            tracking_secret_hash='0' * 64, status='NEW',
+        )
+        db.add(issue)
+        db.flush()
+        notice = m.StaffNotification(
+            staff_id=worker.id, issue_id=issue.id, text=marker,
+            attempt_count=0)
+        db.add(notice)
+        db.commit()
+        notice_id = notice.id
+
+    attempts = []
+
+    async def fake_method(_client, name, **params):
+        assert name == 'sendMessage'
+        if params['text'] == marker:
+            attempts.append(marker)
+            if len(attempts) == 1:
+                raise httpx.ReadTimeout('Synthetic Telegram outage')
+        return True
+
+    monkeypatch.setattr(bot, 'method', fake_method)
+    asyncio.run(bot.send_pending(None, limit=200))
+    with m.SessionLocal() as db:
+        row = db.get(m.StaffNotification, notice_id)
+        assert row.delivered_at is None
+        assert row.attempt_count == 1
+    asyncio.run(bot.send_pending(None, limit=200))
+    with m.SessionLocal() as db:
+        row = db.get(m.StaffNotification, notice_id)
+        assert row.delivered_at is not None
+        assert row.attempt_count == 1
+    assert len(attempts) == 2
