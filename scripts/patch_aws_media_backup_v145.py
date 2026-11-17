@@ -25,7 +25,7 @@ WANTED = (
 )
 START = 'tar -czf "$MEDIA_TMP" -C "$ROOT" \\'
 MARKER = '# BINO_MEDIA_BACKUP_COMPLETE_V145'
-REPLACEMENT = """# BINO_MEDIA_BACKUP_COMPLETE_V145
+REPLACEMENT = r"""# BINO_MEDIA_BACKUP_COMPLETE_V145
 # Paths may not exist until the corresponding media is first uploaded.
 MEDIA_DIRS=(data/uploads data/proofs data/staff_photos data/public_photos data/public_photo_drafts data/ads-media)
 MEDIA_PRESENT=()
