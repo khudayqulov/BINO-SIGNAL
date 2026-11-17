@@ -44,6 +44,9 @@ jobs:
       - name: Run isolated security regression tests
         run: python -m pytest -q tests
 
+      - name: Verify citizen, staff and ads page assets
+        run: python scripts/check_frontend_assets_v143.py
+
       - name: Check Python syntax
         run: |
           python -m compileall -q app
