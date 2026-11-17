@@ -50,9 +50,13 @@ if __name__ == '__main__':
         cid = c.json()['id']
         public = client.get('/api/ads/public')
         assert public.status_code == 200 and public.json()['id'] == cid
+        second_view = client.get('/api/ads/public')
+        assert second_view.status_code == 200 and second_view.json()['id'] == cid
         assert 'contact_phone' not in public.text
         clicked = client.get('/ads/go/'+str(cid), follow_redirects=False)
         assert clicked.status_code == 302 and clicked.headers['location']=='https://example.org'
+        second_click = client.get('/ads/go/'+str(cid), follow_redirects=False)
+        assert second_click.status_code == 302
         payment = client.post('/api/ads/admin/payments',headers=ads_headers,
                 json={'campaign_id':cid,'amount_som':300000})
         expense = client.post('/api/ads/admin/expenses',headers=ads_headers,
@@ -60,7 +64,7 @@ if __name__ == '__main__':
         assert payment.status_code == 201 and expense.status_code == 201
         dash = client.get('/api/ads/admin/dashboard',headers=ads_headers).json()
         assert dash['revenue_som']==300000 and dash['profit_som']==250000
-        assert dash['views'] >= 1 and dash['clicks']==1
+        assert dash['views'] == 2 and dash['clicks'] == 2
         assert client.get('/api/ads/admin/report.csv',headers=ads_headers).status_code==200
         paused = client.patch('/api/ads/admin/campaigns/'+str(cid),
                    headers=ads_headers,json={'status':'paused'})
