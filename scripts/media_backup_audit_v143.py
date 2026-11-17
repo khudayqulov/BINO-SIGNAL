@@ -6,6 +6,7 @@ identifiers or filenames are printed. Counts are safe for a public support chat.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import tarfile
@@ -37,6 +38,7 @@ def audit(root: Path, archive: Path) -> dict:
 
     archive_time = archive.stat().st_mtime
     entries: dict[str, tarfile.TarInfo] = {}
+    archived_hashes: dict[str, str] = {}
     covered_dirs: set[str] = set()
     try:
         with tarfile.open(archive, 'r:gz') as tar:
@@ -64,9 +66,14 @@ def audit(root: Path, archive: Path) -> dict:
                     if stream is None:
                         result['errors'].append('Arxiv fayli o‘qilmadi')
                         continue
+                    digest = hashlib.sha256()
                     with stream:
-                        while stream.read(128 * 1024):
-                            pass
+                        while True:
+                            chunk = stream.read(128 * 1024)
+                            if not chunk:
+                                break
+                            digest.update(chunk)
+                    archived_hashes[entry.name] = digest.hexdigest()
     except (tarfile.TarError, OSError, EOFError, ValueError):
         result['errors'].append('Media arxivi ochilmadi yoki to‘liq o‘qilmadi')
         return result
@@ -76,6 +83,7 @@ def audit(root: Path, archive: Path) -> dict:
         found = 0
         missing = 0
         stale = 0
+        different_hash = 0
         new = 0
         if not folder.is_dir():
             result['warnings'].append(cat + ': katalog hali mavjud emas')
@@ -97,11 +105,24 @@ def audit(root: Path, archive: Path) -> dict:
                     else:
                         new += 1
                     continue
+                if meta.st_mtime > archive_time:
+                    new += 1
+                    continue
                 if member.size != meta.st_size:
-                    if meta.st_mtime <= archive_time:
-                        stale += 1
-                    else:
-                        new += 1
+                    stale += 1
+                    continue
+                digest = hashlib.sha256()
+                with file.open('rb') as src:
+                    while True:
+                        chunk = src.read(128 * 1024)
+                        if not chunk:
+                            break
+                        digest.update(chunk)
+                # Avoid false alarms if a file changed while it was being read.
+                if file.stat().st_mtime != meta.st_mtime or file.stat().st_size != meta.st_size:
+                    new += 1
+                elif digest.hexdigest() != archived_hashes.get(path):
+                    different_hash += 1
         archived_count = sum(1 for name in entries if PurePosixPath(name).parts[1] == cat)
         covered = cat in covered_dirs
         result['categories'][cat] = {
@@ -109,11 +130,12 @@ def audit(root: Path, archive: Path) -> dict:
             'archived_files': archived_count,
             'missing_before_backup': missing,
             'mismatched_size': stale,
+            'mismatched_hash': different_hash,
             'changed_after_backup': new,
             'directory_present_in_archive': covered,
         }
-        if missing or stale:
-            result['errors'].append(cat + ': backupda eski fayllar yo‘q yoki hajmi mos emas')
+        if missing or stale or different_hash:
+            result['errors'].append(cat + ': backupda eski fayllar yo‘q yoki mazmuni mos emas')
         if found and not covered:
             result['errors'].append(cat + ': katalog backupga kiritilmagan')
         if not covered and not found:
@@ -137,11 +159,12 @@ def main() -> int:
     else:
         print('BINO SIGNAL — V143 MEDIA BACKUP AUDIT (READ-ONLY)')
         for category, item in state['categories'].items():
-            status = 'FAIL' if item['missing_before_backup'] or item['mismatched_size'] else (
+            status = 'FAIL' if item['missing_before_backup'] or item['mismatched_size'] or item['mismatched_hash'] else (
                 'WARN' if not item['directory_present_in_archive'] else 'PASS')
             print(f"[{status}] {category}: live={item['source_files']}, "
                   f"archive={item['archived_files']}, missing={item['missing_before_backup']}, "
-                  f"size_diff={item['mismatched_size']}, newer={item['changed_after_backup']}")
+                  f"size_diff={item['mismatched_size']}, hash_diff={item['mismatched_hash']}, "
+                  f"newer={item['changed_after_backup']}")
         for msg in state['warnings']:
             print('[WARN] ' + msg)
         for msg in state['errors']:
