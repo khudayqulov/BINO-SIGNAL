@@ -198,6 +198,40 @@ def test_secure_one_time_citizen_cookie(client, monkeypatch):
     assert 'bino_sms_session=' in cookie
     assert 'httponly' in cookie and 'secure' in cookie and 'samesite=lax' in cookie
     assert client.post('/api/citizen/phone/confirm', json={'code': code}).status_code == 400
+    # The one-time code is gone and a single website session was created.
+    with m.SessionLocal() as db:
+        assert db.get(m.CitizenPhoneCode, hashlib.sha256(code.encode()).hexdigest()) is None
+        citizen = db.scalar(select(m.SmsCitizen).where(m.SmsCitizen.phone == phone))
+        assert citizen is not None
+        sessions = db.scalars(select(m.SmsCitizenSession).where(
+            m.SmsCitizenSession.citizen_id == citizen.id)).all()
+        assert len(sessions) == 1
+
+
+def test_citizen_code_claim_uses_atomic_delete():
+    # Structural regression: SELECT followed by DELETE permits concurrent OTP reuse
+    # under PostgreSQL READ COMMITTED, even if a sequential reuse test passes.
+    import inspect
+    source = inspect.getsource(m.confirm_citizen_phone)
+    assert 'delete(CitizenPhoneCode)' in source
+    assert '.returning(CitizenPhoneCode.telegram_id)' in source
+
+
+def test_expired_citizen_code_rejected_without_login(client):
+    code = secrets.token_hex(6).upper()
+    uid = 1500000000 + secrets.randbelow(20000000)
+    phone = '+9989' + str(10000000 + secrets.randbelow(89999999))
+    hashed = hashlib.sha256(code.encode()).hexdigest()
+    with m.SessionLocal() as db:
+        db.add(m.CitizenPhone(telegram_id=uid, chat_id=uid, phone=phone))
+        db.add(m.CitizenPhoneCode(code_hash=hashed, telegram_id=uid,
+                                  expires_at=datetime.now(timezone.utc) - timedelta(seconds=5)))
+        db.commit()
+    response = client.post('/api/citizen/phone/confirm', json={'code': code})
+    assert response.status_code == 400
+    with m.SessionLocal() as db:
+        assert db.get(m.CitizenPhoneCode, hashed) is None
+        assert db.scalar(select(m.SmsCitizen).where(m.SmsCitizen.phone == phone)) is None
 
 
 def test_production_mode_does_not_start(client, monkeypatch):
