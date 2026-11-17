@@ -516,7 +516,8 @@ def test_telegram_outbox_retries_after_synthetic_failure(client, monkeypatch):
             code='BINO-TEST-BOT-' + secrets.token_hex(4).upper(),
             title='Synthetic test issue', category='lights',
             description='Synthetic notification only', address='Test area',
-            status='NEW',
+            phone='+998900000000', identity='citizen:bot-test',
+            tracking_secret_hash='0' * 64, status='NEW',
         )
         db.add(issue)
         db.flush()
