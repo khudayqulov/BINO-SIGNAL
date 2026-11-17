@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, event, inspect, select, func, text as sql_text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, event, inspect, or_, select, func, text as sql_text
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 log = logging.getLogger('bino.ops')
@@ -175,23 +175,27 @@ def install(*, app, Base, Issue, Staff, BrigadeIssue, get_db, current_staff, web
     def photo_queue(limit: int = Query(60, ge=1, le=100),
                     staff=Depends(current_staff), db: Session = Depends(get_db)):
         guard_admin(staff)
-        # Only pending photos; existing old photos are pending until reviewed.
-        candidates = db.scalars(select(Issue).where(Issue.photo_name.is_not(None))
-                                .order_by(Issue.created_at.desc()).limit(200)).all()
-        reviews = {r.issue_id: r for r in db.scalars(
-            select(CitizenPhotoReview).where(
-                CitizenPhotoReview.issue_id.in_([i.id for i in candidates])
+        # Filter pending review state in SQL BEFORE LIMIT. Previously the
+        # latest 200 photo issues were loaded first; if those were reviewed,
+        # older still-pending photos disappeared from the moderation queue.
+        pending = (
+            select(Issue.id, Issue.code)
+            .outerjoin(CitizenPhotoReview, CitizenPhotoReview.issue_id == Issue.id)
+            .where(
+                Issue.photo_name.is_not(None),
+                or_(
+                    CitizenPhotoReview.issue_id.is_(None),
+                    CitizenPhotoReview.photo_name != Issue.photo_name,
+                    CitizenPhotoReview.decision == 'PENDING',
+                ),
             )
-        )} if candidates else {}
-        items = []
-        for issue in candidates:
-            review = reviews.get(issue.id)
-            if review and review.photo_name == issue.photo_name and review.decision != 'PENDING':
-                continue
-            items.append({'issue_id': issue.id, 'code': issue.code, 'status': 'PENDING'})
-            if len(items) >= limit:
-                break
-        return {'items': items}
+            .order_by(Issue.created_at.desc(), Issue.id.desc())
+            .limit(limit)
+        )
+        return {'items': [
+            {'issue_id': issue_id, 'code': code, 'status': 'PENDING'}
+            for issue_id, code in db.execute(pending).all()
+        ]}
 
     @router.post('/api/staff/admin/internal/photos/{issue_id}/decision')
     def review_photo(issue_id: int, data: PhotoDecision,

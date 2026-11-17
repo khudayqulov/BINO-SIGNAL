@@ -550,3 +550,55 @@ def test_telegram_outbox_retries_after_synthetic_failure(client, monkeypatch):
         assert row.delivered_at is not None
         assert row.attempt_count == 1
     assert len(attempts) == 2
+
+
+def test_admin_photo_queue_keeps_older_pending_after_200_reviewed(client, tokens):
+    """Moderation must not hide older unreviewed photos behind 200 newer reviews."""
+    now = datetime.now(timezone.utc)
+    Review = m._bino_internal_ops_v134['PhotoReview']
+    prefix = 'BINO-PHOTO-QUEUE-' + secrets.token_hex(3).upper()
+    with m.SessionLocal() as db:
+        old = m.Issue(
+            code=prefix + '-OLD', title='Synthetic older pending photo',
+            category='lights', description='Synthetic test only',
+            address='Test district', phone='+998900000000',
+            identity='citizen:queue-test', tracking_secret_hash='0' * 64,
+            photo_name='synthetic-old.jpg', status='NEW',
+            created_at=now - timedelta(days=10))
+        db.add(old)
+        db.flush()
+        old_id = old.id
+
+        # Previously only the latest 200 were fetched before filtering out
+        # already-reviewed photos, so this older pending row was invisible.
+        for number in range(205):
+            issue = m.Issue(
+                code=f'{prefix}-{number:03d}',
+                title='Synthetic reviewed photo', category='lights',
+                description='Synthetic test only', address='Test district',
+                phone='+998900000000', identity='citizen:queue-test',
+                tracking_secret_hash='0' * 64,
+                photo_name=f'synthetic-{number}.jpg',
+                status='NEW', created_at=now)
+            db.add(issue)
+            db.flush()
+            db.add(Review(issue_id=issue.id, photo_name=issue.photo_name,
+                          decision='APPROVED'))
+        db.commit()
+
+    url = '/api/staff/admin/internal/photos?limit=20'
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=tokens['worker']).status_code == 403
+    found = client.get(url, headers=tokens['admin'])
+    assert found.status_code == 200, found.text
+    ids = {item['issue_id'] for item in found.json()['items']}
+    assert old_id in ids, 'Older pending photo disappeared behind reviewed rows'
+
+    with m.SessionLocal() as db:
+        old_review = Review(issue_id=old_id, photo_name='synthetic-old.jpg',
+                            decision='APPROVED')
+        db.add(old_review)
+        db.commit()
+    refreshed = client.get(url, headers=tokens['admin'])
+    assert refreshed.status_code == 200
+    assert old_id not in {item['issue_id'] for item in refreshed.json()['items']}
