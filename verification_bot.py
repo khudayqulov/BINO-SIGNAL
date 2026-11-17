@@ -360,10 +360,10 @@ def _release_instance_lock(handle):
         handle.close()
     except OSError:
         pass
-    try:
-        LOCK.unlink()
-    except OSError:
-        pass
+    # Keep the lock path and its inode stable after unlock. Unlinking it
+    # creates a race: another process can lock the old inode just before the
+    # unlink, while a third process creates and locks a new file at this path.
+    # The OS lock itself is released on process exit, so cleanup is unnecessary.
 
 
 async def main():
