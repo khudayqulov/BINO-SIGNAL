@@ -10,7 +10,8 @@ from __future__ import annotations
 import hashlib
 import os
 from datetime import datetime, timezone
-from sqlalchemy import select
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 import httpx
 from app.main import (SessionLocal, StaffTelegramCode, StaffTelegramLink,
                       StaffNotification, ProfileReviewAlert, CitizenNotification, CitizenPhone)
@@ -48,19 +49,37 @@ async def handle_message(client, message: dict):
         await method(client, 'sendMessage', chat_id=chatid, text='❌ Kod noto‘g‘ri.')
         return
     digest = hashlib.sha256(code.encode()).hexdigest()
+    invalid = '❌ Kod ishlatilgan, eskirgan yoki Telegram avval bog‘langan.'
     with SessionLocal() as db:
-        valid = db.get(StaffTelegramCode, digest)
-        expires = (valid.expires_at.replace(tzinfo=timezone.utc) if valid and
-                   valid.expires_at.tzinfo is None else valid.expires_at if valid else None)
         existing = db.scalar(select(StaffTelegramLink).where(StaffTelegramLink.chat_id == chatid))
-        target = db.get(StaffTelegramLink, valid.staff_id) if valid else None
-        if not valid or expires <= _now() or existing or target:
-            text = '❌ Kod ishlatilgan, eskirgan yoki Telegram avval bog‘langan.'
+        if existing:
+            text = invalid
         else:
-            db.add(StaffTelegramLink(staff_id=valid.staff_id, chat_id=chatid))
-            db.delete(valid)
-            db.commit()
-            text = '✅ Xodim kabineti Telegramga bog‘landi.'
+            # DELETE ... RETURNING atomically consumes the single-use pairing
+            # code. Two concurrent chats cannot both claim it on PostgreSQL.
+            staff_id = db.execute(
+                delete(StaffTelegramCode)
+                .where(StaffTelegramCode.code_hash == digest,
+                       StaffTelegramCode.expires_at > _now())
+                .returning(StaffTelegramCode.staff_id)
+            ).scalar_one_or_none()
+            if staff_id is None:
+                db.rollback()
+                text = invalid
+            elif db.get(StaffTelegramLink, staff_id):
+                # Do not burn the code if the staff account was already linked.
+                db.rollback()
+                text = invalid
+            else:
+                db.add(StaffTelegramLink(staff_id=staff_id, chat_id=chatid))
+                try:
+                    db.commit()
+                except IntegrityError:
+                    # Another pairing may have won a unique-link race.
+                    db.rollback()
+                    text = invalid
+                else:
+                    text = '✅ Xodim kabineti Telegramga bog‘landi.'
     await method(client, 'sendMessage', chat_id=chatid, text=text)
 
 
