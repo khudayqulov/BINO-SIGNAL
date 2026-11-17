@@ -2019,13 +2019,25 @@ def confirm_citizen_phone(data: ConfirmCitizenPhone, request: Request, response:
     """
     check_rate(request, 'phone_code', 10, 600)
     hashed = hashlib.sha256(data.code.strip().upper().encode()).hexdigest()
-    row = db.get(CitizenPhoneCode, hashed)
-    if not row:
+    now = datetime.now(timezone.utc)
+    # Atomically claim the one-time code BEFORE creating a session. A SELECT
+    # followed by a later DELETE permits two concurrent confirmations to read
+    # the same code on PostgreSQL. DELETE ... RETURNING allows only one winner.
+    telegram_id = db.execute(
+        delete(CitizenPhoneCode)
+        .where(CitizenPhoneCode.code_hash == hashed,
+               CitizenPhoneCode.expires_at > now)
+        .returning(CitizenPhoneCode.telegram_id)
+    ).scalar_one_or_none()
+    if telegram_id is None:
+        # Retain the old behavior of pruning an expired submitted code.
+        db.execute(delete(CitizenPhoneCode).where(
+            CitizenPhoneCode.code_hash == hashed,
+            CitizenPhoneCode.expires_at <= now))
+        db.commit()
         raise HTTPException(400, 'Kod xato yoki muddati tugagan')
-    expiry = row.expires_at.replace(tzinfo=timezone.utc) if row.expires_at.tzinfo is None else row.expires_at
-    person_phone = db.get(CitizenPhone, row.telegram_id)
-    if not person_phone or expiry <= datetime.now(timezone.utc):
-        db.delete(row)
+    person_phone = db.get(CitizenPhone, telegram_id)
+    if not person_phone:
         db.commit()
         raise HTTPException(400, 'Kod xato yoki muddati tugagan')
     existing = db.scalar(select(SmsCitizen).where(SmsCitizen.phone == person_phone.phone))
@@ -2036,7 +2048,6 @@ def confirm_citizen_phone(data: ConfirmCitizenPhone, request: Request, response:
         existing = SmsCitizen(phone=person_phone.phone, full_name=new_name)
         db.add(existing)
         db.flush()
-    db.delete(row)
     # Revoke previous web sessions on login: one authenticated account per telephone.
     db.execute(delete(SmsCitizenSession).where(SmsCitizenSession.citizen_id == existing.id))
     secret = secrets.token_urlsafe(42)
