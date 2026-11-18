@@ -132,14 +132,17 @@ def audit(root: Path, backup_dir: Path) -> dict:
         record('project_root', 'FAIL', 'Loyiha katalogi mavjud emas')
         return result
 
-    code, local = command(['git', 'rev-parse', '--short', 'HEAD'], cwd=root)
-    remote_code, origin = command(['git', 'rev-parse', '--short', 'origin/main'], cwd=root)
+    # The audit may be run with sudo; only these read-only Git calls trust
+    # the operator-specified checkout path, without editing global git config.
+    read_only_git = ['git', '-c', 'safe.directory=' + str(root.resolve())]
+    code, local = command(read_only_git + ['rev-parse', '--short', 'HEAD'], cwd=root)
+    remote_code, origin = command(read_only_git + ['rev-parse', '--short', 'origin/main'], cwd=root)
     if code == 0:
         record('git_head', 'PASS', 'Local: ' + local[:16] +
                ('; origin/main: ' + origin[:16] if remote_code == 0 else '; remote ref unknown'))
     else:
         record('git_head', 'WARN', 'Git versiya maʼlum emas')
-    code, changes = command(['git', 'status', '--porcelain=v1', '--untracked-files=normal'], cwd=root)
+    code, changes = command(read_only_git + ['status', '--porcelain=v1', '--untracked-files=normal'], cwd=root)
     if code == 0:
         lines = changes.splitlines()
         untracked = sum(line.startswith('??') for line in lines)
