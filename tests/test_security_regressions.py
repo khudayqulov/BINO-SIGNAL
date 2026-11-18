@@ -114,6 +114,47 @@ def test_private_api_needs_staff_token(client):
     assert client.get('/api/staff/me').status_code == 401
 
 
+def test_staff_and_ads_login_remain_separated(client):
+    """An ADS account must only authenticate through ADS login, not staff login.
+
+    Both login flows currently use the StaffToken table, so checking the role
+    *before issuing* a token is essential. All records are synthetic and live
+    only in the throwaway SQLite test database.
+    """
+    username = 'security-test-ads-role'
+    password = 'SyntheticAdsOnlyPassword_84726'
+    salt = secrets.token_hex(16)
+    with m.SessionLocal() as db:
+        ads = m.Staff(
+            username=username, display_name='Synthetic Ads Role',
+            salt=salt, password_hash=m.hash_password(password, salt),
+            role='ads_admin', is_active=True, must_change_password=False)
+        db.add(ads)
+        db.commit()
+        ads_id = ads.id
+
+    credentials = {'username': username, 'password': password}
+    staff_login = client.post('/api/staff/login', json=credentials)
+    assert staff_login.status_code == 401
+    assert 'token' not in staff_login.json()
+
+    proper_login = client.post('/api/ads/admin/login', json=credentials)
+    assert proper_login.status_code == 200, proper_login.text
+    token = proper_login.json()['token']
+    ads_header = {'X-Bino-Ads-Token': token}
+    staff_header = {'X-Bino-Staff-Token': token}
+    assert client.get('/api/ads/admin/me', headers=ads_header).status_code == 200
+    assert client.get('/api/staff/me', headers=staff_header).status_code == 403
+
+    # Even an existing ADS token must stop working if a forced password
+    # change is later placed on the account.
+    with m.SessionLocal() as db:
+        db.get(m.Staff, ads_id).must_change_password = True
+        db.commit()
+    assert client.get('/api/ads/admin/me', headers=ads_header).status_code == 403
+    assert client.post('/api/ads/admin/login', json=credentials).status_code == 403
+
+
 def test_pending_issue_and_photo_not_public(client, pending_issue):
     response = client.get('/api/issues')
     assert response.status_code == 200
