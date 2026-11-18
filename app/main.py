@@ -2330,7 +2330,9 @@ def staff_login(credentials: Credentials, request: Request, db: Session = Depend
     # Even unknown logins cost one PBKDF2 pass to reduce username enumeration.
     test_salt = staff.salt if staff else '0' * 32
     test_hash = staff.password_hash if staff else '0' * 64
-    if not staff or not staff.is_active or not hmac.compare_digest(hash_password(credentials.password, test_salt), test_hash):
+    # Staff and ADS Center have separate login policies despite shared token storage.
+    # Only these two roles may receive a staff-login session.
+    if not staff or not staff.is_active or staff.role not in ('admin', 'worker') or not hmac.compare_digest(hash_password(credentials.password, test_salt), test_hash):
         raise HTTPException(401, 'Login yoki parol noto‘g‘ri')
     token = secrets.token_urlsafe(32)
     db.add(StaffToken(token_hash=hashlib.sha256(token.encode()).hexdigest(), staff_id=staff.id,
