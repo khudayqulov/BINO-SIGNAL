@@ -207,7 +207,7 @@ def install(*, app, Base, Staff, StaffToken, get_db, hash_password, check_rate,
         if expiry <= _now():
             raise HTTPException(401, 'Sessiya muddati tugagan')
         staff = db.get(Staff, session.staff_id)
-        if not staff or not staff.is_active or staff.role != 'ads_admin':
+        if not staff or not staff.is_active or staff.role != 'ads_admin' or staff.must_change_password:
             raise HTTPException(403, 'Reklama administratoriga ruxsat talab qilinadi')
         return staff
 
