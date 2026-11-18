@@ -47,6 +47,9 @@ jobs:
       - name: Verify citizen, staff and ads page assets
         run: python scripts/check_frontend_assets_v143.py
 
+      - name: Check HTML pages against strict CSP
+        run: python scripts/check_csp_html_v152.py
+
       - name: Check Python syntax
         run: |
           python -m compileall -q app
