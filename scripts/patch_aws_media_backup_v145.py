@@ -97,7 +97,9 @@ def patch_file(path: Path, apply: bool = False) -> dict:
         os.chmod(temporary, mode.st_mode & 0o7777)
         if hasattr(os, 'chown'):
             os.chown(temporary, mode.st_uid, mode.st_gid)
-        checked = subprocess.run(['bash', '-n', temporary],
+        # Validate through stdin to avoid Git Bash rejecting Windows-style temp paths.
+        # This checks the exact candidate content before atomic replacement.
+        checked = subprocess.run(['bash', '-n'], input=target,
                                  capture_output=True, text=True, check=False)
         if checked.returncode != 0:
             raise RuntimeError('Yangi skript bash -n tekshiruvidan o‘tmadi')
