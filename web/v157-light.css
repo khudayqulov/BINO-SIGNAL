@@ -22,3 +22,81 @@ html[data-theme="light"] a:focus-visible,html[data-theme="light"] button:focus-v
 .bino-v157-icon-only{display:inline-flex;align-items:center;justify-content:center;}
 @media(max-width:640px){.bino-v157-legal-links{padding:12px 6px;gap:8px 12px;}html[data-theme="light"] :is(.top,.topbar){box-shadow:none!important;}}
 @media(prefers-reduced-motion:reduce){.bino-v157-icon{transition:none!important;}}
+
+
+/* V157.2: beat legacy pg101 / bs93 highly specific !important dark overrides. */
+html[data-theme="light"] body.bs93-gold-public{
+ --bs93-bg:#f5f8fc;--bs93-sidebar:#fff;--bs93-panel:#fff;--bs93-panel-hi:#eff5fc;
+ --bs93-edge:#dce5f0;--bs93-gold:#2563eb;--bs93-soft:#1d4ed8;
+ --bs93-text:#172b4d;--bs93-muted:#526580;
+ --white:#fff;--paper:#fff;--bg:#f5f8fc;--ink:#172b4d;--gold:#2563eb;
+ --line:#dce5f0;--muted:#526580;color-scheme:light!important;
+ background:#f5f8fc!important;color:#172b4d!important;
+ background-image:none!important;
+}
+html[data-theme="light"] body.bs93-gold-public .site{background:#f5f8fc!important;}
+html[data-theme="light"] body.bs93-gold-public .top,
+html[data-theme="light"] body.pg101.bs93-gold-public .top,
+html[data-theme="light"] body.pg101.bs93-gold-public :is(.topnav,.account){
+ background:#fff!important;color:#172b4d!important;border-color:#dce5f0!important;
+ box-shadow:0 3px 18px #172b4d10!important;
+}
+html[data-theme="light"] body.bs93-gold-public #main,
+html[data-theme="light"] body.bs93-gold-public .page,
+html[data-theme="light"] body.bs93-gold-public #page-home,
+html[data-theme="light"] body.bs93-gold-public .bs93-home-main-grid{
+ background:#f5f8fc!important;color:#172b4d!important;
+}
+html[data-theme="light"] body.bs93-gold-public .brand strong,
+html[data-theme="light"] body.pg101.bs93-gold-public .brand strong{color:#172b4d!important;}
+html[data-theme="light"] body.bs93-gold-public .brand strong em,
+html[data-theme="light"] body.pg101.bs93-gold-public .brand strong em{color:#2563eb!important;}
+html[data-theme="light"] body.bs93-gold-public .brand small{color:#526580!important;}
+html[data-theme="light"] body.bs93-gold-public .symbol,
+html[data-theme="light"] body.pg101.bs93-gold-public .brand .symbol{
+ background:#e7f0ff!important;color:#1d4ed8!important;border-color:#bcd4ff!important;
+ box-shadow:none!important;
+}
+html[data-theme="light"] body.bs93-gold-public .topnav .navbtn,
+html[data-theme="light"] body.pg101.bs93-gold-public .navbtn{color:#344866!important;background:transparent!important;}
+html[data-theme="light"] body.bs93-gold-public .topnav .navbtn.selected,
+html[data-theme="light"] body.bs93-gold-public .topnav .navbtn:hover,
+html[data-theme="light"] body.pg101.bs93-gold-public .navbtn.selected{
+ color:#1d4ed8!important;background:#e7f0ff!important;border-color:#bcd4ff!important;
+ box-shadow:none!important;
+}
+html[data-theme="light"] body.bs93-gold-public .account :is(.pill,button,.btn-light,.btn-outline),
+html[data-theme="light"] body.pg101.bs93-gold-public .account :is(.pill,button){
+ background:#eef5ff!important;color:#1d4ed8!important;border-color:#c8dcff!important;
+}
+html[data-theme="light"] body.pg101.bs93-gold-public #page-home>.hero,
+html[data-theme="light"] body.bs93-gold-public #page-home>.hero{
+ background-image:linear-gradient(90deg,rgba(248,251,255,.97) 0%,rgba(248,251,255,.9) 47%,rgba(248,251,255,.24) 100%),var(--pg-licensed-city),var(--pg-local-city)!important;
+ background-color:#eaf2ff!important;background-position:center,center,center!important;
+ border:1px solid #cfddec!important;box-shadow:0 12px 40px rgba(28,62,110,.09)!important;
+}
+html[data-theme="light"] body.bs93-gold-public #page-home>.hero:before{
+ background:transparent!important;
+}
+html[data-theme="light"] body.bs93-gold-public #page-home .hero :is(h1,h1 span,p),
+html[data-theme="light"] body.pg101.bs93-gold-public #page-home .hero :is(h1,h1 span,p){
+ color:#172b4d!important;text-shadow:none!important;
+}
+html[data-theme="light"] body.bs93-gold-public #page-home .hero h1 span{color:#2563eb!important;}
+html[data-theme="light"] body.bs93-gold-public #page-home .hero :is(.btn-gold,.btn-light,.btn-glass),
+html[data-theme="light"] body.pg101.bs93-gold-public #page-home .hero :is(.btn-gold,.btn-light,.btn-glass){
+ border-color:#bfdaff!important;box-shadow:none!important;
+}
+html[data-theme="light"] body.bs93-gold-public #page-home .hero .btn-gold{
+ background:#2563eb!important;color:#fff!important;
+}
+html[data-theme="light"] body.bs93-gold-public #page-home .hero :is(.btn-light,.btn-glass){
+ background:rgba(255,255,255,.93)!important;color:#1d4ed8!important;
+}
+html[data-theme="light"] body.bs93-gold-public :is(.bs76-citizen-card,.form-card,.card,.stat,.stats .item,.panel,.section,.bino-ad-card,.bino-ads-v138,.box){
+ background:#fff!important;color:#172b4d!important;border-color:#dce5f0!important;
+}
+html[data-theme="light"] body.bs93-gold-public :is(.footer,.kicker,.eyebrow,.subtle,.pill,.bs76-eyebrow){color:#526580!important;}
+html[data-theme="light"] body.bs93-gold-public :is(.btn-gold,.btn-primary){background:#2563eb!important;color:white!important;border-color:#2563eb!important;}
+/* Preserve text legibility regardless of the legacy cinematic overlays. */
+html[data-theme="light"] body.bs93-gold-public :is(.hero,.top,.bs76-citizen-card)::after{box-shadow:none!important;}
