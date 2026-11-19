@@ -34,5 +34,5 @@ def test_svg_icons_are_local_and_do_not_replace_labels():
     code = (WEB / "v158-icons.js").read_text(encoding="utf-8")
     assert "createElementNS" in code
     assert ".bs76-card-symbol" in code
-    assert "querySelectorAll('.bs76-card-symbol')" in code
+    assert ".staff-icon-button" in code
     assert "textContent=" not in code
