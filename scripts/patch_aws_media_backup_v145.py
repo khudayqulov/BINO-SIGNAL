@@ -67,6 +67,30 @@ def make_patch(source: str) -> str:
     return ''.join(lines[:i]) + REPLACEMENT + ''.join(lines[j:])
 
 
+
+def resolve_bash() -> str:
+    """Prefer Git for Windows Bash rather than the Windows WSL bash.exe shim."""
+    if os.name == 'nt':
+        candidates = []
+        git = shutil.which('git')
+        if git:
+            git_path = Path(git).resolve()
+            for parent in list(git_path.parents)[:4]:
+                candidates.extend((parent / 'bin' / 'bash.exe',
+                                   parent / 'usr' / 'bin' / 'bash.exe'))
+        for env_name in ('ProgramFiles', 'ProgramFiles(x86)'):
+            base = os.environ.get(env_name)
+            if base:
+                candidates.append(Path(base) / 'Git' / 'bin' / 'bash.exe')
+        for candidate in candidates:
+            if candidate.is_file():
+                return str(candidate)
+    bash = shutil.which('bash')
+    if not bash:
+        raise RuntimeError('Bash topilmadi: Git for Windows Bash yoki Bash o‘rnating')
+    return bash
+
+
 def patch_file(path: Path, apply: bool = False) -> dict:
     if not path.is_absolute() or path.name != 'bino-signal-backup.sh':
         raise ValueError('Backup skriptining aynan absolut /.../bino-signal-backup.sh yo‘lini kiriting')
@@ -99,10 +123,12 @@ def patch_file(path: Path, apply: bool = False) -> dict:
             os.chown(temporary, mode.st_uid, mode.st_gid)
         # Validate through stdin to avoid Git Bash rejecting Windows-style temp paths.
         # This checks the exact candidate content before atomic replacement.
-        checked = subprocess.run(['bash', '-n'], input=target,
+        checked = subprocess.run([resolve_bash(), '-n'], input=target,
                                  capture_output=True, text=True, check=False)
         if checked.returncode != 0:
-            raise RuntimeError('Yangi skript bash -n tekshiruvidan o‘tmadi')
+            detail = (checked.stderr or checked.stdout or '').strip()[:350]
+            raise RuntimeError('Yangi skript bash -n tekshiruvidan o‘tmadi'
+                               + (': ' + detail if detail else f' (exit {checked.returncode})'))
         os.replace(temporary, path)
         temporary = None
         return {'state': 'patched', 'backup_filename': backup.name}
