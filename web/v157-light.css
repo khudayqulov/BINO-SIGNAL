@@ -1,0 +1,24 @@
+/* BINO SIGNAL V157 — light-first shared UI; dark theme remains available via data-theme="dark". */
+html[data-theme="light"]{color-scheme:light;--bg:#f5f8fc;--paper:#fff;--white:#fff;--ink:#172b4d;--dark:#172b4d;--deep:#e9f0f8;--gold:#2563eb;--gold2:#3b82f6;--goldlite:#e7f0ff;--line:#dce5f0;--muted:#526580;--surface:#fff;--surface-2:#f2f6fc;--surface-3:#e8f0fa;--sidebar:#fff;--subtle:#65758d;--good:#16754c;--bad:#b42338;--gold-light:#93baff;--gold-ink:#fff;}
+html[data-theme="light"] body{background:#f5f8fc!important;color:#172b4d!important;}
+html[data-theme="light"] :is(.top,.topbar,.sidebar,.footer,.form-card,.box,.panel,.card,.login-box,.auth-form,.auth-right,.staff-auth,.record,.list-box,.site .footer,.welcome-banner,.bs76-citizen-card,.bino-ad-card){background:#fff!important;color:#172b4d!important;border-color:#dce5f0!important;box-shadow:0 5px 22px rgba(21,53,97,.055)!important;}
+html[data-theme="light"] :is(.app-shell,.workspace,.main-content,.staff-page,.bs90-public,.bs90-portal,.page,.content,.staff-main){color:#172b4d;}
+html[data-theme="light"] :is(h1,h2,h3,h4,strong,label,.navbtn,.side-nav button,.section-heading,.box-title){color:#172b4d;}
+html[data-theme="light"] :is(p,small,.subtle,.muted,.field-help,.form-caption,.auth-mini-help){color:#526580;}
+html[data-theme="light"] :is(input,textarea,select){background:#fff!important;color:#172b4d!important;border-color:#ccd9e9!important;}
+html[data-theme="light"] :is(input,textarea)::placeholder{color:#71829b;}
+html[data-theme="light"] :is(.btn-gold,.auth-submit,.btn-primary,.primary-button){background:#2563eb!important;border-color:#2563eb!important;color:#fff!important;box-shadow:0 7px 18px rgba(37,99,235,.16)!important;}
+html[data-theme="light"] :is(.btn-light,.btn-outline,.navbtn.selected,.side-nav button.active,.btn-muted){background:#e7f0ff!important;color:#1d4ed8!important;border-color:#c8dcff!important;}
+html[data-theme="light"] :is(.brand strong em,.logo-copy strong em){color:#2563eb!important;}
+html[data-theme="light"] :is(.symbol,.auth-mark,.logo-mark){background:#e7f0ff!important;color:#1d4ed8!important;}
+html[data-theme="light"] :is(.bino-ads-v138,.bino-ad-heading,.ads-publish-guide-v140,.ads-advanced-v140,.ads-publish-result-v140){color:#172b4d!important;background:#eef5ff!important;border-color:#cadcf5!important;}
+html[data-theme="light"] .ads-publish-guide-v140 a{color:#1d4ed8!important;}
+html[data-theme="light"] .ads-advanced-v140 summary{color:#172b4d!important;}
+html[data-theme="light"] .business-avatar{background:#e7f0ff!important;border-color:#bcd4ff!important;color:#1d4ed8!important;}
+html[data-theme="light"] a:focus-visible,html[data-theme="light"] button:focus-visible,html[data-theme="light"] input:focus-visible{outline:3px solid #60a5fa;outline-offset:2px;}
+.bino-v157-legal-links{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;font-size:12px;line-height:1.6;padding:12px;}
+.bino-v157-legal-links a{color:#2563eb!important;text-decoration:underline;text-underline-offset:3px;}
+.bino-v157-icon{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.18em;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:.3em;}
+.bino-v157-icon-only{display:inline-flex;align-items:center;justify-content:center;}
+@media(max-width:640px){.bino-v157-legal-links{padding:12px 6px;gap:8px 12px;}html[data-theme="light"] :is(.top,.topbar){box-shadow:none!important;}}
+@media(prefers-reduced-motion:reduce){.bino-v157-icon{transition:none!important;}}
