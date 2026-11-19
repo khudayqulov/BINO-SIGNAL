@@ -262,14 +262,16 @@ function applyLang(newLang){
     trigger.dataset.language=lang;
     translateCurrentUI();
 }
-// v31: Fixed Oltin shahar night palette. No day/night switch remains.
+// V157: light is the default; keep the theme attribute as a UI state.
 function applyTheme(){
-    document.documentElement.dataset.theme='dark';
+    const root=document.documentElement;
+    const theme=root.dataset.theme==='dark'?'dark':'light';
+    root.dataset.theme=theme;
+    root.style.colorScheme=theme;
     const themeMeta=document.querySelector('meta[name="theme-color"]');
     const schemeMeta=document.querySelector('meta[name="color-scheme"]');
-    if(themeMeta)themeMeta.content='#0d1816';
-    if(schemeMeta)schemeMeta.content='dark';
-    try{localStorage.removeItem('bino_theme');}catch{}
+    if(themeMeta)themeMeta.content=theme==='dark'?'#0d1816':'#f5f8fc';
+    if(schemeMeta)schemeMeta.content=theme;
 }
 const langPicker=document.getElementById('lang-picker');
 const langTrigger=document.getElementById('lang-trigger');
