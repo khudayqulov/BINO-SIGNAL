@@ -95,6 +95,6 @@ def test_archive_symlink_is_not_accepted(tmp_path):
 def test_backup_script_required_categories_are_documented():
     from pathlib import Path
     src = Path(__file__).resolve().parent.parent
-    assert "DATA / 'public_photo_drafts'" in (src / 'app' / 'main.py').read_text()
-    assert "data_root / 'ads-media'" in (src / 'app' / 'ads_v138.py').read_text()
+    assert "DATA / 'public_photo_drafts'" in (src / 'app' / 'main.py').read_text(encoding='utf-8')
+    assert "data_root / 'ads-media'" in (src / 'app' / 'ads_v138.py').read_text(encoding='utf-8')
     assert {'public_photos', 'public_photo_drafts', 'ads-media'}.issubset(set(MEDIA_DIRS))
