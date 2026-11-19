@@ -12,9 +12,18 @@
     folder:'M3 5h7l2 3h9v12H3z',
     key:'M15 7a5 5 0 1 0-5 5l2 2v3h3v3h3v-5l-5-5',
     bot:'M12 2v3 M5 8h14v12H5z M2 12h3 M19 12h3 M9 13h.01 M15 13h.01 M9 17h6',
-    lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'
+    lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',
+    search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16 M17 17l5 5',
+    tools:'M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3.3 1-2-2 1.3-3Z',
+    inbox:'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
+    bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',
+    phone:'M6 2h12v20H6z M11 18h2',
+    worker:'M4 20h16 M6 13a6 6 0 0 1 12 0 M12 7V3 M5 14h14',
+    chat:'M4 4h16v12H9l-5 4z',
+    archive:'M3 4h18v5H3z M5 9v12h14V9 M10 14h4',
+    people:'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a6 6 0 0 1 12 0v3 M17 12a4 4 0 1 0 0-8 M16 15a6 6 0 0 1 6 6'
   };
-  const map = new Map([['✍️','pen'],['📋','list'],['👤','user'],['📣','megaphone'],['📍','map'],['🗺️','map'],['📷','camera'],['📸','camera'],['📁','folder'],['🔑','key'],['🤖','bot'],['🔒','lock'],['🔐','lock']]);
+  const map = new Map([['✍️','pen'],['📋','list'],['👤','user'],['📣','megaphone'],['📍','map'],['🗺️','map'],['📷','camera'],['📸','camera'],['📁','folder'],['🔑','key'],['🤖','bot'],['🔒','lock'],['🔐','lock'],['🔎','search'],['🛠️','tools'],['📥','inbox'],['🔔','bell'],['📲','phone'],['👷','worker'],['💬','chat'],['🗄️','archive'],['👥','people']]);
   const ns='http://www.w3.org/2000/svg';
   function makeIcon(key) {
     const svg=document.createElementNS(ns,'svg');
@@ -35,7 +44,7 @@
   function init(){
     // Icons are replaced only in dedicated icon-only spans. No labels, i18n
     // text nodes or interactive elements are rewritten.
-    document.querySelectorAll('.bs76-card-symbol').forEach(el=>{
+    document.querySelectorAll('.bs76-card-symbol,.first-login-icon,.citizen-v32-icon,.worker-welcome-icon,.staff-identity-icon,.staff-icon-button,.wp70-tool-icon,.directory-avatar,.bs76-action-icon,.profile-top-icon').forEach(el=>{
       const key=map.get(el.textContent.trim());
       if(!key || el.querySelector('svg')) return;
       el.replaceChildren(makeIcon(key));
