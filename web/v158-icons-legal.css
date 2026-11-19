@@ -1,0 +1,11 @@
+/* V158 SVG icons, legal links and checkbox only. Preserves V155 colors and layout. */
+.bino-v158-icon{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke:currentColor;fill:none}
+.bs76-card-symbol .bino-v158-icon{width:1.8em;height:1.8em}
+[data-bino-v158-icon]{display:inline-flex;align-items:center;gap:.4em}
+.bino-v158-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px}
+.bino-v158-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.bino-v158-consent{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;padding:12px;border:1px solid currentColor;border-radius:10px;opacity:.92}
+.bino-v158-consent input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--gold,#d8b87b)}
+.bino-v158-consent a{text-decoration:underline;text-underline-offset:3px}
+.bino-v158-consent span{flex:1}
+@media(max-width:640px){.bino-v158-links{gap:8px 12px}.bino-v158-consent{font-size:12px}}

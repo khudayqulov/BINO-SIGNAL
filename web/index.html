@@ -57,6 +57,8 @@
 <script defer src="/static/local-ads-v138.js?v=138"></script>
 <link rel="stylesheet" href="/static/ads-citizen-v140.css?v=140">
 <script defer src="/static/ads-citizen-v140.js?v=140"></script>
+<link rel="stylesheet" href="/static/v158-icons-legal.css?v=158.1">
+<script defer src="/static/v158-icons.js?v=158.1"></script>
 </head>
 <body class="pg101 lg104 bs90-public bs93-gold-public bs94-public">
 <div class="site">
@@ -196,6 +198,7 @@
 <div class="photo-preview hidden" id="photo-preview"><img alt="Tanlangan muammo fotosurati" id="preview-img"/><div><span id="photo-info"></span><button class="btn btn-light" id="remove-photo" type="button">✕ Rasmni olib tashlash</button></div></div>
 <p class="helper" id="camera-help">Kamera uchun HTTPS yoki localhost va ruxsat talab qilinadi. Ishlamasa, telefon kamerasini yoki faylni tanlang.</p></div>
 <div class="privacy-note">🔒 Telefon raqamingiz faqat vakolatli xodimlarga ko‘rinadi. Yuklangan rasm ochiq murojaatlar ro‘yxatida ko‘rinishi mumkin, unda shaxsiy ma’lumot bo‘lmasin.</div>
+<label class="bino-v158-consent" for="bino-v158-terms"><input id="bino-v158-terms" name="terms_acknowledged" type="checkbox" required><span><a href="/static/legal/terms-v157.html" target="_blank" rel="noopener noreferrer">Foydalanish shartlari</a> va <a href="/static/legal/privacy-v157.html" target="_blank" rel="noopener noreferrer">Maxfiylik siyosati</a> bilan tanishdim. Murojaatni yuborish uchun tasdiqlayman.</span></label>
 <button class="btn btn-gold btn-wide" id="submit-report" type="submit">Murojaat yuborish →</button><p aria-live="polite" class="message" id="form-status"></p>
 </div>
 <div class="gold-note">✦ <strong>Manzilni o‘zingiz bilgancha yozing</strong><p>Masalan: «4-mavze, 15-dom orqasi» yoki «markaziy bozor yonidagi svetofor». Binoni xaritada tanlasangiz, manzil avtomatik kiritiladi; keyin uni aniqlashtirishingiz mumkin.</p></div>
@@ -271,7 +274,7 @@
 <div class="form-card popover hidden" id="add-building-modal"><h3>Yangi bino qo‘shish</h3><form id="building-form"><label>Bino nomi<input name="name" placeholder="Masalan: 12-bino" required=""/></label><label>Ko‘cha<input name="street" placeholder="Ko‘cha"/></label><label>Raqami<input name="number" placeholder="12"/></label><div class="row"><label>Latitude<input name="lat" step="any" type="number"/></label><label>Longitude<input name="lng" step="any" type="number"/></label></div><div class="row"><button class="btn btn-gold" type="submit">Saqlash</button><button class="btn btn-light" id="cancel-building" type="button">Bekor qilish</button></div><p aria-live="polite" class="message" id="building-status"></p></form></div>
 </section>
 </main>
-<footer class="footer"><span><b>✦ BINO SIGNAL</b> · Zarafshon</span><span>Oltin shahar — hammamizning mas’uliyatimiz</span><span>MVP · Pilot loyiha</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
+<footer class="footer"><nav class="bino-v158-links" aria-label="Huquqiy hujjatlar"><a href="/static/legal/terms-v157.html">Foydalanish shartlari</a><a href="/static/legal/privacy-v157.html">Maxfiylik siyosati</a></nav><span><b>✦ BINO SIGNAL</b> · Zarafshon</span><span>Oltin shahar — hammamizning mas’uliyatimiz</span><span>MVP · Pilot loyiha</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
 </div>
 <div aria-live="polite" id="toast" role="status"></div>
 
