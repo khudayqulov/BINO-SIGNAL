@@ -27,3 +27,15 @@ def test_legal_links_are_exposed_in_shared_ui():
     text = (WEB / "v157-icons-legal.js").read_text(encoding="utf-8")
     assert "/static/legal/terms-v157.html" in text
     assert "/static/legal/privacy-v157.html" in text
+
+def test_v157_light_is_not_reset_by_legacy_language_script():
+    i18n = (WEB / "i18n.js").read_text(encoding="utf-8")
+    theme_fn = i18n.split("function applyTheme(){", 1)[1].split("\n}", 1)[0]
+    assert "dataset.theme='dark'" not in theme_fn
+    assert "theme==='dark'?'dark':'light'" in theme_fn
+
+
+def test_v157_public_styles_override_legacy_dark_rules():
+    css = (WEB / "v157-light.css").read_text(encoding="utf-8")
+    assert 'html[data-theme="light"] body.bs93-gold-public' in css
+    assert 'html[data-theme="light"] body.pg101.bs93-gold-public #page-home>.hero' in css
