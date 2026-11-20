@@ -74,3 +74,8 @@ service-account*.json
 *.pid
 *.sock
 *.sqlite-journal
+
+# Frontend build & local backups
+!web/dist/
+!web/dist/*
+*.bak

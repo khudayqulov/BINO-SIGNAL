@@ -7,7 +7,7 @@ def test_release_frontend_asset_paths_exist():
     root = Path(__file__).resolve().parent.parent
     result = validate_assets(root)
     assert result['ok'], result['errors']
-    assert result['asset_references'] >= 100
+    assert result['asset_references'] >= 40  # V154 bundle optimizatsiyasi
 
 
 def test_asset_parser_ignores_external_urls_and_queries():
