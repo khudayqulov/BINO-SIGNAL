@@ -55,11 +55,13 @@ def bundle_page(page_name: str, prefix: str) -> tuple[str, str, int, int]:
             if (WEB_DIR / clean).is_file():
                 js_files.append(clean)
 
+    css_files.append("ui-upgrade-v154.css")
     css_content = "\n".join(_read_css(f) for f in css_files)
     css_hash = hashlib.sha256(css_content.encode("utf-8")).hexdigest()[:10]
     css_bundle = f"{prefix}-bundle.{css_hash}.css"
     (DIST_DIR / css_bundle).write_text(css_content, encoding="utf-8")
 
+    js_files.append("ui-upgrade-v154.js")
     js_content = "\n".join(_read_js(f) for f in js_files)
     js_hash = hashlib.sha256(js_content.encode("utf-8")).hexdigest()[:10]
     js_bundle = f"{prefix}-bundle.{js_hash}.js"
