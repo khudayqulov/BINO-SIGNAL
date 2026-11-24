@@ -8875,7 +8875,7 @@ html[data-v154-theme="dark"] body .panel {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  min-height: 42px;
+  height: 40px; box-sizing: border-box; white-space: nowrap; line-height: 1; transform: none !important; writing-mode: horizontal-tb !important;
   border-radius: 999px !important;
   border: 1px solid rgba(250, 204, 21, 0.65) !important;
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;

@@ -2,11 +2,19 @@
 (function () {
   var STORAGE_KEY = "bino_v154_theme";
   var MODES = ["auto", "light", "dark"];
+  function getLang() {
+    try {
+      return (localStorage.getItem("bino_lang") || localStorage.getItem("bino_language") || document.documentElement.lang) === "ru" ? "ru" : "uz";
+    } catch(e) { return "uz"; }
+  }
   var LABELS = {
-    auto: "✦ Mavzu: Oltin",
-    light: "☀️ Mavzu: Yorug'",
-    dark: "🌙 Mavzu: Tungi"
+    uz: { auto: "✦ Mavzu: Oltin", light: "☀️ Mavzu: Yorug'", dark: "🌙 Mavzu: Tungi" },
+    ru: { auto: "✦ Тема: Золото", light: "☀️ Тема: Светлая", dark: "🌙 Тема: Тёмная" }
   };
+  function getLabel(mode) {
+    var l = getLang();
+    return (LABELS[l] && LABELS[l][mode]) || LABELS.uz[mode];
+  }
 
   function applyTheme(mode) {
     var root = document.documentElement;
@@ -31,7 +39,7 @@
     btn.setAttribute("aria-label", "Interfeys mavzusini almashtirish");
 
     var current = saved;
-    btn.textContent = LABELS[current] || LABELS.auto;
+    btn.textContent = getLabel(current);
 
     btn.addEventListener("click", function () {
       var next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
@@ -40,7 +48,7 @@
         localStorage.setItem(STORAGE_KEY, next);
       } catch (e) {}
       applyTheme(next);
-      btn.textContent = LABELS[next];
+      btn.textContent = getLabel(next);
     });
 
     document.body.appendChild(btn);

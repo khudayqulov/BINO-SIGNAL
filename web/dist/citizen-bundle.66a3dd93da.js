@@ -1062,6 +1062,35 @@ setInterval(()=>{
 /* v2 interface translations. Public/user-submitted descriptions are never machine-translated. */
 'use strict';
 const RU = {
+    'Bosh sahifa':'Главная',
+    'Murojaatlar':'Обращения',
+    '+ Muammo yuborish':'+ Сообщить о проблеме',
+    'Mening kabinetim':'Мой кабинет',
+    'Mening murojaatlarim':'Мои обращения',
+    'Murojaatlarim':'Мои обращения',
+    'Xaritada ko‘rish':'Смотреть на карте',
+    'Xaritada ko`rish':'Смотреть на карте',
+    'Xaritada ko‘rish ↗':'Смотреть на карте ↗',
+    'Statistika':'Статистика',
+    'Qo‘llanma':'Инструкция',
+    'Qo`llanma':'Инструкция',
+    'So‘nggi murojaatlar':'Последние обращения',
+    'So`nggi murojaatlar':'Последние обращения',
+    'Bizning shahar':'Наш город',
+    'Shahar manzarasi · A dizayni asosida':'Вид города · На основе концепции А',
+    'Shahar manzarasi':'Вид города',
+    'Barchasi →':'Все →',
+    'Hozircha murojaatlar yo‘q.':'Обращений пока нет.',
+    'Hozircha murojaatlar yo`q.':'Обращений пока нет.',
+    'BINO SIGNAL tizim sinovi':'Системный тест BINO SIGNAL',
+    'Mavzu: Oltin':'Тема: Золото',
+    'Mavzu: Yorug‘':'Тема: Светлая',
+    'Mavzu: Tungi':'Тема: Тёмная',
+    'Vazifalar xaritasi':'Карта задач',
+    'Xarita ochilganda nuqtalar ko‘rinadi.':'Точки появятся при открытии карты.',
+    '3 ta murojaat':'3 обращения',
+    '0 ta xaritada':'0 на карте',
+    '3 ta koordinatasiz':'3 без точных координат',
     'ENG KERAKLI 3 TA XIZMAT':'3 ГЛАВНЫЕ УСЛУГИ',
     'MUROJAAT → IJRO → NAZORAT':'ОБРАЩЕНИЕ → ИСПОЛНЕНИЕ → КОНТРОЛЬ',
     'Assalomu alaykum!':'Здравствуйте!',
@@ -2937,11 +2966,19 @@ const content=document.createElement('span');content.className='bino-ad-copy';co
 (function () {
   var STORAGE_KEY = "bino_v154_theme";
   var MODES = ["auto", "light", "dark"];
+  function getLang() {
+    try {
+      return (localStorage.getItem("bino_lang") || localStorage.getItem("bino_language") || document.documentElement.lang) === "ru" ? "ru" : "uz";
+    } catch(e) { return "uz"; }
+  }
   var LABELS = {
-    auto: "✦ Mavzu: Oltin",
-    light: "☀️ Mavzu: Yorug'",
-    dark: "🌙 Mavzu: Tungi"
+    uz: { auto: "✦ Mavzu: Oltin", light: "☀️ Mavzu: Yorug'", dark: "🌙 Mavzu: Tungi" },
+    ru: { auto: "✦ Тема: Золото", light: "☀️ Тема: Светлая", dark: "🌙 Тема: Тёмная" }
   };
+  function getLabel(mode) {
+    var l = getLang();
+    return (LABELS[l] && LABELS[l][mode]) || LABELS.uz[mode];
+  }
 
   function applyTheme(mode) {
     var root = document.documentElement;
@@ -2966,7 +3003,7 @@ const content=document.createElement('span');content.className='bino-ad-copy';co
     btn.setAttribute("aria-label", "Interfeys mavzusini almashtirish");
 
     var current = saved;
-    btn.textContent = LABELS[current] || LABELS.auto;
+    btn.textContent = getLabel(current);
 
     btn.addEventListener("click", function () {
       var next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
@@ -2975,7 +3012,7 @@ const content=document.createElement('span');content.className='bino-ad-copy';co
         localStorage.setItem(STORAGE_KEY, next);
       } catch (e) {}
       applyTheme(next);
-      btn.textContent = LABELS[next];
+      btn.textContent = getLabel(next);
     });
 
     document.body.appendChild(btn);

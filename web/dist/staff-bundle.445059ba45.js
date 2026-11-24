@@ -148,6 +148,23 @@ function applyLang(){
     if(window.binoDirectoryOnLang)window.binoDirectoryOnLang();
     if(window.binoStaffResetOnLang)window.binoStaffResetOnLang();
     if(window.wp53ApplyLang)window.wp53ApplyLang();
+    try {
+        const isRu = (localStorage.getItem("bino_lang") || localStorage.getItem("bino_language") || language) === "ru";
+        const mapSummary = document.querySelector("#staff-v41-map-wrap summary");
+        if(mapSummary) mapSummary.textContent = isRu ? "🗺️ Карта задач" : "🗺️ Vazifalar xaritasi";
+        const mapRefreshBtn = document.getElementById("bs41-map-refresh");
+        if(mapRefreshBtn) mapRefreshBtn.textContent = isRu ? "↻ Обновить" : "↻ Yangilash";
+        const mapP = document.querySelector("#admin-map-workspace .bs41-hero p");
+        if(mapP) mapP.textContent = isRu ? "Выберите точку, просмотрите обращение и назначьте исполнителя." : "Nuqtani tanlang, murojaatni ko‘ring va mos ijrochini biriktiring.";
+        const noteEl = document.querySelector(".bs72-map-note");
+        if(noteEl) noteEl.innerHTML = isRu ? "📍 <strong>Цвета:</strong> <span>🔵 Новое</span> <span>🟠 В работе</span> <span>🟢 Решено</span> <span>🔴 Отклонено</span> <span>⚠️ Без координат остаются в списке</span>" : "📍 <strong>Ranglar:</strong> <span>🔵 Yangi</span> <span>🟠 Jarayonda</span> <span>🟢 Hal qilingan</span> <span>🔴 Rad etilgan</span> <span>⚠️ Koordinatasizlar ro‘yxatda qoladi</span>";
+        const optAll = document.querySelector("#bs41-map-status option[value="all"]");
+        if(optAll) optAll.textContent = isRu ? "Все" : "Barchasi";
+        const optCatAll = document.querySelector("#bs41-map-category option[value="all"]");
+        if(optCatAll) optCatAll.textContent = isRu ? "Все категории" : "Barcha muammolar";
+        const mapSearch = document.getElementById("bs41-map-search");
+        if(mapSearch) mapSearch.placeholder = isRu ? "Микрорайон, дом, проблема или код…" : "Mikrorayon, uy, muammo yoki kod…";
+    } catch(e) {}
 }
 function setRoleTexts(){
     const admin=S.staff.role==='admin';
@@ -6035,11 +6052,19 @@ document.addEventListener("visibilitychange", () => {
 (function () {
   var STORAGE_KEY = "bino_v154_theme";
   var MODES = ["auto", "light", "dark"];
+  function getLang() {
+    try {
+      return (localStorage.getItem("bino_lang") || localStorage.getItem("bino_language") || document.documentElement.lang) === "ru" ? "ru" : "uz";
+    } catch(e) { return "uz"; }
+  }
   var LABELS = {
-    auto: "✦ Mavzu: Oltin",
-    light: "☀️ Mavzu: Yorug'",
-    dark: "🌙 Mavzu: Tungi"
+    uz: { auto: "✦ Mavzu: Oltin", light: "☀️ Mavzu: Yorug'", dark: "🌙 Mavzu: Tungi" },
+    ru: { auto: "✦ Тема: Золото", light: "☀️ Тема: Светлая", dark: "🌙 Тема: Тёмная" }
   };
+  function getLabel(mode) {
+    var l = getLang();
+    return (LABELS[l] && LABELS[l][mode]) || LABELS.uz[mode];
+  }
 
   function applyTheme(mode) {
     var root = document.documentElement;
@@ -6064,7 +6089,7 @@ document.addEventListener("visibilitychange", () => {
     btn.setAttribute("aria-label", "Interfeys mavzusini almashtirish");
 
     var current = saved;
-    btn.textContent = LABELS[current] || LABELS.auto;
+    btn.textContent = getLabel(current);
 
     btn.addEventListener("click", function () {
       var next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
@@ -6073,7 +6098,7 @@ document.addEventListener("visibilitychange", () => {
         localStorage.setItem(STORAGE_KEY, next);
       } catch (e) {}
       applyTheme(next);
-      btn.textContent = LABELS[next];
+      btn.textContent = getLabel(next);
     });
 
     document.body.appendChild(btn);
