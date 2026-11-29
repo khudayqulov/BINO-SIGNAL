@@ -158,10 +158,22 @@ function applyLang(){
         if(mapP) mapP.textContent = isRu ? "Выберите точку, просмотрите обращение и назначьте исполнителя." : "Nuqtani tanlang, murojaatni ko‘ring va mos ijrochini biriktiring.";
         const noteEl = document.querySelector(".bs72-map-note");
         if(noteEl) noteEl.innerHTML = isRu ? "📍 <strong>Цвета:</strong> <span>🔵 Новое</span> <span>🟠 В работе</span> <span>🟢 Решено</span> <span>🔴 Отклонено</span> <span>⚠️ Без координат остаются в списке</span>" : "📍 <strong>Ranglar:</strong> <span>🔵 Yangi</span> <span>🟠 Jarayonda</span> <span>🟢 Hal qilingan</span> <span>🔴 Rad etilgan</span> <span>⚠️ Koordinatasizlar ro‘yxatda qoladi</span>";
-        const optAll = document.querySelector("#bs41-map-status option[value="all"]");
+        const optAll = document.querySelector('#bs41-map-status option[value="all"]');
         if(optAll) optAll.textContent = isRu ? "Все" : "Barchasi";
-        const optCatAll = document.querySelector("#bs41-map-category option[value="all"]");
+        const statusMap = isRu
+            ? {NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Передано',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'}
+            : {NEW:'Yangi',REVIEWING:'Ko‘rib chiqilmoqda',FORWARDED:'Biriktirilgan',IN_PROGRESS:'Jarayonda',PENDING_REVIEW:'Tekshiruvda',RESOLVED:'Hal qilingan',REJECTED:'Rad etilgan'};
+        for (const [val, label] of Object.entries(statusMap)) {
+            const opt = document.querySelector('#bs41-map-status option[value="' + val + '"]');
+            if (opt) opt.textContent = label;
+        }
+        const optCatAll = document.querySelector('#bs41-map-category option[value="all"]');
         if(optCatAll) optCatAll.textContent = isRu ? "Все категории" : "Barcha muammolar";
+        const toolbarLabels = document.querySelectorAll('#admin-map-workspace .bs41-map-toolbar label');
+        const labelTexts = isRu ? ['Статус ', 'Категория ', 'Поиск '] : ['Holat ', 'Yo‘nalish ', 'Qidiruv '];
+        toolbarLabels.forEach((lbl, idx) => {
+            if (lbl.firstChild && lbl.firstChild.nodeType === 3 && labelTexts[idx]) lbl.firstChild.nodeValue = labelTexts[idx];
+        });
         const mapSearch = document.getElementById("bs41-map-search");
         if(mapSearch) mapSearch.placeholder = isRu ? "Микрорайон, дом, проблема или код…" : "Mikrorayon, uy, muammo yoki kod…";
     } catch(e) {}
@@ -6099,6 +6111,17 @@ document.addEventListener("visibilitychange", () => {
       } catch (e) {}
       applyTheme(next);
       btn.textContent = getLabel(next);
+    });
+
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        btn.textContent = getLabel(current);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
+    window.addEventListener("storage", function (e) {
+      if (e.key === "bino_lang" || e.key === "bino_language") {
+        btn.textContent = getLabel(current);
+      }
     });
 
     document.body.appendChild(btn);

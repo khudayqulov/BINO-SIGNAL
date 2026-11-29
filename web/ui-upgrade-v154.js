@@ -51,6 +51,17 @@
       btn.textContent = getLabel(next);
     });
 
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        btn.textContent = getLabel(current);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
+    window.addEventListener("storage", function (e) {
+      if (e.key === "bino_lang" || e.key === "bino_language") {
+        btn.textContent = getLabel(current);
+      }
+    });
+
     document.body.appendChild(btn);
   }
 

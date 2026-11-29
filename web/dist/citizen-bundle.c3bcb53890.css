@@ -5453,6 +5453,25 @@ html body textarea {
   transition: border-color 0.2s var(--v154-ease), box-shadow 0.2s var(--v154-ease) !important;
 }
 
+html body.staff-page .auth-form .auth-input-row input {
+  padding: 14px 16px 14px 48px !important;
+}
+
+html body.staff-page .auth-form .auth-input-row.password-field input {
+  padding-right: 56px !important;
+}
+
+html body.staff-page .admin-people-search input,
+html body .form-card .address-entry input {
+  padding: 12px 0 !important;
+}
+
+html body.staff-page .auth-secure {
+  background: rgba(16, 26, 40, 0.88) !important;
+  border: 1px solid rgba(162, 215, 225, 0.35) !important;
+  color: #a2d7e1 !important;
+}
+
 html body input:focus,
 html body select:focus,
 html body textarea:focus {
@@ -5521,6 +5540,31 @@ html[data-v154-theme="light"] body .btn-glass {
   border: 1px solid #cbd5e1 !important;
 }
 
+html[data-v154-theme="light"] body .btn-gold,
+html[data-v154-theme="light"] body .btn-gold span,
+html[data-v154-theme="light"] body .topnav .navbtn.selected,
+html[data-v154-theme="light"] body .topnav .navbtn.selected span {
+  color: #090d16 !important;
+}
+
+html[data-v154-theme="light"] body.staff-page .auth-secure {
+  background: #eceef5 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e3a5f !important;
+}
+
+html[data-v154-theme="light"] body.staff-page .auth-form {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+html[data-v154-theme="light"] body.staff-page .auth-form .auth-input-row input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #94a3b8 !important;
+}
+
 html[data-v154-theme="light"] body input:not([type="checkbox"]):not([type="radio"]),
 html[data-v154-theme="light"] body select,
 html[data-v154-theme="light"] body textarea {
@@ -5552,17 +5596,21 @@ html[data-v154-theme="dark"] body .panel {
   border: 1px solid rgba(250, 204, 21, 0.25) !important;
 }
 
-/* Suzuvchi Mavzu Tugmasi */
+
 .v154-theme-fab {
   position: fixed;
   right: 18px;
-  bottom: 18px;
+  bottom: 74px;
   z-index: 99999;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
-  height: 40px; box-sizing: border-box; white-space: nowrap; line-height: 1; transform: none !important; writing-mode: horizontal-tb !important;
+  padding: 8px 16px;
+  height: 40px;
+  line-height: 1;
+  box-sizing: border-box;
+  white-space: nowrap;
   border-radius: 999px !important;
   border: 1px solid rgba(250, 204, 21, 0.65) !important;
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
@@ -5572,6 +5620,9 @@ html[data-v154-theme="dark"] body .panel {
   letter-spacing: 0.01em;
   cursor: pointer;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(234, 179, 8, 0.15) !important;
+  transform: none !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
 }
 
 .v154-theme-fab:hover {
