@@ -1,7 +1,0 @@
-(()=>{'use strict';const host=document.getElementById('bino-ads-v138');if(!host)return;
-fetch('/api/ads/public',{cache:'no-store'}).then(async r=>{if(!r.ok)return;const ad=await r.json();if(!ad.id)return;
-const heading=document.createElement('div');heading.className='bino-ad-heading';const badge=document.createElement('span');badge.textContent='REKLAMA';const label=document.createElement('span');label.textContent='Zarafshon mahalliy bizneslari';heading.append(badge,label);
-const card=document.createElement('a');card.className='bino-ad-card';card.href=ad.click_url;card.target='_blank';card.rel='noopener noreferrer sponsored';card.setAttribute('aria-label','Reklama: '+ad.title);
-if(ad.image_url){const img=document.createElement('img');img.src=ad.image_url;img.alt='Reklama rasmi';img.loading='lazy';img.referrerPolicy='no-referrer';card.append(img)}
-const content=document.createElement('span');content.className='bino-ad-copy';const title=document.createElement('strong');title.textContent=ad.title;const desc=document.createElement('small');desc.textContent=ad.description||'';content.append(title,desc);card.append(content);host.replaceChildren(heading,card);host.hidden=false
-}).catch(()=>{});})();

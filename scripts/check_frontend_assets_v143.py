@@ -13,8 +13,6 @@ from urllib.parse import urlsplit
 PAGES = (
     'web/index.html',
     'web/staff.html',
-    'web/ads-admin-v138.html',
-    'web/ads-public-v139.html',
     'web/worker-offline-v62.html',
     'map.html',
     'portal.html',

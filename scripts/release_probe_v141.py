@@ -91,11 +91,8 @@ def inspect(base: str, timeout: float = 5.0) -> list[dict]:
         ('DB health', '/healthz', {200}),
         ('API health', '/api/health', {200}),
         ('Ommaviy murojaatlar', '/api/issues', {200}),
-        ('Fuqarolar reklamalari', '/reklamalar', {200}),
-        ('Reklama API', '/api/ads/public/list', {200}),
         ('Staff me tokensiz', '/api/staff/me', {401, 403}),
         ('Staff issues tokensiz', '/api/staff/issues', {401, 403}),
-        ('ADS admin tokensiz', '/api/ads/admin/dashboard', {401, 403}),
         ('Citizen dashboard tokensiz', '/api/citizen/dashboard', {401, 403}),
         ('API docs yopiq', '/docs', {404}),
         ('OpenAPI yopiq', '/openapi.json', {404}),
@@ -120,17 +117,6 @@ def inspect(base: str, timeout: float = 5.0) -> list[dict]:
         ok, info = public_issues_safe(issues)
         record('Ommaviy ma’lumotlar tuzilmasi', ok, info,
                warning=ok and isinstance(issues, list) and not issues)
-    ads = captured['/api/ads/public/list'][2]
-    if captured['/api/ads/public/list'][0] == 200:
-        ok = isinstance(ads, dict) and isinstance(ads.get('items'), list)
-        if ok:
-            for item in ads['items']:
-                if not isinstance(item, dict) or any(k in item for k in (
-                        'contact_phone', 'phone', 'target_url', 'identity', 'price_som')):
-                    ok = False
-                    break
-        record('Reklama API maxfiyligi', ok,
-               'Biznes kontakti va maxfiy redirect manzili ommaga chiqmasligi kerak')
     return checks
 
 

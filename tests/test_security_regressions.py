@@ -115,12 +115,7 @@ def test_private_api_needs_staff_token(client):
 
 
 def test_staff_and_ads_login_remain_separated(client):
-    """An ADS account must only authenticate through ADS login, not staff login.
-
-    Both login flows currently use the StaffToken table, so checking the role
-    *before issuing* a token is essential. All records are synthetic and live
-    only in the throwaway SQLite test database.
-    """
+    """An ADS account must remain blocked from staff login and ADS routes removed."""
     username = 'security-test-ads-role'
     password = 'SyntheticAdsOnlyPassword_84726'
     salt = secrets.token_hex(16)
@@ -131,28 +126,16 @@ def test_staff_and_ads_login_remain_separated(client):
             role='ads_admin', is_active=True, must_change_password=False)
         db.add(ads)
         db.commit()
-        ads_id = ads.id
 
     credentials = {'username': username, 'password': password}
     staff_login = client.post('/api/staff/login', json=credentials)
     assert staff_login.status_code == 401
     assert 'token' not in staff_login.json()
 
-    proper_login = client.post('/api/ads/admin/login', json=credentials)
-    assert proper_login.status_code == 200, proper_login.text
-    token = proper_login.json()['token']
-    ads_header = {'X-Bino-Ads-Token': token}
-    staff_header = {'X-Bino-Staff-Token': token}
-    assert client.get('/api/ads/admin/me', headers=ads_header).status_code == 200
-    assert client.get('/api/staff/me', headers=staff_header).status_code == 403
-
-    # Even an existing ADS token must stop working if a forced password
-    # change is later placed on the account.
-    with m.SessionLocal() as db:
-        db.get(m.Staff, ads_id).must_change_password = True
-        db.commit()
-    assert client.get('/api/ads/admin/me', headers=ads_header).status_code == 403
-    assert client.post('/api/ads/admin/login', json=credentials).status_code == 403
+    assert client.post('/api/ads/admin/login', json=credentials).status_code == 404
+    assert client.get('/reklamalar').status_code == 404
+    assert client.get('/ads-admin').status_code == 404
+    assert client.get('/api/ads/public/list').status_code == 404
 
 
 def test_pending_issue_and_photo_not_public(client, pending_issue):
@@ -394,7 +377,6 @@ def test_every_staff_and_ads_admin_api_has_auth_dependency():
     from fastapi.routing import APIRoute
 
     staff_guard = m.current_staff
-    ads_guard = m._bino_ads_v138['require_ads_admin']
 
     def depends_on(dependant, expected):
         seen = set()
@@ -410,7 +392,7 @@ def test_every_staff_and_ads_admin_api_has_auth_dependency():
         return False
 
     audited_staff = 0
-    audited_ads = 0
+    ads_routes = []
     missing = []
     for route in m.app.routes:
         if not isinstance(route, APIRoute):
@@ -420,12 +402,10 @@ def test_every_staff_and_ads_admin_api_has_auth_dependency():
             audited_staff += 1
             if not depends_on(route.dependant, staff_guard):
                 missing.append(path)
-        if path.startswith('/api/ads/admin/') and path != '/api/ads/admin/login':
-            audited_ads += 1
-            if not depends_on(route.dependant, ads_guard):
-                missing.append(path)
+        if path.startswith('/api/ads/'):
+            ads_routes.append(path)
     assert audited_staff >= 45, 'Staff API guard scope is unexpectedly small'
-    assert audited_ads >= 5, 'ADS Center admin guard scope is unexpectedly small'
+    assert not ads_routes, 'Removed ADS routes should not be registered: ' + ', '.join(ads_routes)
     assert not missing, 'Missing authentication dependency: ' + ', '.join(sorted(set(missing)))
 
 

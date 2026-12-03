@@ -1063,6 +1063,10 @@ setInterval(()=>{
 'use strict';
 const RU = {
     'Bosh sahifa':'Главная',
+    '🏠 Bosh sahifa':'🏠 Главная',
+    '📋 Murojaatlar':'📋 Обращения',
+    '＋ Muammo yuborish':'＋ Сообщить о проблеме',
+    '👷 Xodimlar':'👷 Сотрудники',
     'Murojaatlar':'Обращения',
     '+ Muammo yuborish':'+ Сообщить о проблеме',
     'Mening kabinetim':'Мой кабинет',
@@ -1102,10 +1106,6 @@ const RU = {
     'Nima bo‘ldi, qayerda? Bir necha qadamda yozing.':'Что случилось, где именно? Опишите в несколько шагов.',
     'Boshqalar yuborgan murojaatlarni ko‘rish.':'Просмотр обращений других жителей.',
     'Holatini, xabarlarni va natijani tekshirish.':'Проверка статуса, сообщений и результата.',
-    'Reklamalar va takliflar':'Объявления и предложения',
-    'Reklamalar':'Объявления',
-    'Mahalliy bizneslarning e’lonlari va xizmatlari.':'Объявления и услуги местного бизнеса.',
-    'Reklamalarni ko‘rish →':'Смотреть объявления →',
     'Sizga qanday yordam kerak?':'Какая помощь вам нужна?',
     'Xaritadan joy tanlash shart emas. Manzilni yozish kifoya.':'Выбирать место на карте необязательно. Достаточно указать адрес.',
     'Tegishli tugmani bosing — murakkab menyularni qidirish shart emas.':'Нажмите нужную кнопку — искать сложные меню не требуется.',
@@ -1121,7 +1121,6 @@ const RU = {
     'Shunga o‘xshash murojaatlar':'Похожие обращения',
     'Hududingizdagi murojaatni toping. Agar sizda ham shu muammo bo‘lsa, «Menda ham» tugmasini bosing.':'Найдите обращение в вашем районе. Если у вас та же проблема, нажмите кнопку «У меня тоже».',
     'Botga faqat o‘z raqamingizni ulashing. Telefon raqamingiz hammaga ko‘rsatilmaydi.':'Привязывайте к боту только свой номер. Ваш номер не будет виден публично.',
-    'Admin e’lon qilgan faol reklamalar shu bo‘limda ko‘rinadi.':'Опубликованные администратором объявления отображаются здесь.',
     'Shahardagi muammolar':'Проблемы в городе',
     'Surat:':'Фото:',
     'Telefon tekshiruvi yuklanmoqda…':'Проверка телефона загружается…',
@@ -1129,7 +1128,6 @@ const RU = {
     'ZARAFSHON · RAQAMLI XIZMAT':'ЗАРАФШАН · ЦИФРОВАЯ СЛУЖБА',
     '01 · ZARAFSHON':'01 · ЗАРАФШАН',
     '📋 Ro‘yxat':'📋 Список',
-    '📣 Reklamalar':'📣 Объявления',
     '🔴 Yuqori':'🔴 Высокий',
     '🟡 O‘rtacha':'🟡 Средний',
     '🟢 Past':'🟢 Низкий',
@@ -1185,7 +1183,7 @@ const RU = {
     '📍 Zarafshon shahri':'📍 Город Зарафшан',
     '🔒 Shaxsiy ma’lumotlar ommaga ko‘rinmaydi':'🔒 Личные данные не публикуются',
     '● Xabar bering. Natijani kuzating.':'● Сообщайте. Следите за результатом.',
-    'PLATFORMADAGI MА’LUMОTLAR':'ДАННЫЕ ПЛАТФОРМЫ','Shahrimiz holati':'Состояние города',
+    'PLATFORMADAGI MA’LUMOTLAR':'ДАННЫЕ ПЛАТФОРМЫ','Shahrimiz holati':'Состояние города',
     'Ma’lumotlar bazadagi haqiqiy murojaatlardan olinadi':'Данные получены из реальных обращений',
     'Jami murojaatlar':'Всего обращений','Jarayonda':'В работе','Hal qilingan':'Решено',
     'Yuqori ustuvorlik':'Высокий приоритет','QANDAY ISHLAYDI?':'КАК ЭТО РАБОТАЕТ?',
@@ -1714,9 +1712,6 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     setInterval(()=>{
           if(!document.hidden) refresh();
         },15000);
-        document.addEventListener('visibilitychange',()=>{
-          if(!document.hidden) refresh();
-        });
         refresh(true);
 })();
 
@@ -2184,43 +2179,6 @@ form.addEventListener('change',schedule);
   if (document.readyState==='loading')
     document.addEventListener('DOMContentLoaded',()=>{initStaff();initCitizen();},{once:true});
   else {initStaff();initCitizen();}
-})();
-
-;
-/* === local-ads-v138.js === */
-(()=>{'use strict';const host=document.getElementById('bino-ads-v138');if(!host)return;
-fetch('/api/ads/public',{cache:'no-store'}).then(async r=>{if(!r.ok)return;const ad=await r.json();if(!ad.id)return;
-const heading=document.createElement('div');heading.className='bino-ad-heading';const badge=document.createElement('span');badge.textContent='REKLAMA';const label=document.createElement('span');label.textContent='Zarafshon mahalliy bizneslari';heading.append(badge,label);
-const card=document.createElement('a');card.className='bino-ad-card';card.href=ad.click_url;card.target='_blank';card.rel='noopener noreferrer sponsored';card.setAttribute('aria-label','Reklama: '+ad.title);
-if(ad.image_url){const img=document.createElement('img');img.src=ad.image_url;img.alt='Reklama rasmi';img.loading='lazy';img.referrerPolicy='no-referrer';card.append(img)}
-const content=document.createElement('span');content.className='bino-ad-copy';const title=document.createElement('strong');title.textContent=ad.title;const desc=document.createElement('small');desc.textContent=ad.description||'';content.append(title,desc);card.append(content);host.replaceChildren(heading,card);host.hidden=false
-}).catch(()=>{});})();
-;
-/* === ads-citizen-v140.js === */
-/* BINO SIGNAL v140 - current active ads count on citizen homepage. */
-(() => {
-  'use strict';
-  const count = document.getElementById('bino-ads-count-v140');
-  if (!count) return;
-  let busy = false;
-  async function refreshCount() {
-    if (busy) return;
-    busy = true;
-    try {
-      const response = await fetch('/api/ads/public/list', { cache:'no-store' });
-      if (!response.ok) throw new Error('No public catalog');
-      const data = await response.json();
-      if (!Array.isArray(data.items)) throw new Error('Bad public catalog');
-      const n = data.items.length;
-      count.textContent = n ? '· ' + n + ' ta faol reklama' : '· Hozircha reklama yo‘q';
-    } catch {
-      count.textContent = '· Reklamalarni ko‘rish';
-    } finally { busy = false; }
-  }
-  refreshCount();
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshCount();
-  });
 })();
 
 ;
@@ -2908,51 +2866,103 @@ const content=document.createElement('span');content.className='bino-ad-copy';co
 /* v21 Citizen phone verification; no personal number may be arbitrarily changed. */
 'use strict';
 (() => {
-    const input=document.querySelector('#report-form input[name="phone"]');
-    const status=document.getElementById('phone-verify-status');
-    const verifyForm=document.getElementById('phone-code-form');
-    const help=document.getElementById('phone-verify-help');
-    if(!input || !status || !verifyForm)return;
-    function T(uz,ru){return document.documentElement.lang==='ru'?ru:uz;}
-    async function refresh(){
+    const input = document.querySelector('#report-form input[name="phone"]');
+    const status = document.getElementById('phone-verify-status');
+    const verifyForm = document.getElementById('phone-code-form');
+    const help = document.getElementById('phone-verify-help');
+    const codeInput = document.getElementById('phone-code-input');
+    const codeBtn = document.getElementById('phone-code-btn');
+    const cabinetBtn = document.getElementById('tg-open-cabinet');
+    if (!input || !status || !verifyForm || !codeInput || !codeBtn) return;
+
+    let confirmed = '';
+    function T(uz, ru) { return document.documentElement.lang === 'ru' ? ru : uz; }
+
+    async function refresh() {
         try {
-            const result=await req('/citizen/phone/status');
-            if(result.verified){
-                input.value=result.phone;input.readOnly=true;input.title=T('Telegramda tasdiqlangan raqam','Номер подтверждён через Telegram');
-                status.textContent=T('✅ PROFIL TASDIQLANDI · Telefon: ','✅ ПРОФИЛЬ ПОДТВЕРЖДЁН · Телефон: ')+result.phone;
-                verifyForm.classList.add('hidden');help.classList.add('hidden');
-            }else{
-                input.readOnly=false;input.placeholder='+998 90 123 45 67';
-                status.textContent=T('🔒 Murojaat uchun raqamingizni Telegram bot orqali tasdiqlang.',
-                    '🔒 Для обращения подтвердите свой номер через Telegram-бота.');
-                verifyForm.classList.remove('hidden');help.classList.remove('hidden');
+            const result = await req('/citizen/phone/status');
+            if (result.verified) {
+                confirmed = result.phone || '';
+                input.value = confirmed;
+                input.readOnly = true;
+                input.title = T('Telegramda tasdiqlangan raqam', 'Номер подтверждён через Telegram');
+                status.textContent = T('✅ PROFIL TASDIQLANDI · Telefon: ', '✅ ПРОФИЛЬ ПОДТВЕРЖДЁН · Телефон: ') + confirmed;
+                verifyForm.classList.add('hidden');
+                if (help) help.classList.add('hidden');
+            } else {
+                confirmed = '';
+                input.readOnly = false;
+                input.removeAttribute('title');
+                input.placeholder = '+998 90 123 45 67';
+                status.textContent = T(
+                    '🔒 Murojaat uchun raqamingizni Telegram bot orqali tasdiqlang.',
+                    '🔒 Для обращения подтвердите свой номер через Telegram-бота.'
+                );
+                verifyForm.classList.remove('hidden');
+                if (help) help.classList.remove('hidden');
             }
-        } catch(e){status.textContent=T('Telefon tekshiruvida xato: ','Ошибка проверки: ')+e.message;}
+        } catch (e) {
+            status.textContent = T('Telefon tekshiruvida xato: ', 'Ошибка проверки: ') + e.message;
+        }
     }
-    async function submitCode(){
-        const button=document.getElementById('phone-code-btn');button.disabled=true;
-        status.textContent=T('Tekshirilmoqda…','Проверяем…');
-        try{
-            await req('/citizen/phone/confirm',{method:'POST',body:JSON.stringify({code:document.getElementById('phone-code-input').value.trim()})});
-            document.getElementById('phone-code-input').value='';await refresh();
-        }catch(err){status.textContent=err.message;}finally{button.disabled=false;}
+
+    async function submitCode() {
+        const entered = codeInput.value.trim().toUpperCase();
+        if (!entered) {
+            status.textContent = T(
+                'Telegram botdan olingan 12 belgili kodni kiriting.',
+                'Введите 12-значный код из Telegram-бота.'
+            );
+            codeInput.focus();
+            return;
+        }
+        codeBtn.disabled = true;
+        status.textContent = T('Tekshirilmoqda…', 'Проверяем…');
+        try {
+            await req('/citizen/phone/confirm', {
+                method: 'POST',
+                body: JSON.stringify({ code: entered })
+            });
+            codeInput.value = '';
+            await refresh();
+            window.dispatchEvent(new Event('bino:citizen-changed'));
+        } catch (err) {
+            status.textContent = err.message;
+        } finally {
+            codeBtn.disabled = false;
+        }
     }
-    document.getElementById('phone-code-btn').addEventListener('click',submitCode);
-    document.getElementById('phone-code-input').addEventListener('keydown',e=>{
-        if(e.key==='Enter'){e.preventDefault();submitCode();}
+
+    codeBtn.addEventListener('click', submitCode);
+    codeInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitCode();
+        }
     });
+    cabinetBtn?.addEventListener('click', () => {
+        document.querySelector('.navbtn[data-page="track"]')?.click();
+    });
+    document.getElementById('report-form')?.addEventListener('reset', () => {
+        if (confirmed) {
+            setTimeout(() => {
+                input.value = confirmed;
+                input.readOnly = true;
+            }, 0);
+        }
+    });
+
     req('/meta').then(data => {
-        if(!data.bot_username)return;
-        const link=document.createElement('a');
-        link.href='https://t.me/'+data.bot_username;
-        link.target='_blank';link.rel='noopener noreferrer';
-        link.textContent=T('🤖 Telegram botni ochish ↗','🤖 Открыть Telegram-бота ↗');
-        link.className='btn btn-light';link.style.margin='7px 0 12px';
-        help.before(link);
-    }).catch(()=>{});
+        const username = data.login_bot_username || data.bot_username || '';
+        if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) return;
+        document.querySelectorAll('[data-bino-login-bot]').forEach(a => {
+            a.href = 'https://t.me/' + username;
+        });
+    }).catch(() => {});
+
+    window.addEventListener('bino:citizen-changed', refresh);
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
-
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) refresh();
     });
@@ -2962,76 +2972,11 @@ const content=document.createElement('span');content.className='bino-ad-copy';co
 
 ;
 /* === ui-upgrade-v154.js === */
-/* BINO SIGNAL V154 — Instant Theme Switcher */
+/* BINO SIGNAL V154 — Fixed Dark Theme */
 (function () {
-  var STORAGE_KEY = "bino_v154_theme";
-  var MODES = ["auto", "light", "dark"];
-  function getLang() {
-    try {
-      return (localStorage.getItem("bino_lang") || localStorage.getItem("bino_language") || document.documentElement.lang) === "ru" ? "ru" : "uz";
-    } catch(e) { return "uz"; }
-  }
-  var LABELS = {
-    uz: { auto: "✦ Mavzu: Oltin", light: "☀️ Mavzu: Yorug'", dark: "🌙 Mavzu: Tungi" },
-    ru: { auto: "✦ Тема: Золото", light: "☀️ Тема: Светлая", dark: "🌙 Тема: Тёмная" }
-  };
-  function getLabel(mode) {
-    var l = getLang();
-    return (LABELS[l] && LABELS[l][mode]) || LABELS.uz[mode];
-  }
-
-  function applyTheme(mode) {
-    var root = document.documentElement;
-    if (mode === "dark" || mode === "light") {
-      root.setAttribute("data-v154-theme", mode);
-    } else {
-      root.removeAttribute("data-v154-theme");
-    }
-  }
-
-  var saved = "auto";
   try {
-    saved = localStorage.getItem(STORAGE_KEY) || "auto";
+    localStorage.removeItem("bino_v154_theme");
   } catch (e) {}
-  applyTheme(saved);
-
-  function mountSwitcher() {
-    if (!document.body || document.querySelector(".v154-theme-fab")) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "v154-theme-fab";
-    btn.setAttribute("aria-label", "Interfeys mavzusini almashtirish");
-
-    var current = saved;
-    btn.textContent = getLabel(current);
-
-    btn.addEventListener("click", function () {
-      var next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
-      current = next;
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch (e) {}
-      applyTheme(next);
-      btn.textContent = getLabel(next);
-    });
-
-    if (window.MutationObserver) {
-      new MutationObserver(function () {
-        btn.textContent = getLabel(current);
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-    }
-    window.addEventListener("storage", function (e) {
-      if (e.key === "bino_lang" || e.key === "bino_language") {
-        btn.textContent = getLabel(current);
-      }
-    });
-
-    document.body.appendChild(btn);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountSwitcher);
-  } else {
-    mountSwitcher();
-  }
+  document.documentElement.removeAttribute("data-v154-theme");
+  document.documentElement.dataset.theme = "dark";
 })();

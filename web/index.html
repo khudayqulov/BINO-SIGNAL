@@ -12,10 +12,10 @@
 <title>BINO SIGNAL — Zarafshon</title>
 <meta content="Zarafshon shahridagi muammolarni xabar qiling va ularning yechimini kuzating." name="description"/>
 <link crossorigin="" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" rel="stylesheet"/>
-<link rel="stylesheet" href="/static/dist/citizen-bundle.c3bcb53890.css">
+<link rel="stylesheet" href="/static/dist/citizen-bundle.d02a80262c.css">
 
 <script crossorigin="" defer="" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="/static/dist/citizen-bundle.66a3dd93da.js"></script>
+<script defer src="/static/dist/citizen-bundle.826f891d89.js"></script>
 
 
 
@@ -68,7 +68,6 @@
 <button class="navbtn" data-page="new" type="button">Murojaat yuborish</button>
 <button class="navbtn" data-page="track" type="button">👤 Kabinetim <span aria-label="Yangi xabarlar soni" class="v39-nav-badge hidden" id="citizen-v39-nav-badge">0</span></button>
 <button class="navbtn" data-page="employees" type="button">Xodimlar</button>
-<a class="navbtn bino-local-ads-nav-v139" href="/reklamalar" data-uz="📣 Reklamalar" data-ru="📣 Реклама">📣 Reklamalar</a>
 </nav>
 <div class="account">
 <div class="lang-picker" data-picker="resident" id="lang-picker">
@@ -89,14 +88,8 @@
 <button class="bs76-citizen-card" data-bs76-page="new" type="button"><span class="bs76-card-symbol">✍️</span><strong data-ru="Сообщить о проблеме" data-uz="Muammo haqida xabar berish">Muammo haqida xabar berish</strong><small data-ru="Что случилось и где? Опишите за пару шагов." data-uz="Nima bo‘ldi, qayerda? Bir necha qadamda yozing.">Nima bo‘ldi, qayerda? Bir necha qadamda yozing.</small><em aria-hidden="true">→</em></button>
 <button class="bs76-citizen-card" data-bs76-page="issues" type="button"><span class="bs76-card-symbol">📋</span><strong data-ru="Проблемы в городе" data-uz="Shahardagi muammolar">Shahardagi muammolar</strong><small data-ru="Посмотреть обращения других жителей." data-uz="Boshqalar yuborgan murojaatlarni ko‘rish.">Boshqalar yuborgan murojaatlarni ko‘rish.</small><em aria-hidden="true">→</em></button>
 <button class="bs76-citizen-card" data-bs76-page="track" type="button"><span class="bs76-card-symbol">🔎</span><strong data-ru="Проверить моё обращение" data-uz="Murojaatimni kuzatish">Murojaatimni kuzatish</strong><small data-ru="Проверить статус, сообщения и результат." data-uz="Holatini, xabarlarni va natijani tekshirish.">Holatini, xabarlarni va natijani tekshirish.</small><em aria-hidden="true">→</em></button>
-<a class="bs76-citizen-card bino-citizen-ads-card-v140" href="/reklamalar"><span class="bs76-card-symbol" aria-hidden="true">📣</span><strong data-ru="Реклама и предложения" data-uz="Reklamalar va takliflar">Reklamalar va takliflar</strong><small data-ru="Акции и услуги местных компаний." data-uz="Mahalliy bizneslarning e’lonlari va xizmatlari.">Mahalliy bizneslarning e’lonlari va xizmatlari.</small><em aria-hidden="true">→</em></a>
 </div>
 </section>
-<section class="bino-local-ads-entry-v139" aria-label="Zarafshon reklamalar">
-  <span><strong>Reklamalar <span id="bino-ads-count-v140" class="bino-ads-count-v140" aria-live="polite">· Yangilanmoqda…</span></strong><small>Admin e’lon qilgan faol reklamalar shu bo‘limda ko‘rinadi.</small></span>
-  <a class="btn btn-light" href="/reklamalar">Reklamalarni ko‘rish →</a>
-</section>
-<section id="bino-ads-v138" class="bino-ads-v138" aria-label="Mahalliy reklama" hidden></section>
 <div class="hero">
 <div class="hero-left">
 <span class="eyebrow">✦ ZARAFSHON SHAHRI UCHUN RAQAMLI PLATFORMA</span>
@@ -113,7 +106,7 @@
 </div>
 </div>
 </div>
-<div class="section-heading"><div><span class="kicker">PLATFORMADAGI MА’LUMОTLAR</span><h2>Shahrimiz holati</h2></div><span class="subtle">Ma’lumotlar bazadagi haqiqiy murojaatlardan olinadi</span></div>
+<div class="section-heading"><div><span class="kicker">PLATFORMADAGI MA’LUMOTLAR</span><h2>Shahrimiz holati</h2></div><span class="subtle">Ma’lumotlar bazadagi haqiqiy murojaatlardan olinadi</span></div>
 <div class="stats" id="public-stats"><div class="stat"><span>Jami murojaatlar</span><strong>—</strong></div><div class="stat"><span>Jarayonda</span><strong>—</strong></div><div class="stat"><span>Hal qilingan</span><strong>—</strong></div><div class="stat"><span>Yuqori ustuvorlik</span><strong>—</strong></div></div>
 <div class="section-heading"><div><span class="kicker">QANDAY ISHLAYDI?</span><h2>3 oddiy qadam</h2></div></div>
 <div class="steps"><div class="step"><b>01</b><span>📝</span><h3>Muammoni yuboring</h3><p>Kategoriyani tanlang, tavsif va joylashuvni kiriting.</p></div><div class="step"><b>02</b><span>🗺️</span><h3>Birga tasdiqlang</h3><p>Bir xil muammo bo‘lsa «Menda ham» tugmasini bosing.</p></div><div class="step"><b>03</b><span>✅</span><h3>Holatni kuzating</h3><p>Administrator va mas’ul ijrochi ishlash jarayonini yangilaydi.</p></div></div>

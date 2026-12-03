@@ -1,6 +1,6 @@
 /* BINO SIGNAL v29: do NOT cache API, auth, uploads, or citizen personal data. */
-const CACHE='bino-public-static-v66';
-const ASSETS=['/static/icons/icon-192.png','/static/icons/icon-512.png','/static/offline.html','/static/manifest.webmanifest','/static/worker-offline-v62.html','/static/worker-offline-v62.js','/static/offline-worker-v62.css','/static/dist/citizen-bundle.c3bcb53890.css','/static/dist/citizen-bundle.66a3dd93da.js','/static/dist/staff-bundle.1ec391145c.css','/static/dist/staff-bundle.445059ba45.js'];
+const CACHE='bino-public-static-v68';
+const ASSETS=['/static/icons/icon-192.png','/static/icons/icon-512.png','/static/offline.html','/static/manifest.webmanifest','/static/worker-offline-v62.html','/static/worker-offline-v62.js','/static/offline-worker-v62.css','/static/dist/citizen-bundle.d02a80262c.css','/static/dist/citizen-bundle.826f891d89.js','/static/dist/staff-bundle.11e4faa37e.css','/static/dist/staff-bundle.ae3c2ac8af.js'];
 self.addEventListener('install', event=>{
     event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
@@ -30,16 +30,14 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('push', event=>{
  let msg={title:'BINO SIGNAL',body:'Yangi bildirishnoma',url:'/xodim'};
  try{const data=event.data?.json();if(data&&typeof data==='object')msg={...msg,...data};}catch{}
- // Staff and optional citizen advertising notifications have separate destinations.
  // Never trust an arbitrary URL supplied by a push payload.
- const safeUrl=(msg.kind==='ads' && msg.url==='/reklamalar')?'/reklamalar':'/xodim';
+ const safeUrl='/xodim';
  event.waitUntil(self.registration.showNotification(String(msg.title).slice(0,80),{
   body:String(msg.body).slice(0,220),icon:'/static/icons/icon-192.png',
-  tag:msg.kind==='ads'?'bino-ads-announcement':undefined,
   data:{url:safeUrl}}));
 });
 self.addEventListener('notificationclick', event=>{
  event.notification.close();
- const url=event.notification.data?.url==='/reklamalar'?'/reklamalar':'/xodim';
+ const url='/xodim';
  event.waitUntil(self.clients.openWindow(url));
 });

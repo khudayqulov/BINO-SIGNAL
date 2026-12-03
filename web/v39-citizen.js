@@ -116,8 +116,5 @@
     setInterval(()=>{
           if(!document.hidden) refresh();
         },15000);
-        document.addEventListener('visibilitychange',()=>{
-          if(!document.hidden) refresh();
-        });
         refresh(true);
 })();

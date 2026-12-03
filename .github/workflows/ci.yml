@@ -58,9 +58,6 @@ jobs:
           python -m py_compile telegram_security.py
           python -m py_compile verification_bot.py
 
-      - name: ADS Center v138 async login UI regression
-        run: node scripts/smoke_ads_login_ui_v138.cjs
-
       - name: Check JavaScript syntax
         run: |
           find web assets -type f -name '*.js' -print0 |

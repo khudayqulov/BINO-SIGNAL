@@ -5309,20 +5309,3 @@ _bino_internal_moderation_v137 = _bino_moderation_install(
     check_rate=check_rate, web_root=WEB,
 )
 
-# BINO_LOCAL_ADS_V138: isolated advertising role, database tables and routes.
-# Imported before startup so Base.metadata.create_all includes the new tables.
-from .ads_v138 import install as _bino_ads_install
-_bino_ads_v138 = _bino_ads_install(
-    app=app, Base=Base, Staff=Staff, StaffToken=StaffToken,
-    get_db=get_db, hash_password=hash_password, check_rate=check_rate,
-    web_root=WEB, data_root=DATA,
-)
-
-# BINO_CITIZEN_ADS_V139: public ad gallery + separate consent-based browser push.
-# Register models before startup creates additional tables; no issue/staff schema changes.
-from .ads_public_v139 import install as _bino_ads_public_install
-_bino_ads_public_v139 = _bino_ads_public_install(
-    app=app, Base=Base, Campaign=_bino_ads_v138['Campaign'], Staff=Staff,
-    get_db=get_db, require_ads_admin=_bino_ads_v138['require_ads_admin'],
-    check_rate=check_rate, today=tashkent_today, web_root=WEB,
-)
