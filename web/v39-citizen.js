@@ -94,6 +94,8 @@
         if(busy||document.hidden)return;
         busy=true;
         try{
+            const status=await api('phone/status');
+            if(!status?.verified || !status?.cabinet){clear();return;}
             await api('dashboard');
             if(!signedIn){lastVersion='';hadFirstLoad=false;lastUnread=null;}
             signedIn=true;hub.classList.remove('hidden');
@@ -111,10 +113,10 @@
     byId('citizen-v39-status').addEventListener('change',applyFilters);
     new MutationObserver(applyFilters).observe(mine,{childList:true});
     window.addEventListener('bino:citizen-changed',()=>{clear();refresh(true);});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
-    window.addEventListener('hashchange',()=>refresh());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden && signedIn)refresh(true);});
+    window.addEventListener('hashchange',()=>{if(signedIn)refresh();});
     setInterval(()=>{
-          if(!document.hidden) refresh();
+          if(!document.hidden && signedIn) refresh();
         },15000);
         refresh(true);
 })();

@@ -5450,3 +5450,190 @@ html body .map {
   overflow: hidden;
   border: 1px solid rgba(234, 179, 8, 0.28) !important;
 }
+
+/* 6. Mobile Responsive Polish (Telefon versiyasi) */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  html body .top,
+  html body.pg101 .top {
+    top: 0 !important;
+    border-radius: 0 0 14px 14px !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+
+  html body .topnav {
+    gap: 6px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px !important;
+  }
+
+  html body .topnav::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .topnav .navbtn {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    min-height: 40px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .page {
+    padding: 14px 12px 38px !important;
+  }
+
+  html body .bs76-citizen-guide {
+    padding: 15px !important;
+    border-radius: var(--v154-radius-lg) !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body .bs76-citizen-cards {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  html body .bs76-citizen-card {
+    padding: 14px !important;
+  }
+
+  html body .hero,
+  html body.pg101 .hero {
+    padding: 20px 16px !important;
+    border-radius: var(--v154-radius-lg) !important;
+    min-height: 0 !important;
+  }
+
+  html body .hero h1 {
+    font-size: clamp(1.5rem, 6.8vw, 2.05rem) !important;
+  }
+
+  html body .hero-left {
+    padding: 4px 0 !important;
+  }
+
+  html body .hero-actions {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  html body .hero-actions > * {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  html body .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html body .stats .stat {
+    padding: 13px 12px !important;
+  }
+
+  html body .stats .stat strong {
+    font-size: 1.45rem !important;
+  }
+
+  html body .form-card,
+  html body .citizen-account-v32,
+  html body .citizen-v39-panel,
+  html body .panel-detail {
+    padding: 15px !important;
+    border-radius: var(--v154-radius-lg) !important;
+  }
+
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html body select,
+  html body textarea {
+    font-size: 16px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  html body .two-col,
+  html body .panel-grid,
+  html body .bs41-map-layout,
+  html body .bs41-map-toolbar,
+  html body .v39-my-filters,
+  html body .citizen-v32-form,
+  html body #citizen-v32-claim-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  html body .filter-bar,
+  html body .map-toolbar,
+  html body .track-actions,
+  html body .camera-tools,
+  html body .v39-panel-heading,
+  html body .citizen-v32-title {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  html body .citizen-v32-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html body .map,
+  html body #location-map,
+  html body #issues-map,
+  html body #bs41-city-map {
+    min-height: 270px !important;
+    height: 44vh !important;
+  }
+
+  html body.staff-page .auth-copy {
+    min-height: 0 !important;
+    padding: 72px 18px 22px !important;
+  }
+
+  html body.staff-page .auth-right {
+    padding: 74px 14px 28px !important;
+  }
+
+  html body.staff-page .auth-form {
+    padding: 22px 18px !important;
+  }
+
+  html body .v86-scroll {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  html body .bsl-top {
+    right: 14px !important;
+    bottom: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html body .camera-tools > *,
+  html body .track-actions > *,
+  html body .v39-panel-heading .btn,
+  html body .citizen-v32-title .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  html body .account {
+    gap: 6px !important;
+  }
+
+  html body .account .btn {
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+    min-height: 36px !important;
+  }
+}

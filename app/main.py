@@ -1864,8 +1864,8 @@ def citizen_phone_status(request: Request, x_telegram_init_data: Annotated[str |
                          db: Session = Depends(get_db)):
     citizen = verified_citizen(request, x_telegram_init_data, db)
     if not citizen:
-        return {'verified': False}
-    return {'verified': True, 'phone': citizen.phone}
+        return {'verified': False, 'cabinet': False}
+    return {'verified': True, 'phone': citizen.phone, 'cabinet': isinstance(citizen, SmsCitizen)}
 
 
 # Website + future Android APK citizen identity, never expose private phone publicly.

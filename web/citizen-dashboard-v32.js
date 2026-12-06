@@ -40,6 +40,12 @@
         if(refreshing)return;
         refreshing=true;
         try{
+            const status=await call('phone/status');
+            if(!status?.verified || !status?.cabinet){
+                showLogin();
+                message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
+                return;
+            }
             const dashboard=await call('dashboard');
             display(dashboard);
         }catch(e){
