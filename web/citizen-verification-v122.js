@@ -43,10 +43,10 @@
 
     async function submitCode() {
         const entered = codeInput.value.trim().toUpperCase();
-        if (!entered) {
+        if (!/^[A-Z0-9]{5}$/.test(entered)) {
             status.textContent = T(
-                'Telegram botdan olingan 12 belgili kodni kiriting.',
-                'Введите 12-значный код из Telegram-бота.'
+                'Telegram botdan olingan 5 belgili kodni kiriting.',
+                'Введите 5-значный код из Telegram-бота.'
             );
             codeInput.focus();
             return;

@@ -1,7 +1,7 @@
 'use strict';
 (() => {
-  // One-tab navigation: staff auth token stays in sessionStorage, never in URL.
   let lastToken=null, link=null;
+  const label=()=>document.documentElement.lang==='ru'?'👷 Команды · v135':'👷 Jamoalar · v135';
   function sync(){
     const token=sessionStorage.getItem('bino_staff');
     if(token===lastToken)return;
@@ -14,9 +14,10 @@
         const nav=document.getElementById('wp73-sidebar-more')||document.getElementById('worker-tabs');
         if(!nav)return;
         link=document.createElement('a');link.href='/staff/teams';link.className='sidebar-tab';
-        link.textContent='👷 Jamoalar · v135';
+        link.textContent=label();
         nav.append(link);
       }).catch(()=>{});
   }
+  new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   sync();setInterval(sync,2000);
 })();

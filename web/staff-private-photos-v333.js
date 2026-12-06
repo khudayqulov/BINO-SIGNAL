@@ -71,7 +71,7 @@
 
     } catch {
       if (img.isConnected) {
-        img.title = 'Rasmni yuklab bo‘lmadi';
+        img.title = document.documentElement.lang === 'ru' ? 'Не удалось загрузить фото' : 'Rasmni yuklab bo‘lmadi';
       }
     }
   }

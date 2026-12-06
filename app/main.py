@@ -2005,7 +2005,7 @@ def citizen_claim_issue(data: ClaimOldIssue, request: Request,
     return {'ok': True, 'already_linked': False}
 
 class ConfirmCitizenPhone(BaseModel):
-    code: str = Field(min_length=8, max_length=30)
+    code: str = Field(min_length=5, max_length=30)
     full_name: str = Field(default='', max_length=100)
 
 

@@ -58,7 +58,7 @@
   link.target='_blank';link.rel='noopener noreferrer';link.textContent='CC BY-SA 4.0';credit.append(link);
   area.append(areaHead,visual,mapButton,credit);dashboard.append(tasks,area);
   root.insertBefore(dashboard,consoleBox);
-  const ru=()=>{try{return localStorage.getItem('bino_lang')==='ru'||localStorage.getItem('bino_language')==='ru';}catch{return false;}};
+  const ru=()=>document.documentElement.lang==='ru';
   function tr(){const r=ru();quickNav.forEach(({label,route})=>label.textContent=r?route.ru:route.uz);heading.textContent=r?'Мои задачи':'Mening vazifalarim';all.textContent=r?'Все задачи →':'Barchasini ko‘rish →';areaH.textContent=r?'Моя зона обслуживания':'Xizmat hududim';city.textContent=r?'Зарафшан':'Zarafshon shahri';cityText.textContent=r?'Навоийская область':'Navoiy viloyati';mapButton.textContent=r?'Карта выбранной задачи ↗':'Tanlangan vazifa xaritasi ↗';}
   function openTools(){
     consoleBox.hidden=false;
@@ -93,7 +93,7 @@
   const observer=new MutationObserver(refresh);
   observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
   select.addEventListener('change',refresh);
-  const language=$('workspace');if(language)language.addEventListener('click',e=>{if(e.target.closest('.staff-lang-trigger'))setTimeout(paint,150)});
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
   paint();
   return true;

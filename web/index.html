@@ -15,47 +15,7 @@
 <link rel="stylesheet" href="/static/dist/citizen-bundle.d02a80262c.css">
 
 <script crossorigin="" defer="" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="/static/dist/citizen-bundle.826f891d89.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<script defer src="/static/dist/citizen-bundle.9f50b9c596.js"></script>
 
 </head>
 <body class="pg101 lg104 bs90-public bs93-gold-public bs94-public">
@@ -63,11 +23,11 @@
 <header class="top">
 <a aria-label="BINO SIGNAL bosh sahifa" class="brand" href="#home"><span class="symbol">B<span class="spark">✦</span></span><span><strong>BINO <em>SIGNAL</em></strong><small>ZARAFSHON · RAQAMLI XIZMAT</small></span></a>
 <nav aria-label="Asosiy menyu" class="topnav">
-<button class="navbtn selected" data-page="home" type="button">Bosh sahifa</button>
-<button class="navbtn" data-page="issues" type="button">Muammolar</button>
-<button class="navbtn" data-page="new" type="button">Murojaat yuborish</button>
+<button class="navbtn selected" data-page="home" type="button">🏠 Bosh sahifa</button>
+<button class="navbtn" data-page="issues" type="button">📋 Murojaatlar</button>
+<button class="navbtn" data-page="new" type="button">＋ Muammo yuborish</button>
 <button class="navbtn" data-page="track" type="button">👤 Kabinetim <span aria-label="Yangi xabarlar soni" class="v39-nav-badge hidden" id="citizen-v39-nav-badge">0</span></button>
-<button class="navbtn" data-page="employees" type="button">Xodimlar</button>
+<button class="navbtn" data-page="employees" type="button">👷 Xodimlar</button>
 </nav>
 <div class="account">
 <div class="lang-picker" data-picker="resident" id="lang-picker">
@@ -158,8 +118,8 @@
       autocomplete="one-time-code"
       autocapitalize="characters"
       spellcheck="false"
-      maxlength="12"
-      placeholder="12 belgili kod"
+      maxlength="5"
+      placeholder="5 belgili kod"
       aria-label="Telegram tasdiqlash kodi"
     >
 
@@ -217,7 +177,7 @@
 <div class="citizen-v32-form">
 <a class="btn btn-gold" data-bino-login-bot="" href="https://t.me/BinoSignalZarafshonBot" rel="noopener noreferrer" target="_blank">🤖 Telegram botni ochish ↗</a>
 <label>Ism va familiya (birinchi kirishda) <input autocomplete="name" id="citizen-v32-name" maxlength="100" placeholder="Masalan: Ali Valiyev" type="text"/></label>
-<label>Botdagi 12 belgili kirish kodi <input autocomplete="one-time-code" id="citizen-v32-code" inputmode="text" maxlength="12" placeholder="A1B2C3D4E5F6" type="text"/></label>
+<label>Botdagi 5 belgili kirish kodi <input autocomplete="one-time-code" id="citizen-v32-code" inputmode="text" maxlength="5" placeholder="K9M4P" type="text"/></label>
 <button class="btn btn-light" id="citizen-v32-verify" type="button">✓ Kirish</button>
 </div>
 <p class="helper" id="citizen-v32-auth-message" role="status">Bot orqali raqamingizni ulashing yoki «Kirish kodini olish» tugmasini bosing. Kod 10 daqiqa amal qiladi.</p>
@@ -267,15 +227,6 @@
 <footer class="footer"><span><b>✦ BINO SIGNAL</b> · Zarafshon</span><span>Oltin shahar — hammamizning mas’uliyatimiz</span><span>MVP · Pilot loyiha</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
 </div>
 <div aria-live="polite" id="toast" role="status"></div>
-
-
-
-
-
-
-
-
-
 
 </body>
 </html>

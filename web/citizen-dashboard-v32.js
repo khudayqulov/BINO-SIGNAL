@@ -56,8 +56,8 @@
     }
     $('#citizen-v32-verify').addEventListener('click',async()=>{
         const entered=code.value.trim().toUpperCase();
-        if(!/^[A-F0-9]{12}$/.test(entered)){
-            message(t('Bot bergan 12 belgili kodni kiriting.','Введите 12-значный код из бота.'));
+        if(!/^[A-Z0-9]{5}$/.test(entered)){
+            message(t('Bot bergan 5 belgili kodni kiriting.','Введите 5-значный код из бота.'));
             return;
         }
         const btn=$('#citizen-v32-verify');btn.disabled=true;

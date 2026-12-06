@@ -168,7 +168,7 @@ def issue_code(user_id: int) -> str:
         if old is not None and now < _utc(old.expires_at) - CODE_LIFETIME + COOLDOWN:
             return '⏳ Yangi kodni olishdan oldin 60 soniya o‘tishi kerak.'
         db.execute(delete(CitizenPhoneCode).where(CitizenPhoneCode.telegram_id == user_id))
-        code = secrets.token_hex(6).upper()
+        code = ''.join(secrets.choice('ABCDEFGHJKLMNPQRSTUVWXYZ23456789') for _ in range(5))
         db.add(CitizenPhoneCode(code_hash=hashlib.sha256(code.encode()).hexdigest(),
                                 telegram_id=user_id, expires_at=now + CODE_LIFETIME))
         db.commit()
@@ -203,7 +203,7 @@ async def _send(client, user_id: int, text: str, markup=None):
 
 async def _code(client, user_id: int):
     result = issue_code(user_id)
-    match = re.search(r'\b[A-F0-9]{12}\b', result)
+    match = re.search(r'\b[A-Z0-9]{5}\b', result)
     await _send(client, user_id, result, _copy_markup(match.group()) if match else {'inline_keyboard': []})
 
 

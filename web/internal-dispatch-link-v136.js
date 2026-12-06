@@ -1,7 +1,7 @@
 'use strict';
 (() => {
-  // Open in the same tab: the staff bearer token lives in sessionStorage.
   let lastToken=null,link=null;
+  const label=()=>document.documentElement.lang==='ru'?'📬 Диспетчерская · v136':'📬 Dispatch · v136';
   function sync(){
     const token=sessionStorage.getItem('bino_staff');
     if(token===lastToken)return;
@@ -14,8 +14,9 @@
         const nav=document.getElementById('wp73-sidebar-more')||document.getElementById('worker-tabs');
         if(!nav)return;
         link=document.createElement('a');link.href='/staff/dispatch-center';
-        link.className='sidebar-tab';link.textContent='📬 Dispatch · v136';nav.append(link);
+        link.className='sidebar-tab';link.textContent=label();nav.append(link);
       }).catch(()=>{});
   }
+  new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   sync();setInterval(sync,2000);
 })();

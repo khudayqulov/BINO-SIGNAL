@@ -8,6 +8,7 @@
     if(!box||!host)return;
     const center=[41.5716,64.2053];
     const pilot=[[41.535,64.145],[41.625,64.270]];
+    const tr=(uz,ru)=>document.documentElement.lang==='ru'?ru:uz;
     let staffMap=null, pins=new Map(), firstFit=true, loading=null;
     function pilotContains(lat,lng){return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=pilot[0][0]&&lat<=pilot[1][0]&&lng>=pilot[0][1]&&lng<=pilot[1][1];}
     function statusColor(state){return state==='RESOLVED'?'#8fc2d3':state==='REJECTED'?'#d86c78':['IN_PROGRESS','REVIEWING','PENDING_REVIEW','FORWARDED'].includes(state)?'#ec9583':'#7d9fcb';}
@@ -28,9 +29,9 @@
     async function draw(){
         if(!box.open||!S.staff||document.getElementById('workspace').classList.contains('hidden'))return;
         if(!window.L){
-            host.textContent='Xarita kutubxonasi yuklanmoqda…';
+            host.textContent=tr('Xarita kutubxonasi yuklanmoqda…','Загрузка библиотеки карты…');
             const ok=await ensureLeaflet();
-            if(!ok){host.textContent='Xarita ochilmadi. Internetni tekshiring va bo‘limni qayta oching.';loading=null;return;}
+            if(!ok){host.textContent=tr('Xarita ochilmadi. Internetni tekshiring va bo‘limni qayta oching.','Карта не открылась. Проверьте интернет и откройте раздел снова.');loading=null;return;}
         }
         if(!box.open)return;
         if(!staffMap){
@@ -51,7 +52,7 @@
             const content=document.createElement('div');content.className='bino-v41-popup';
             const name=document.createElement('strong');name.textContent=issue.title;
             const address=document.createElement('p');address.textContent=window.BinoIssueLocation.label(issue);
-            const action=document.createElement('button');action.className='btn btn-gold';action.type='button';action.textContent='📋 Vazifani ochish';
+            const action=document.createElement('button');action.className='btn btn-gold';action.type='button';action.textContent=tr('📋 Vazifani ochish','📋 Открыть задачу');
             action.addEventListener('click',()=>{
                 selectStaffIssue(issue.id);
                 document.getElementById('staff-detail')?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -60,7 +61,7 @@
             marker.on('click',()=>selectStaffIssue(issue.id));
             pins.set(issue.id,marker);valid.push(marker);
         }
-        counter.textContent=valid.length+' ta nuqta / '+S.staffIssues.length+' ta vazifa';
+        counter.textContent=tr(valid.length+' ta nuqta / '+S.staffIssues.length+' ta vazifa', valid.length+' точек из '+S.staffIssues.length+' задач');
         if(firstFit){
             firstFit=false;
             if(valid.length>1)staffMap.fitBounds(L.latLngBounds(valid.map(x=>x.getLatLng())).pad(.15),{maxZoom:15});
@@ -68,22 +69,18 @@
         }
         requestAnimationFrame(()=>staffMap.invalidateSize({pan:false}));
     }
-    
-box.addEventListener('toggle', () => {
-    if (!box.open) return;
-
-    draw();
-
-    // Xarita paneli ochilgandan keyin o'lchamni qayta hisoblash.
-    [150, 450, 900].forEach(delay => {
-        setTimeout(() => {
-            if (box.open && staffMap) {
-                staffMap.invalidateSize({pan:false});
-            }
-        }, delay);
+    box.addEventListener('toggle', () => {
+        if (!box.open) return;
+        draw();
+        [150, 450, 900].forEach(delay => {
+            setTimeout(() => {
+                if (box.open && staffMap) {
+                    staffMap.invalidateSize({pan:false});
+                }
+            }, delay);
+        });
     });
-});
-
+    new MutationObserver(()=>{if(box.open)draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     window.binoStaffMapRefresh=()=>{if(box.open)draw();};
     window.binoStaffMapSelect=id=>{
         if(!box.open||!staffMap)return;

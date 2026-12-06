@@ -7,7 +7,7 @@
     const CENTER = [41.568824, 64.202665]; // approximate city center, NOT an administrative boundary
     const COPY = {
         uz: {
-            pilot:'Zarafshon shahri • Pilot loyiha',title:'Joylashuvni aniq tanlang',subtitle:'GPS, binolar va murojaatlar — bitta interaktiv xaritada.',
+            back:'← Saytga',pilot:'Zarafshon shahri • Pilot loyiha',title:'Joylashuvni aniq tanlang',subtitle:'GPS, binolar va murojaatlar — bitta interaktiv xaritada.',
             choose:'📍 Manzil tanlash',issues:'🛠 Murojaatlar',gps:'◎ GPS',buildings:'▣ Binolar',address:'Manzil tanlash',
             clickBuilding:'Binoni yoki xaritadagi nuqtani bosing. Nomaʼlum manzilni qoʻlda yozish mumkin.',
             searchLabel:'Manzil bo‘yicha qidirish',searchBtn:'Qidir',addressLabel:'Tasdiqlanadigan manzil',
@@ -19,7 +19,7 @@
             foot:'GPS aniqligi qurilma va sharoitga bog‘liq. Yakuniy manzilni o‘zingiz tasdiqlang.'
         },
         ru: {
-            pilot:'Город Зарафшан • Пилотный проект',title:'Выберите точное местоположение',subtitle:'GPS, здания и обращения на одной интерактивной карте.',
+            back:'← На сайт',pilot:'Город Зарафшан • Пилотный проект',title:'Выберите точное местоположение',subtitle:'GPS, здания и обращения на одной интерактивной карте.',
             choose:'📍 Выбор адреса',issues:'🛠 Обращения',gps:'◎ GPS',buildings:'▣ Здания',address:'Выбор адреса',
             clickBuilding:'Нажмите на здание или точку на карте. Адрес можно ввести вручную.',
             searchLabel:'Поиск адреса',searchBtn:'Найти',addressLabel:'Подтверждаемый адрес',
@@ -36,7 +36,7 @@
         gpsCircle: null, gpsMarker: null, watchId: null, gpsDeadline: null, bestFix: null,
         selection: null, issues: [], issueLayer: null, issueMarkers: new Map(), mode: 'select',
         lang: localStorage.getItem('bs-lang') === 'ru' ? 'ru' : 'uz',
-        theme: localStorage.getItem('bs-theme') === 'light' ? 'light' : 'dark',
+        theme: 'dark',
         addressRequest: 0
     };
     const phrases = {
@@ -402,7 +402,7 @@
         $('mode-issues').addEventListener('click',()=>switchMode('issues'));
         $('refreshIssues').addEventListener('click',loadIssues);
         $('lang').addEventListener('click',()=>{state.lang=state.lang==='uz'?'ru':'uz';localStorage.setItem('bs-lang',state.lang);translate();});
-        $('theme').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';localStorage.setItem('bs-theme',state.theme);document.documentElement.dataset.theme=state.theme;});
+        try{localStorage.removeItem('bs-theme');}catch(_){}
         document.addEventListener('visibilitychange',()=>{if(document.hidden)gpsStop(false);});
         window.addEventListener('pagehide',()=>gpsStop(false));
         $('boundaryFlag').textContent=t('loading');

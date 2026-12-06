@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import secrets
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -623,3 +624,22 @@ def test_admin_photo_queue_keeps_older_pending_after_200_reviewed(client, tokens
     refreshed = client.get(url, headers=tokens['admin'])
     assert refreshed.status_code == 200
     assert old_id not in {item['issue_id'] for item in refreshed.json()['items']}
+
+
+def test_verification_bot_issues_5_char_code_accepted_by_api(client):
+    """Citizen bot generates a 5-char one-time code that confirms cleanly."""
+    import verification_bot as bot
+
+    uid = 1500000000 + secrets.randbelow(20000000)
+    phone = '+9989' + str(10000000 + secrets.randbelow(89999999))
+    with m.SessionLocal() as db:
+        db.add(m.CitizenPhone(telegram_id=uid, chat_id=uid, phone=phone))
+        db.commit()
+    msg = bot.issue_code(uid)
+    match = re.search(r'\b[A-Z0-9]{5}\b', msg)
+    assert match, msg
+    code = match.group()
+    assert len(code) == 5
+    r = client.post('/api/citizen/phone/confirm', json={'code': code.lower()})
+    assert r.status_code == 200, r.text
+    assert r.json()['verified'] is True

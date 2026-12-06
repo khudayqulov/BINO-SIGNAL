@@ -2031,22 +2031,23 @@ window.binoSmartOfflineBoot=staff=>{link.hidden=staff?.role!=='worker';if(staff?
 /* === smart-push-v60.js === */
 /* Optional background Web Push subscription. Never asks permission automatically. */
 (()=>{'use strict';const button=document.getElementById('smart64-push');if(!button)return;
+const tr=(uz,ru)=>document.documentElement.lang==='ru'?ru:uz;
 function fromBase64Url(base64){const pad='='.repeat((4-base64.length%4)%4);const raw=atob((base64+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
-async function call(path,body){const token=sessionStorage.getItem('bino_staff');if(!token)throw Error('Avval xodim kabinetiga kiring');
+async function call(path,body){const token=sessionStorage.getItem('bino_staff');if(!token)throw Error(tr('Avval xodim kabinetiga kiring','Сначала войдите в кабинет сотрудника'));
  const r=await fetch('/api/staff/smart/push/'+path,{method:body?'POST':'GET',cache:'no-store',headers:{'X-Bino-Staff-Token':token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.detail||`HTTP ${r.status}`);}return r.json();}
 button.addEventListener('click',async()=>{
  try{
- if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))throw Error('Bu brauzer Web Pushni qo‘llamaydi');
- if(!window.isSecureContext)throw Error('Push uchun HTTPS yoki localhost kerak');
- const cfg=await call('config');if(!cfg.available)throw Error('Push server hali sozlanmagan: VAPID kalitlarini kiriting');
- const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Bildirishnoma ruxsati berilmadi');
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))throw Error(tr('Bu brauzer Web Pushni qo‘llamaydi','Этот браузер не поддерживает Web Push'));
+ if(!window.isSecureContext)throw Error(tr('Push uchun HTTPS yoki localhost kerak','Для Push требуется HTTPS или localhost'));
+ const cfg=await call('config');if(!cfg.available)throw Error(tr('Push server hali sozlanmagan: VAPID kalitlarini kiriting','Сервер Push пока не настроен: укажите VAPID-ключи'));
+ const permission=await Notification.requestPermission();if(permission!=='granted')throw Error(tr('Bildirishnoma ruxsati berilmadi','Разрешение на уведомления не выдано'));
  const sw=await navigator.serviceWorker.ready;
  let sub=await sw.pushManager.getSubscription();
  if(!sub)sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:fromBase64Url(cfg.public_key)});
  const json=sub.toJSON();await call('subscribe',{endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth});
- alert('✅ Push xabarlari shu qurilmada yoqildi');
- }catch(e){alert(e.message||'Push sozlanmadi');}
+ alert(tr('✅ Push xabarlari shu qurilmada yoqildi','✅ Push-уведомления включены на этом устройстве'));
+ }catch(e){alert(e.message||tr('Push sozlanmadi','Не удалось настроить Push'));}
 });
 })();
 
@@ -2055,68 +2056,72 @@ button.addEventListener('click',async()=>{
 /* v72: usability improvements only. Existing auth, actions and data remain unchanged. */
 (()=>{
   'use strict';
+  if(!document.body.classList.contains('staff-page'))return;
   const el=id=>document.getElementById(id);
-  const loc=i=>window.BinoIssueLocation?.label(i)||i?.address||'Manzil ko‘rsatilmagan';
+  const ru=()=>document.documentElement.lang==='ru';
+  const tr=(uz,r)=>ru()?r:uz;
+  const loc=i=>window.BinoIssueLocation?.label(i)||i?.address||tr('Manzil ko‘rsatilmagan','Адрес не указан');
   window.binoPlaceLabel=loc;
-  if(document.body.classList.contains('staff-page')){
-    const nav=el('worker-tabs');const toggle=el('sidebar-section-toggle');
-    if(!nav||!toggle)return;
-    // Menu filters work on actual items; never remove existing click event handlers.
-    const holder=document.createElement('div');holder.className='bs72-nav-finder';
-    const input=document.createElement('input');input.type='search';input.id='bs72-menu-search';
-    input.placeholder='🔎 Bo‘lim nomini qidiring';input.setAttribute('aria-label','Menyudan bo‘lim qidirish');
-    holder.append(input);nav.before(holder);
-    function showSearch(){holder.hidden=nav.hidden;}
-    toggle.addEventListener('click',()=>setTimeout(showSearch,0));showSearch();
-    nav.addEventListener('click',()=>{setTimeout(showSearch,0);});
-    const visibleButtons=()=>Array.from(nav.querySelectorAll('button.sidebar-tab, a.sidebar-tab'))
-      .filter(b=>!b.hidden&&!b.classList.contains('hidden'));
-    function filter(){
-      const term=input.value.trim().toLocaleLowerCase();
-      for(const b of nav.querySelectorAll('.sidebar-tab')){
-        const ok=!term||b.textContent.toLocaleLowerCase().includes(term);
-        b.classList.toggle('bs72-filter-hidden',!ok);
-      }
-      el('bs72-menu-empty').hidden=visibleButtons().some(b=>!b.classList.contains('bs72-filter-hidden'));
+  const nav=el('worker-tabs');const toggle=el('sidebar-section-toggle');
+  if(!nav||!toggle)return;
+  const holder=document.createElement('div');holder.className='bs72-nav-finder';
+  const input=document.createElement('input');input.type='search';input.id='bs72-menu-search';
+  holder.append(input);nav.before(holder);
+  function showSearch(){holder.hidden=nav.hidden;}
+  toggle.addEventListener('click',()=>setTimeout(showSearch,0));showSearch();
+  nav.addEventListener('click',()=>{setTimeout(showSearch,0);});
+  const visibleButtons=()=>Array.from(nav.querySelectorAll('button.sidebar-tab, a.sidebar-tab'))
+    .filter(b=>!b.hidden&&!b.classList.contains('hidden'));
+  function filter(){
+    const term=input.value.trim().toLocaleLowerCase();
+    for(const b of nav.querySelectorAll('.sidebar-tab')){
+      const ok=!term||b.textContent.toLocaleLowerCase().includes(term);
+      b.classList.toggle('bs72-filter-hidden',!ok);
     }
-    const empty=document.createElement('p');empty.id='bs72-menu-empty';empty.className='bs72-empty';empty.textContent='Mos bo‘lim topilmadi';empty.hidden=true;nav.append(empty);
-    input.addEventListener('input',filter);
-    // Quick actions reflect current role and route to original elements (no duplicate flows).
-    const quick=document.createElement('nav');quick.className='bs72-quick';quick.setAttribute('aria-label','Tezkor harakatlar');
-    const label=document.createElement('strong');label.textContent='Tezkor o‘tish';quick.append(label);
-    const items=[['admin-command-tab','🏠 Boshqaruv','admin'],['admin-map-tab','🗺️ Shahar xaritasi','admin'],['admin-employees-tab','👥 Xodimlar','admin'],['dispatch-tab','📋 Taqsimlash','admin'],['smart-city-tab','🧠 Aqlli boshqaruv','admin'],['', '📋 Vazifalar','worker'],['', '🕒 Tarix','worker']];
-    const buttons=[];
-    items.forEach(([id,name,role],idx)=>{
-      const b=document.createElement('button');b.type='button';b.textContent=name;
-      b.dataset.role=role;b.className='bs72-quick-btn';
-      b.addEventListener('click',()=>{
-        if(role==='worker')document.querySelectorAll('[data-worker-tab]')[idx===5?0:1]?.click();
-        else el(id)?.click();
-      });quick.append(b);buttons.push(b);
-    });
-    const content=document.querySelector('.staff-content');if(content)content.prepend(quick);
-    function update(){
-      const admin=typeof S !== 'undefined' && S.staff?.role==='admin';
-      quick.hidden=!(typeof S !== 'undefined' && S.staff);
-      buttons.forEach(b=>{b.hidden=b.dataset.role!==(admin?'admin':'worker');});
-      if(!input.value)filter();
-    }
-    // Login is async, so watch the authenticated workspace rather than assuming a role.
-    const target=el('workspace')||el('login-view');
-    const obs=new MutationObserver(update);if(target)obs.observe(target,{attributes:true,attributeFilter:['class']});
-    update();
-  }else{
-    // Citizen menu: keep the original page routing while clarifying each destination.
-    const nav=document.querySelector('.topnav');if(!nav)return;
-    const names={'home':'🏠 Bosh sahifa','issues':'📋 Murojaatlar','new':'＋ Muammo yuborish','track':'👤 Kabinetim','employees':'👷 Xodimlar'};
-    nav.querySelectorAll('button[data-page]').forEach(b=>{
-      const name=names[b.dataset.page];if(!name)return;
-      // Keep notification badge and its update target intact.
-      if(b.dataset.page==='track'){const badge=b.querySelector('#citizen-v39-nav-badge');b.replaceChildren(document.createTextNode(name+' '));if(badge)b.append(badge);}
-      else b.textContent=name;
-      b.setAttribute('aria-label',name);
-    });
+    el('bs72-menu-empty').hidden=visibleButtons().some(b=>!b.classList.contains('bs72-filter-hidden'));
   }
+  const empty=document.createElement('p');empty.id='bs72-menu-empty';empty.className='bs72-empty';empty.hidden=true;nav.append(empty);
+  input.addEventListener('input',filter);
+
+  const quick=document.createElement('nav');quick.className='bs72-quick';
+  const label=document.createElement('strong');quick.append(label);
+  const items=[
+    ['admin-command-tab','🏠 Boshqaruv','🏠 Управление','admin'],
+    ['admin-map-tab','🗺️ Shahar xaritasi','🗺️ Карта города','admin'],
+    ['admin-employees-tab','👥 Xodimlar','👥 Сотрудники','admin'],
+    ['dispatch-tab','📋 Taqsimlash','📋 Распределение','admin'],
+    ['smart-city-tab','🧠 Aqlli boshqaruv','🧠 Умное управление','admin'],
+    ['','📋 Vazifalar','📋 Задачи','worker'],
+    ['','🕒 Tarix','🕒 История','worker']
+  ];
+  const buttons=[];
+  items.forEach(([id,uz,r,role],idx)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=uz;
+    b.dataset.role=role;b.dataset.uz=uz;b.dataset.ru=r;b.className='bs72-quick-btn';
+    b.addEventListener('click',()=>{
+      if(role==='worker')document.querySelectorAll('[data-worker-tab]')[idx===5?0:1]?.click();
+      else el(id)?.click();
+    });quick.append(b);buttons.push(b);
+  });
+  const content=document.querySelector('.staff-content');if(content)content.prepend(quick);
+  function translate(){
+    input.placeholder=tr('🔎 Bo‘lim nomini qidiring','🔎 Поиск раздела');
+    input.setAttribute('aria-label',tr('Menyudan bo‘lim qidirish','Поиск раздела в меню'));
+    empty.textContent=tr('Mos bo‘lim topilmadi','Раздел не найден');
+    quick.setAttribute('aria-label',tr('Tezkor harakatlar','Быстрые действия'));
+    label.textContent=tr('Tezkor o‘tish','Быстрый переход');
+    buttons.forEach(b=>{b.textContent=ru()?b.dataset.ru:b.dataset.uz;});
+  }
+  function update(){
+    const admin=typeof S!=='undefined'&&S.staff?.role==='admin';
+    quick.hidden=!(typeof S!=='undefined'&&S.staff);
+    buttons.forEach(b=>{b.hidden=b.dataset.role!==(admin?'admin':'worker');});
+    if(!input.value)filter();
+  }
+  const target=el('workspace')||el('login-view');
+  const obs=new MutationObserver(update);if(target)obs.observe(target,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  translate();update();
 })();
 
 ;
@@ -3076,7 +3081,7 @@ button.addEventListener('click',async()=>{
   link.target='_blank';link.rel='noopener noreferrer';link.textContent='CC BY-SA 4.0';credit.append(link);
   area.append(areaHead,visual,mapButton,credit);dashboard.append(tasks,area);
   root.insertBefore(dashboard,consoleBox);
-  const ru=()=>{try{return localStorage.getItem('bino_lang')==='ru'||localStorage.getItem('bino_language')==='ru';}catch{return false;}};
+  const ru=()=>document.documentElement.lang==='ru';
   function tr(){const r=ru();quickNav.forEach(({label,route})=>label.textContent=r?route.ru:route.uz);heading.textContent=r?'Мои задачи':'Mening vazifalarim';all.textContent=r?'Все задачи →':'Barchasini ko‘rish →';areaH.textContent=r?'Моя зона обслуживания':'Xizmat hududim';city.textContent=r?'Зарафшан':'Zarafshon shahri';cityText.textContent=r?'Навоийская область':'Navoiy viloyati';mapButton.textContent=r?'Карта выбранной задачи ↗':'Tanlangan vazifa xaritasi ↗';}
   function openTools(){
     consoleBox.hidden=false;
@@ -3111,7 +3116,7 @@ button.addEventListener('click',async()=>{
   const observer=new MutationObserver(refresh);
   observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
   select.addEventListener('change',refresh);
-  const language=$('workspace');if(language)language.addEventListener('click',e=>{if(e.target.closest('.staff-lang-trigger'))setTimeout(paint,150)});
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
   paint();
   return true;
@@ -3702,6 +3707,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
     if(!box||!host)return;
     const center=[41.5716,64.2053];
     const pilot=[[41.535,64.145],[41.625,64.270]];
+    const tr=(uz,ru)=>document.documentElement.lang==='ru'?ru:uz;
     let staffMap=null, pins=new Map(), firstFit=true, loading=null;
     function pilotContains(lat,lng){return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=pilot[0][0]&&lat<=pilot[1][0]&&lng>=pilot[0][1]&&lng<=pilot[1][1];}
     function statusColor(state){return state==='RESOLVED'?'#8fc2d3':state==='REJECTED'?'#d86c78':['IN_PROGRESS','REVIEWING','PENDING_REVIEW','FORWARDED'].includes(state)?'#ec9583':'#7d9fcb';}
@@ -3722,9 +3728,9 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
     async function draw(){
         if(!box.open||!S.staff||document.getElementById('workspace').classList.contains('hidden'))return;
         if(!window.L){
-            host.textContent='Xarita kutubxonasi yuklanmoqda…';
+            host.textContent=tr('Xarita kutubxonasi yuklanmoqda…','Загрузка библиотеки карты…');
             const ok=await ensureLeaflet();
-            if(!ok){host.textContent='Xarita ochilmadi. Internetni tekshiring va bo‘limni qayta oching.';loading=null;return;}
+            if(!ok){host.textContent=tr('Xarita ochilmadi. Internetni tekshiring va bo‘limni qayta oching.','Карта не открылась. Проверьте интернет и откройте раздел снова.');loading=null;return;}
         }
         if(!box.open)return;
         if(!staffMap){
@@ -3745,7 +3751,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
             const content=document.createElement('div');content.className='bino-v41-popup';
             const name=document.createElement('strong');name.textContent=issue.title;
             const address=document.createElement('p');address.textContent=window.BinoIssueLocation.label(issue);
-            const action=document.createElement('button');action.className='btn btn-gold';action.type='button';action.textContent='📋 Vazifani ochish';
+            const action=document.createElement('button');action.className='btn btn-gold';action.type='button';action.textContent=tr('📋 Vazifani ochish','📋 Открыть задачу');
             action.addEventListener('click',()=>{
                 selectStaffIssue(issue.id);
                 document.getElementById('staff-detail')?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -3754,7 +3760,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
             marker.on('click',()=>selectStaffIssue(issue.id));
             pins.set(issue.id,marker);valid.push(marker);
         }
-        counter.textContent=valid.length+' ta nuqta / '+S.staffIssues.length+' ta vazifa';
+        counter.textContent=tr(valid.length+' ta nuqta / '+S.staffIssues.length+' ta vazifa', valid.length+' точек из '+S.staffIssues.length+' задач');
         if(firstFit){
             firstFit=false;
             if(valid.length>1)staffMap.fitBounds(L.latLngBounds(valid.map(x=>x.getLatLng())).pad(.15),{maxZoom:15});
@@ -3762,22 +3768,18 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
         }
         requestAnimationFrame(()=>staffMap.invalidateSize({pan:false}));
     }
-    
-box.addEventListener('toggle', () => {
-    if (!box.open) return;
-
-    draw();
-
-    // Xarita paneli ochilgandan keyin o'lchamni qayta hisoblash.
-    [150, 450, 900].forEach(delay => {
-        setTimeout(() => {
-            if (box.open && staffMap) {
-                staffMap.invalidateSize({pan:false});
-            }
-        }, delay);
+    box.addEventListener('toggle', () => {
+        if (!box.open) return;
+        draw();
+        [150, 450, 900].forEach(delay => {
+            setTimeout(() => {
+                if (box.open && staffMap) {
+                    staffMap.invalidateSize({pan:false});
+                }
+            }, delay);
+        });
     });
-});
-
+    new MutationObserver(()=>{if(box.open)draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     window.binoStaffMapRefresh=()=>{if(box.open)draw();};
     window.binoStaffMapSelect=id=>{
         if(!box.open||!staffMap)return;
@@ -4368,7 +4370,7 @@ box.addEventListener('toggle', () => {
 
     } catch {
       if (img.isConnected) {
-        img.title = 'Rasmni yuklab bo‘lmadi';
+        img.title = document.documentElement.lang === 'ru' ? 'Не удалось загрузить фото' : 'Rasmni yuklab bo‘lmadi';
       }
     }
   }
@@ -5967,6 +5969,7 @@ document.addEventListener("visibilitychange", () => {
 (() => {
   let old = null;
   let link = null;
+  const label=()=>document.documentElement.lang==='ru'?'⚙ Внутренний мониторинг':'⚙ Ichki monitoring';
   function check() {
     const token = sessionStorage.getItem('bino_staff');
     if (token === old) return;
@@ -5976,11 +5979,12 @@ document.addEventListener("visibilitychange", () => {
     fetch('/api/staff/me', {headers:{'X-Bino-Staff-Token':token},cache:'no-store'})
       .then(r=>r.ok?r.json():null).then(user=>{
         if(sessionStorage.getItem('bino_staff') !== token || !user || user.role!=='admin')return;
-        link=document.createElement('a');link.href='/staff/ops';link.textContent='⚙ Ichki monitoring';
+        link=document.createElement('a');link.href='/staff/ops';link.textContent=label();
         link.style.cssText='position:fixed;right:16px;bottom:16px;z-index:10020;background:#1a1c23;color:#eed090;border:1px solid #927238;padding:12px 16px;border-radius:12px;font:600 14px system-ui;text-decoration:none;box-shadow:0 6px 26px #0009';
         document.body.append(link);
       }).catch(()=>{});
   }
+  new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   check();
   setInterval(check, 1500);
 })();
@@ -5989,8 +5993,8 @@ document.addEventListener("visibilitychange", () => {
 /* === internal-teams-link-v135.js === */
 'use strict';
 (() => {
-  // One-tab navigation: staff auth token stays in sessionStorage, never in URL.
   let lastToken=null, link=null;
+  const label=()=>document.documentElement.lang==='ru'?'👷 Команды · v135':'👷 Jamoalar · v135';
   function sync(){
     const token=sessionStorage.getItem('bino_staff');
     if(token===lastToken)return;
@@ -6003,10 +6007,11 @@ document.addEventListener("visibilitychange", () => {
         const nav=document.getElementById('wp73-sidebar-more')||document.getElementById('worker-tabs');
         if(!nav)return;
         link=document.createElement('a');link.href='/staff/teams';link.className='sidebar-tab';
-        link.textContent='👷 Jamoalar · v135';
+        link.textContent=label();
         nav.append(link);
       }).catch(()=>{});
   }
+  new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   sync();setInterval(sync,2000);
 })();
 
@@ -6014,8 +6019,8 @@ document.addEventListener("visibilitychange", () => {
 /* === internal-dispatch-link-v136.js === */
 'use strict';
 (() => {
-  // Open in the same tab: the staff bearer token lives in sessionStorage.
   let lastToken=null,link=null;
+  const label=()=>document.documentElement.lang==='ru'?'📬 Диспетчерская · v136':'📬 Dispatch · v136';
   function sync(){
     const token=sessionStorage.getItem('bino_staff');
     if(token===lastToken)return;
@@ -6028,9 +6033,10 @@ document.addEventListener("visibilitychange", () => {
         const nav=document.getElementById('wp73-sidebar-more')||document.getElementById('worker-tabs');
         if(!nav)return;
         link=document.createElement('a');link.href='/staff/dispatch-center';
-        link.className='sidebar-tab';link.textContent='📬 Dispatch · v136';nav.append(link);
+        link.className='sidebar-tab';link.textContent=label();nav.append(link);
       }).catch(()=>{});
   }
+  new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   sync();setInterval(sync,2000);
 })();
 
@@ -6038,8 +6044,8 @@ document.addEventListener("visibilitychange", () => {
 /* === internal-moderation-link-v137.js === */
 'use strict';
 (() => {
-  // Same-tab navigation is necessary for sessionStorage-based staff auth.
   let last=null, link=null;
+  const label=()=>document.documentElement.lang==='ru'?'🖼 Модерация · v137':'🖼 Moderatsiya · v137';
   function sync(){
     const token=sessionStorage.getItem('bino_staff');
     if(token===last)return;
@@ -6052,9 +6058,10 @@ document.addEventListener("visibilitychange", () => {
         const nav=document.getElementById('wp73-sidebar-more')||document.getElementById('worker-tabs');
         if(!nav)return;
         link=document.createElement('a');link.href='/staff/moderation-center';
-        link.className='sidebar-tab';link.textContent='🖼 Moderatsiya · v137';nav.append(link);
+        link.className='sidebar-tab';link.textContent=label();nav.append(link);
       }).catch(()=>{});
   }
+  new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   sync();setInterval(sync,2000);
 })();
 
