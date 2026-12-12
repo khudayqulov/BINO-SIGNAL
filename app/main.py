@@ -1747,6 +1747,52 @@ def send_sms_provider(phone: str, code: str) -> None:
         # Avoid sending provider token or internals to clients.
         raise HTTPException(503, 'SMS yuborilmadi. Keyinroq urinib ko‘ring')
 
+class CitizenProfileEdit(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+
+    @field_validator('full_name')
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        value = ' '.join(value.strip().split())
+        if not re.fullmatch(r"[\w\s.'ʻ’‘\-]{2,100}", value, re.UNICODE):
+            raise ValueError('Ismni to‘g‘ri kiriting')
+        return value
+
+
+def get_or_create_citizen(db: Session, phone: str, full_name: str) -> SmsCitizen:
+    citizen = db.scalar(select(SmsCitizen).where(SmsCitizen.phone == phone))
+    if citizen is not None:
+        return citizen
+
+    try:
+        name = CitizenProfileEdit.validate_name(full_name) if full_name.strip() else ''
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    citizen = SmsCitizen(phone=phone, full_name=name)
+    db.add(citizen)
+    db.flush()
+    return citizen
+
+
+def start_citizen_session(
+    db: Session, citizen: SmsCitizen, request: Request, response: Response, now: datetime,
+) -> None:
+    db.execute(delete(SmsCitizenSession).where(SmsCitizenSession.citizen_id == citizen.id))
+    token = secrets.token_urlsafe(42)
+    session_duration = timedelta(days=30)
+    db.add(SmsCitizenSession(
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+        citizen_id=citizen.id,
+        expires_at=now + session_duration,
+    ))
+    db.commit()
+    response.set_cookie(
+        'bino_sms_session', token, max_age=int(session_duration.total_seconds()),
+        httponly=True, secure=request.url.scheme == 'https' or os.getenv('COOKIE_SECURE') == '1',
+        samesite='lax', path='/',
+    )
+
+
 class SmsStartRequest(BaseModel):
     phone: str = Field(min_length=9, max_length=30)
 
@@ -1811,24 +1857,9 @@ def sms_confirm(data: SmsConfirmRequest, request: Request, response: Response,
             db.delete(entry)
         db.commit()
         raise HTTPException(400, 'Kod xato yoki muddati tugagan')
-    citizen = db.scalar(select(SmsCitizen).where(SmsCitizen.phone == phone))
-    if not citizen:
-        proposed_name = ' '.join(data.full_name.strip().split())
-        if proposed_name:
-            proposed_name = CitizenProfileEdit(full_name=proposed_name).full_name
-        citizen = SmsCitizen(phone=phone, full_name=proposed_name)
-        db.add(citizen)
-        db.flush()
+    citizen = get_or_create_citizen(db, phone, data.full_name)
     db.delete(entry)
-    # Revoke sessions for this identity on new login to reduce session sprawl.
-    db.execute(delete(SmsCitizenSession).where(SmsCitizenSession.citizen_id == citizen.id))
-    token = secrets.token_urlsafe(42)
-    db.add(SmsCitizenSession(token_hash=hashlib.sha256(token.encode()).hexdigest(),
-                             citizen_id=citizen.id, expires_at=now + timedelta(days=30)))
-    db.commit()
-    response.set_cookie('bino_sms_session', token, max_age=30*86400, httponly=True,
-                        secure=(request.url.scheme == 'https' or os.getenv('COOKIE_SECURE') == '1'),
-                        samesite='lax', path='/')
+    start_citizen_session(db, citizen, request, response, now)
     return {'verified': True, 'phone': phone}
 
 def verified_citizen(request: Request, x_telegram_init_data: str | None, db: Session):
@@ -1867,18 +1898,6 @@ def citizen_phone_status(request: Request, x_telegram_init_data: Annotated[str |
         return {'verified': False, 'cabinet': False}
     return {'verified': True, 'phone': citizen.phone, 'cabinet': isinstance(citizen, SmsCitizen)}
 
-
-# Website + future Android APK citizen identity, never expose private phone publicly.
-class CitizenProfileEdit(BaseModel):
-    full_name: str = Field(min_length=2, max_length=100)
-
-    @field_validator('full_name')
-    @classmethod
-    def validate_name(cls, value: str) -> str:
-        value = ' '.join(value.strip().split())
-        if len(value) < 2 or not re.fullmatch(r"[\w\s.'ʻ’‘\-]{2,100}", value, re.UNICODE):
-            raise ValueError('Ismni to‘g‘ri kiriting')
-        return value
 
 def require_sms_citizen(request: Request, db: Session) -> SmsCitizen:
     citizen = verified_citizen(request, None, db)
@@ -2040,27 +2059,10 @@ def confirm_citizen_phone(data: ConfirmCitizenPhone, request: Request, response:
     if not person_phone:
         db.commit()
         raise HTTPException(400, 'Kod xato yoki muddati tugagan')
-    existing = db.scalar(select(SmsCitizen).where(SmsCitizen.phone == person_phone.phone))
-    if existing is None:
-        new_name = ' '.join(data.full_name.strip().split())
-        if new_name:
-            new_name = CitizenProfileEdit(full_name=new_name).full_name
-        existing = SmsCitizen(phone=person_phone.phone, full_name=new_name)
-        db.add(existing)
-        db.flush()
-    # Revoke previous web sessions on login: one authenticated account per telephone.
-    db.execute(delete(SmsCitizenSession).where(SmsCitizenSession.citizen_id == existing.id))
-    secret = secrets.token_urlsafe(42)
-    db.add(SmsCitizenSession(
-        token_hash=hashlib.sha256(secret.encode()).hexdigest(),
-        citizen_id=existing.id,
-        expires_at=datetime.now(timezone.utc) + timedelta(days=30),
-    ))
-    db.commit()
-    response.set_cookie('bino_sms_session', secret, max_age=30*86400, httponly=True,
-                        secure=request.url.scheme == 'https' or os.getenv('COOKIE_SECURE') == '1',
-                        samesite='lax', path='/')
-    return {'verified': True, 'phone': existing.phone}
+    phone = person_phone.phone
+    citizen = get_or_create_citizen(db, phone, data.full_name)
+    start_citizen_session(db, citizen, request, response, now)
+    return {'verified': True, 'phone': phone}
 
 
 @app.post('/api/citizen/logout')
@@ -2148,6 +2150,11 @@ async def create_issue(
     check_rate(request, 'new_issue', 20, 3600)
     if category not in CATEGORY_IDS:
         raise HTTPException(422, 'Kategoriya noto‘g‘ri')
+    title = title.strip()
+    description = description.strip()
+    address = address.strip()
+    if len(title) < 5 or len(description) < 10:
+        raise HTTPException(422, 'Sarlavha kamida 5, tavsif kamida 10 belgidan iborat bo‘lishi kerak')
     normalized = normalize_phone(phone)
     if not normalized:
         raise HTTPException(422, 'O‘zbekiston telefon raqamini to‘g‘ri kiriting')
@@ -2157,14 +2164,14 @@ async def create_issue(
             raise HTTPException(403, 'Avval Telegram bot orqali telefoningizni tasdiqlang')
         if normalized != citizen.phone:
             raise HTTPException(403, 'Telefon raqami tasdiqlangan raqamingiz bilan mos emas')
-    if not address.strip() and building_id is None and lat is None:
+    if not address and building_id is None and lat is None:
         raise HTTPException(422, 'Manzil yoki xaritadagi nuqta kerak')
     if (lat is None) != (lng is None) or (lat is not None and not in_pilot_bounds(lat, lng)):
         raise HTTPException(422, 'Nuqtani Zarafshon pilot hududi ichidan belgilang')
-    b = db.get(Building, building_id) if building_id else None
-    if building_id and not b:
+    b = db.get(Building, building_id) if building_id is not None else None
+    if building_id is not None and b is None:
         raise HTTPException(422, 'Bino topilmadi')
-    if b and not address.strip():
+    if b and not address:
         address = f'{b.street}, {b.name}'.strip(', ')
     if b and lat is None and b.lat is not None and b.lng is not None:
         if not in_pilot_bounds(b.lat, b.lng):
@@ -2173,8 +2180,8 @@ async def create_issue(
     identity = citizen_identity(request, x_telegram_init_data, db, required=False) or identify(request, response, x_telegram_init_data)
     # v63: block only exact rapid repeats by the SAME identity; never merge distinct reports automatically.
     match = db.scalar(select(Issue).where(Issue.identity == identity,
-        Issue.category == category, Issue.title == title.strip(),
-        Issue.description == description.strip(), Issue.address == address.strip(),
+        Issue.category == category, Issue.title == title,
+        Issue.description == description, Issue.address == address,
         Issue.lat == lat, Issue.lng == lng,
         Issue.created_at > datetime.now(timezone.utc) - timedelta(minutes=10))
         .order_by(Issue.created_at.desc()).limit(1))
@@ -2182,8 +2189,8 @@ async def create_issue(
         raise HTTPException(409, f'Bu murojaat 10 daqiqa ichida yuborilgan ({match.code}). Mavjud murojaatni ko‘ring.')
     uploaded = save_image(photo)
     secret = secrets.token_urlsafe(24)
-    issue = Issue(code='BINO-' + secrets.token_hex(5).upper(), title=title.strip(), category=category,
-                  description=description.strip(), phone=normalized, address=address.strip(),
+    issue = Issue(code='BINO-' + secrets.token_hex(5).upper(), title=title, category=category,
+                  description=description, phone=normalized, address=address,
                   lat=lat, lng=lng, building_id=building_id, photo_name=uploaded, identity=identity,
                   tracking_secret_hash=hashlib.sha256(secret.encode()).hexdigest())
     db.add(issue)

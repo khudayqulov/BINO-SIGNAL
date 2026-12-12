@@ -10,7 +10,7 @@ import os
 import re
 import secrets
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -240,6 +240,64 @@ def test_citizen_code_claim_uses_atomic_delete():
     source = inspect.getsource(m.confirm_citizen_phone)
     assert 'delete(CitizenPhoneCode)' in source
     assert '.returning(CitizenPhoneCode.telegram_id)' in source
+
+
+@pytest.mark.parametrize('channel', ['telegram', 'sms'])
+def test_invalid_name_leaves_citizen_code_available(client, monkeypatch, channel):
+    phone = '+9989' + str(10000000 + secrets.randbelow(89999999))
+    now = datetime.now(UTC)
+    with m.SessionLocal() as db:
+        if channel == 'telegram':
+            code = secrets.token_hex(6).upper()
+            uid = 1500000000 + secrets.randbelow(20000000)
+            db.add(m.CitizenPhone(telegram_id=uid, chat_id=uid, phone=phone))
+            db.add(m.CitizenPhoneCode(
+                code_hash=hashlib.sha256(code.encode()).hexdigest(),
+                telegram_id=uid, expires_at=now + timedelta(minutes=5),
+            ))
+            path = '/api/citizen/phone/confirm'
+            payload = {'code': code}
+        else:
+            monkeypatch.setenv('SMS_PROVIDER', 'console')
+            code = '123456'
+            db.add(m.SmsChallenge(
+                phone=phone, code_hash=m.sms_digest(phone, code),
+                sent_at=now, expires_at=now + timedelta(minutes=5),
+            ))
+            path = '/api/citizen/sms/confirm'
+            payload = {'phone': phone, 'code': code}
+        db.commit()
+
+    with TestClient(client.app) as citizen_client:
+        invalid = citizen_client.post(path, json={**payload, 'full_name': '<>'})
+        assert invalid.status_code == 422
+        assert 'set-cookie' not in invalid.headers
+        with m.SessionLocal() as db:
+            assert db.scalar(select(m.SmsCitizen).where(m.SmsCitizen.phone == phone)) is None
+
+        valid = citizen_client.post(path, json={**payload, 'full_name': '  Ali   Valiyev  '})
+        assert valid.status_code == 200
+        dashboard = citizen_client.get('/api/citizen/dashboard')
+        assert dashboard.status_code == 200
+        assert dashboard.json()['full_name'] == 'Ali Valiyev'
+
+
+@pytest.mark.parametrize('override', [
+    {'title': '     '},
+    {'description': '          '},
+    {'building_id': '0'},
+])
+def test_report_rejects_invalid_normalized_fields(client, monkeypatch, override):
+    monkeypatch.setenv('REQUIRE_VERIFIED_PHONE', '0')
+    response = client.post('/api/issues', data={
+        'title': 'Broken street light',
+        'description': 'A light needs repair',
+        'category': 'lights',
+        'address': 'Test street',
+        'phone': '+998901234567',
+        **override,
+    })
+    assert response.status_code == 422
 
 
 def test_expired_citizen_code_rejected_without_login(client):

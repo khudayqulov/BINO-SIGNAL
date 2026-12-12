@@ -1513,9 +1513,9 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     const code=$('#citizen-v32-code');
     const name=$('#citizen-v32-name');
     const result=$('#citizen-v32-auth-message');
-    let verified=false, refreshing=false;
-    async function call(endpoint, method='GET', data){
-        const opts={method,credentials:'same-origin',headers:{}};
+    let refreshController;
+    async function call(endpoint, method='GET', data, signal){
+        const opts={method,credentials:'same-origin',cache:'no-store',headers:{},signal};
         if(data!==undefined){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}
         const r=await fetch('/api/citizen/'+endpoint,opts);
         const out=await r.json().catch(()=>({}));
@@ -1524,7 +1524,6 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     }
     const message=(value)=>{result.textContent=value;};
     function display(data){
-        verified=true;
         auth.classList.add('hidden');profile.classList.remove('hidden');
         $('#citizen-v32-greeting').textContent=data.full_name ? t('Assalomu alaykum, ','Здравствуйте, ')+data.full_name+'!' : t('Assalomu alaykum!','Здравствуйте!');
         $('#citizen-v32-verified-phone').textContent='✓ '+data.phone;
@@ -1534,26 +1533,31 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         document.getElementById('citizen-v32-claim')?.classList.remove('hidden');
     }
     function showLogin(){
-        verified=false;
         auth.classList.remove('hidden');profile.classList.add('hidden');
         document.getElementById('citizen-v32-claim')?.classList.add('hidden');
     }
     async function refresh(){
-        if(refreshing)return;
-        refreshing=true;
+        refreshController?.abort();
+        const controller=new AbortController();
+        const {signal}=controller;
+        refreshController=controller;
         try{
-            const status=await call('phone/status');
-            if(!status?.verified || !status?.cabinet){
+            const status=await call('phone/status','GET',undefined,signal);
+            if(signal.aborted)return;
+            if(!status.verified || !status.cabinet){
                 showLogin();
                 message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
                 return;
             }
-            const dashboard=await call('dashboard');
-            display(dashboard);
+            const dashboard=await call('dashboard','GET',undefined,signal);
+            if(!signal.aborted)display(dashboard);
         }catch(e){
+            if(signal.aborted)return;
             showLogin();
             if(e.message)message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
-        }finally{refreshing=false;}
+        }finally{
+            if(refreshController===controller)refreshController=undefined;
+        }
     }
     function change(){
         window.dispatchEvent(new Event('bino:citizen-changed'));
@@ -1571,7 +1575,7 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         const btn=$('#citizen-v32-verify');btn.disabled=true;
         try{
             await call('phone/confirm','POST',{code:entered,full_name:name.value.trim()});
-            code.value='';await refresh();change();
+            code.value='';change();
         }catch(e){message(e.message);}finally{btn.disabled=false;}
     });
     $('#citizen-v32-logout').addEventListener('click',async()=>{
@@ -1592,7 +1596,7 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         const form=e.target;const fd=new FormData(form);const btn=form.querySelector('button');btn.disabled=true;
         try{await call('claim','POST',{code:String(fd.get('code')||''),key:String(fd.get('key')||'')});
             out.textContent=t('✅ Eski murojaat akkauntingizga qo‘shildi','✅ Старое обращение привязано к аккаунту');
-            form.reset();await refresh();change();}
+            form.reset();change();}
         catch(error){out.textContent=error.message;}finally{btn.disabled=false;}
     });
     // Refresh on navigation/tab focus and after Telegram verification on report form.
@@ -1614,7 +1618,9 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     const activity=byId('citizen-v39-activity');
     const badge=byId('citizen-v39-unread');
     const mine=byId('my-issues');
-    let signedIn=false, busy=false, lastVersion='', hadFirstLoad=false, lastUnread=null;
+    let signedIn=false, lastVersion='', hadFirstLoad=false, lastUnread=null;
+    let refreshController;
+    let sessionVersion=0;
     const tr=(uz,ru)=>document.documentElement.lang==='ru'?ru:uz;
     const status={NEW:'Yangi',REVIEWING:'Ko‘rib chiqilmoqda',FORWARDED:'Biriktirildi',IN_PROGRESS:'Jarayonda',PENDING_REVIEW:'Tekshiruvda',RESOLVED:'Hal qilindi',REJECTED:'Rad etildi'};
     const ru={NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Назначено',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'};
@@ -1629,6 +1635,7 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         return res.json();
     }
     function clear(){
+        sessionVersion++;
         signedIn=false;lastVersion='';hadFirstLoad=false;lastUnread=null;
         hub.classList.add('hidden');list.replaceChildren();activity.replaceChildren();
         badge.classList.add('hidden');badge.textContent='0';
@@ -1683,10 +1690,16 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         }
         list.replaceChildren(fragment);
     }
-    async function fetchInbox(){if(!signedIn)return;const result=await api('notifications');renderMessages(result);}
-    async function fetchActivity(){
+    async function fetchInbox(signal){
         if(!signedIn)return;
-        const items=await api('activity');const fragment=document.createDocumentFragment();
+        const version=sessionVersion;
+        const result=await api('notifications',{signal});
+        if(version===sessionVersion && !signal?.aborted)renderMessages(result);
+    }
+    async function fetchActivity(signal){
+        const items=await api('activity',{signal});
+        if(signal.aborted)return;
+        const fragment=document.createDocumentFragment();
         if(!items.length)fragment.append(el('li','v39-empty',tr('Hali yangilik yo‘q','Пока нет событий')));
         for(const row of items){
             const item=el('li','v39-activity-item');
@@ -1695,36 +1708,53 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
             item.append(el('p','',row.message||row.title));fragment.append(item);
         }
         activity.replaceChildren(fragment);
+        hadFirstLoad=true;
     }
     async function refresh(force=false){
-        if(busy||document.hidden)return;
-        busy=true;
+        if(refreshController||document.hidden)return;
+        const controller=new AbortController();
+        const {signal}=controller;
+        refreshController=controller;
         try{
-            const status=await api('phone/status');
-            if(!status?.verified || !status?.cabinet){clear();return;}
-            await api('dashboard');
-            if(!signedIn){lastVersion='';hadFirstLoad=false;lastUnread=null;}
-            signedIn=true;hub.classList.remove('hidden');
-            await fetchInbox();
-            if(!byId('page-track').classList.contains('hidden') && (!hadFirstLoad||force)){await fetchActivity();hadFirstLoad=true;}
-        }catch(e){if(e.status===401||e.status===403)clear();}
-        finally{busy=false;applyFilters();}
+            const phoneStatus=await api('phone/status',{signal});
+            if(signal.aborted)return;
+            if(!phoneStatus.verified || !phoneStatus.cabinet){
+                clear();
+                return;
+            }
+            signedIn=true;
+            await fetchInbox(signal);
+            if(signal.aborted)return;
+            hub.classList.remove('hidden');
+            if(!byId('page-track').classList.contains('hidden') && (!hadFirstLoad||force)){
+                await fetchActivity(signal);
+            }
+        }catch(error){
+            if(!signal.aborted && (error.status===401 || error.status===403))clear();
+        }finally{
+            if(refreshController===controller)refreshController=undefined;
+            applyFilters();
+        }
     }
     byId('citizen-v39-read-all').addEventListener('click',async e=>{
-        e.currentTarget.disabled=true;
+        const button=e.currentTarget;
+        button.disabled=true;
         try{await api('notifications/read-all',{method:'POST'});await fetchInbox();}catch{}
-        finally{e.currentTarget.disabled=false;}
+        finally{button.disabled=false;}
     });
     byId('citizen-v39-search').addEventListener('input',applyFilters);
     byId('citizen-v39-status').addEventListener('change',applyFilters);
     new MutationObserver(applyFilters).observe(mine,{childList:true});
-    window.addEventListener('bino:citizen-changed',()=>{clear();refresh(true);});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden && signedIn)refresh(true);});
-    window.addEventListener('hashchange',()=>{if(signedIn)refresh();});
-    setInterval(()=>{
-          if(!document.hidden && signedIn) refresh();
-        },15000);
+    window.addEventListener('bino:citizen-changed',()=>{
+        refreshController?.abort();
+        refreshController=undefined;
+        clear();
         refresh(true);
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
+    window.addEventListener('hashchange',()=>{if(signedIn)refresh();});
+    setInterval(()=>{if(signedIn)refresh();},15000);
+    refresh(true);
 })();
 
 ;
