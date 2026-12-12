@@ -3,6 +3,10 @@
 let capturedPhoto = null;
 let cameraStream = null;
 let photoObjectUrl = null;
+let photoRevision = 0;
+let photoProcessing = false;
+const uploadPhotoLimit = 6 * 1024 * 1024;
+const photoStatus = document.getElementById('photo-status');
 const cameraVideo = document.getElementById('camera-video');
 
 function stopCamera() {
@@ -12,6 +16,9 @@ function stopCamera() {
     document.getElementById('camera-shell').classList.add('hidden');
 }
 function clearPhoto() {
+    photoRevision++;
+    photoProcessing = false;
+    photoStatus.textContent = '';
     capturedPhoto = null;
     document.getElementById('photo-file').value = '';
     document.getElementById('native-camera').value = '';
@@ -20,10 +27,7 @@ function clearPhoto() {
     document.getElementById('preview-img').removeAttribute('src');
     document.getElementById('photo-preview').classList.add('hidden');
 }
-function choosePhoto(file) {
-    if(!file) return;
-    if(!file.type.startsWith('image/')) {toast('Faqat rasm fayllari mumkin'); return;}
-    if(file.size > 6*1024*1024) {toast('Rasm 6 MB dan oshmasin'); return;}
+function showReportPhoto(file) {
     clearPhoto();
     capturedPhoto = file;
     photoObjectUrl = URL.createObjectURL(file);
@@ -31,6 +35,74 @@ function choosePhoto(file) {
     document.getElementById('photo-info').textContent = `${file.name} · ${(file.size/1024/1024).toFixed(2)} MB`;
     document.getElementById('photo-preview').classList.remove('hidden');
     stopCamera();
+}
+
+function resizeReportPhoto(source, width, height) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1800 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d', {alpha: false});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+            if (blob?.type === 'image/jpeg' && blob.size <= uploadPhotoLimit) resolve(blob);
+            else reject(new Error('JPEG conversion failed'));
+        }, 'image/jpeg', 0.82);
+    });
+}
+
+async function compressReportPhoto(file) {
+    const image = new Image();
+    const source = URL.createObjectURL(file);
+    const canUploadOriginal = file.size <= uploadPhotoLimit && !/^image\/hei[cf]/i.test(file.type);
+    try {
+        image.src = source;
+        await image.decode();
+        const {naturalWidth: width, naturalHeight: height} = image;
+        const jpeg = await resizeReportPhoto(image, width, height);
+        if (canUploadOriginal && Math.max(width, height) <= 1800 && jpeg.size >= file.size) return file;
+        return new File([jpeg], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+    } catch (error) {
+        if (canUploadOriginal && image.naturalWidth * image.naturalHeight <= 25_000_000) return file;
+        throw error;
+    } finally {
+        URL.revokeObjectURL(source);
+    }
+}
+
+async function prepareReportPhoto(makePhoto) {
+    const revision = ++photoRevision;
+    photoProcessing = true;
+    photoStatus.textContent = ownerTr('Rasm tayyorlanmoqda…', 'Подготавливаем фото…');
+    try {
+        const photo = await makePhoto();
+        if (revision === photoRevision) showReportPhoto(photo);
+    } catch {
+        if (revision === photoRevision) {
+            photoStatus.textContent = ownerTr(
+                'Rasmni tayyorlab bo‘lmadi. JPEG yoki PNG tanlang.',
+                'Не удалось подготовить фото. Выберите JPEG или PNG.',
+            );
+        }
+    } finally {
+        if (revision === photoRevision) photoProcessing = false;
+    }
+}
+
+function choosePhoto(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        toast(ownerTr('Faqat rasm fayllari mumkin.', 'Допустимы только изображения.'));
+        return;
+    }
+    if (file.size > 32 * 1024 * 1024) {
+        toast(ownerTr('32 MB dan kichikroq rasm tanlang.', 'Выберите фото размером до 32 МБ.'));
+        return;
+    }
+    prepareReportPhoto(() => compressReportPhoto(file));
 }
 async function openCamera() {
     if(window.matchMedia('(pointer: coarse)').matches){
@@ -60,15 +132,10 @@ async function openCamera() {
 }
 function capturePhoto() {
     if(!cameraStream || !cameraVideo.videoWidth){toast('Kamera tayyor emas');return;}
-    const c=document.createElement('canvas');
-    let w=cameraVideo.videoWidth, h=cameraVideo.videoHeight;
-    const scale=Math.min(1,1800/Math.max(w,h));
-    c.width=Math.round(w*scale);c.height=Math.round(h*scale);
-    c.getContext('2d').drawImage(cameraVideo,0,0,c.width,c.height);
-    c.toBlob(blob=> {
-        if(!blob){toast('Surat saqlanmadi');return;}
-        choosePhoto(new File([blob],`bino-surat-${Date.now()}.jpg`,{type:'image/jpeg'}));
-    },'image/jpeg',0.82);
+    prepareReportPhoto(async () => {
+        const jpeg = await resizeReportPhoto(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight);
+        return new File([jpeg], `bino-surat-${Date.now()}.jpg`, {type:'image/jpeg'});
+    });
 }
 // v19: Owner-only live work updates and verified responsible staff info.
 function ownerTr(uz,ru){return document.documentElement.lang==='ru'?ru:uz;}
@@ -100,6 +167,10 @@ function renderOwnerReport(i, recoveryKey=''){
     }).join('');
     const news=entries.find(x=>x.kind==='PROGRESS');
     const latest=news?`<div class="owner-last-update"><b>📣 ${ownerTr('So‘nggi yangilik','Последняя новость')}</b><p class="user-content">${esc(news.message)}</p></div>`:'';
+    const plannedDate = i.planned_on && new Date(i.planned_on + 'T00:00:00Z');
+    const plan = plannedDate && Number.isFinite(plannedDate.getTime())
+        ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate.toLocaleDateString(ownerTr('uz-UZ','ru-RU'), {dateStyle:'long',timeZone:'UTC'}))}</time></p>`
+        : '';
     const feedback=i.feedback;
     const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}" data-recovery="${esc(recoveryKey)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
 
@@ -124,7 +195,7 @@ function renderOwnerReport(i, recoveryKey=''){
            </figure>`
         : '';
 
-    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p></div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
+    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}</div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
 }
 async function loadMyIssues(){
     const box=document.getElementById('my-issues');

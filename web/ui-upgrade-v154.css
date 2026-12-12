@@ -416,6 +416,27 @@ body {
   display: none;
 }
 
+.report-draft-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-block: 0 12px;
+}
+
+.report-draft-tools > p {
+  margin: 0;
+}
+
+.report-draft-tools > button {
+  min-height: 44px;
+}
+
+#report-draft-status:empty,
+#photo-status:empty {
+  display: none;
+}
+
 #report-map-picker > summary {
   cursor: pointer;
   min-height: 44px;

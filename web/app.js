@@ -76,6 +76,7 @@ function syncCitizenPage(){
 async function boot(){
     // Staff works on a completely separate URL with no citizen menus.
     if(S.token){window.location.replace('/xodim');return;}
+    reportDraft.restore();
     if(!syncCitizenPage())return;
     try{
         const meta=await req('/meta'); S.categories=meta.categories;
@@ -88,6 +89,7 @@ async function boot(){
         ['#report-category','#filter-category'].forEach(sel=>{
             const node=$(sel); meta.categories.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;node.append(o);});
         });
+        reportDraft.restoreCategory();
         if(S.page==='issues')renderIssues();
         else await loadIssues(false);
         if(S.token){try{S.staff=await req('/staff/me',{staff:true});showStaff();}catch{sessionStorage.removeItem('bino_staff');S.token='';}}
@@ -253,6 +255,7 @@ async function loadVerifiedBuildings(){
                 setMarker(lat,lng);
                 selectedPointSequence++;
                 addressInput.value=[b.street,b.name].filter(Boolean).join(', ');
+                reportDraft.save();
                 mapStatus('location',ruAddress()?'✅ Здание выбрано':'✅ Bino bazadan tanlandi');
             });
         }
@@ -317,7 +320,9 @@ async function selectMapPoint(lat,lng,label=''){
     setMarker(lat,lng);
     $('#building-id').value='';
     const seq=++selectedPointSequence;
-    if(label){addressInput.value=label;return;}
+    if(label)addressInput.value=label;
+    reportDraft.save();
+    if(label)return;
     $('#location-hint').textContent=ruAddress()?'🔎 Определяем адрес выбранного здания…':'🔎 Tanlangan bino manzili aniqlanmoqda…';
     try{
         const r=await fetch(API+'/map/reverse?'+new URLSearchParams({lat,lng}));
@@ -329,7 +334,10 @@ async function selectMapPoint(lat,lng,label=''){
     }catch(_){
         if(seq===selectedPointSequence)addressInput.value=`${lat.toFixed(6)}, ${lng.toFixed(6)} (Zarafshon)`;
     }
-    if(seq===selectedPointSequence)$('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    if(seq===selectedPointSequence){
+        reportDraft.save();
+        $('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    }
 }
 function scheduleBuildingsOverlay(){
     clearTimeout(footprintTimer);
@@ -424,6 +432,11 @@ function ruAddress(){return document.documentElement.lang==='ru';}
 
 async function createReport(event){
     event.preventDefault();const form=event.currentTarget;const data=new FormData(form),btn=$('#submit-report');
+    if(btn.disabled)return;
+    if(photoProcessing){
+        $('#form-status').textContent=ruAddress()?'Дождитесь подготовки фото.':'Rasm tayyorlanishini kuting.';
+        return;
+    }
     // Geolocation or building selection allows address to remain empty.
     if(!String(data.get('address')||'').trim()&&!data.get('building_id')&&!data.get('lat')){
         $('#form-status').textContent=ruAddress()?'Укажите адрес или выберите точку на карте.':'Manzilni kiriting yoki xaritada nuqtani tanlang.';
@@ -431,16 +444,22 @@ async function createReport(event){
         return;
     }
     for(const k of ['lat','lng','building_id']){if(!data.get(k))data.delete(k);}
+    const submittedDraft=reportDraft.snapshot();
+    const submittedPhoto=capturedPhoto;
     data.delete('photo');
-    if(typeof capturedPhoto!=='undefined' && capturedPhoto)data.set('photo',capturedPhoto,capturedPhoto.name);
+    if(submittedPhoto)data.set('photo',submittedPhoto,submittedPhoto.name);
     btn.disabled=true;$('#form-status').textContent='Yuborilmoqda…';
     try{
         const result=await req('/issues',{method:'POST',body:data});
         $('#form-status').textContent='';$('#success-card').classList.remove('hidden');
         $('#success-card').innerHTML=`<h2>✅ Murojaatingiz qabul qilindi!</h2><p>Endi ishning borishini <b>«Mening murojaatlarim»</b> bo‘limida avtomatik kuzatasiz. Raqam kiritish kerak emas.</p><button type="button" class="btn btn-gold" id="show-track">Mening murojaatlarim →</button><details class="recovery-details"><summary>🔑 Boshqa qurilmada kuzatish uchun zaxira kalit</summary><p>Raqam: <strong>${esc(result.issue.code)}</strong></p><p>Maxfiy kuzatuv kaliti: <code>${esc(result.tracking_secret)}</code></p><p>⚠️ Kalitni o‘zingizda saqlang. Uni qayta ko‘rsatib bo‘lmaydi.</p></details>`;
         $('#show-track').addEventListener('click',()=>page('track'));
-        form.reset();if(typeof clearPhoto==='function')clearPhoto();$('#lat').value='';$('#lng').value='';$('#building-id').value='';
-        if(S.marker){S.marker.remove();S.marker=null;}await loadIssues(false);
+        if(submittedPhoto===capturedPhoto && !photoProcessing && reportDraft.clearIfUnchanged(submittedDraft)){
+            form.reset();
+            clearPhoto();
+            clearReportLocation();
+        }
+        await loadIssues(false);
         $('#success-card').scrollIntoView({behavior:'smooth',block:'center'});
     }catch(e){$('#form-status').textContent=e.message;}finally{btn.disabled=false;}
 }
@@ -809,12 +828,18 @@ $('#geo-button').addEventListener('click',()=>{
         gpsWatchTimeout=setTimeout(()=>{if(!gotFix)msg.textContent=ruAddress()?'GPS не ответил. Выберите адрес вручную.':'GPS javob bermadi. Manzilni qo‘lda yoki xaritadan tanlang.';stopGpsTracking();},35000);
     }catch(err){failure({code:2});}
 });
-$('#map-clear').addEventListener('click',()=>{
+function clearReportLocation(){
     stopGpsTracking();
     selectedPointSequence++;
     if(S.marker){S.marker.remove();S.marker=null;}
     if(accuracyCircle){accuracyCircle.remove();accuracyCircle=null;}
     for(const id of ['lat','lng','building-id'])$('#'+id).value='';
+    $('#gps-accuracy').textContent='';
+    $('#location-hint').textContent='';
+}
+$('#map-clear').addEventListener('click',()=>{
+    clearReportLocation();
+    reportDraft.save();
     $('#gps-accuracy').textContent=ruAddress()?'Точка удалена.':'Xaritadagi belgi tozalandi.';
     $('#location-hint').textContent=ruAddress()?'Укажите новый адрес вручную или на карте.':'Manzilni qo‘lda yozing yoki xaritadan qayta tanlang.';
 });

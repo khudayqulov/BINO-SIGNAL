@@ -300,6 +300,59 @@ def test_report_rejects_invalid_normalized_fields(client, monkeypatch, override)
     assert response.status_code == 422
 
 
+def test_worker_plan_date_is_visible_only_to_report_owner_or_key_holder(client, tokens, monkeypatch):
+    owner_token = secrets.token_urlsafe(42)
+    key = secrets.token_urlsafe(24)
+    code = 'BINO-' + secrets.token_hex(5).upper()
+    planned = (m.tashkent_today() + timedelta(days=3)).isoformat()
+    with m.SessionLocal() as db:
+        assignee = db.scalar(select(m.Staff).where(m.Staff.username == 'security-test-worker'))
+        owner = m.SmsCitizen(phone='+9989' + str(10000000 + secrets.randbelow(89999999)))
+        db.add(owner)
+        db.flush()
+        db.add(m.SmsCitizenSession(
+            token_hash=hashlib.sha256(owner_token.encode()).hexdigest(), citizen_id=owner.id,
+            expires_at=datetime.now(UTC) + timedelta(days=1),
+        ))
+        report = m.Issue(
+            code=code, title='Synthetic repair', description='Private test description',
+            category='lights', address='Test street', phone=owner.phone, identity=f'sms:{owner.id}',
+            tracking_secret_hash=hashlib.sha256(key.encode()).hexdigest(), status='IN_PROGRESS',
+            moderation_status='PUBLISHED', assigned_to=assignee.id,
+        )
+        db.add(report)
+        db.flush()
+        issue_id = report.id
+        db.commit()
+
+    path = f'/api/staff/worker-pro/issues/{issue_id}/plan'
+    response = client.put(path, headers=tokens['worker'], json={'planned_on': planned})
+    assert response.status_code == 200, response.text
+    assert response.json()['planned_on'] == planned
+
+    with TestClient(client.app, cookies={'bino_sms_session': owner_token}) as owner_client:
+        assert owner_client.get('/api/my/issues').json()[0]['planned_on'] == planned
+        assert client.post('/api/track', json={'code': code, 'key': key}).json()['planned_on'] == planned
+        assert client.post('/api/track', json={'code': code, 'key': 'wrong-key-for-test'}).status_code == 404
+        assert all(row['id'] != issue_id for row in client.get('/api/my/issues').json())
+
+        monkeypatch.setattr(m, 'public_issue_publication_enabled', lambda: True)
+        public = client.get(f'/api/issues/{issue_id}')
+        assert public.status_code == 200
+        assert 'planned_on' not in public.json()
+
+        cleared = client.put(path, headers=tokens['worker'], json={'planned_on': None})
+        assert cleared.status_code == 200
+        assert owner_client.get('/api/my/issues').json()[0]['planned_on'] is None
+        assert client.post('/api/track', json={'code': code, 'key': key}).json()['planned_on'] is None
+
+    with m.SessionLocal() as db:
+        report = db.get(m.Issue, issue_id)
+        report.moderation_status = 'PENDING'
+        report.status = 'RESOLVED'
+        db.commit()
+
+
 def test_expired_citizen_code_rejected_without_login(client):
     code = secrets.token_hex(6).upper()
     uid = 1500000000 + secrets.randbelow(20000000)

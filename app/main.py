@@ -1446,6 +1446,26 @@ def public_responsible(issue: Issue, db: Session) -> dict | None:
                 'organization': profile.organization if visible else None}
     return None
 
+def plan_date_iso(value: date | None) -> str | None:
+    if isinstance(value, datetime):
+        value = value.date()
+    return value.isoformat() if value else None
+
+
+def citizen_issue_plan_dates(db: Session, issues: list[Issue]) -> dict[int, str | None]:
+    active_ids = [issue.id for issue in issues
+                  if issue.status not in CLOSED_STATUSES and issue.status != 'PENDING_REVIEW']
+    if not active_ids:
+        return {}
+    return {
+        issue_id: plan_date_iso(planned_on)
+        for issue_id, planned_on in db.execute(
+            select(WorkerTaskMeta.issue_id, WorkerTaskMeta.planned_on)
+            .where(WorkerTaskMeta.issue_id.in_(active_ids), WorkerTaskMeta.planned_on.is_not(None))
+        )
+    }
+
+
 @app.get('/api/my/issues')
 def my_issues(request: Request, response: Response,
               x_telegram_init_data: Annotated[str | None, Header()] = None,
@@ -1454,11 +1474,13 @@ def my_issues(request: Request, response: Response,
     No ID/key entry is needed on the original browser / Telegram account.
     """
     identity = citizen_identity(request, x_telegram_init_data, db, required=False) or identify(request, response, x_telegram_init_data)
-    rows = db.scalars(select(Issue).where(Issue.identity == identity)
-                      .order_by(Issue.created_at.desc()).limit(100)).all()
+    rows = list(db.scalars(select(Issue).where(Issue.identity == identity)
+                          .order_by(Issue.created_at.desc()).limit(100)))
     votes, buildings = public_issue_context(db, rows)
+    plans = citizen_issue_plan_dates(db, rows)
     return [{**issue_public(i, db, votes=votes.get(i.id, 0), building=buildings.get(i.building_id)),
              'history': issue_history(i, db),
+             'planned_on': plans.get(i.id),
              'resolution_note': i.resolution_note,
              'responsible': public_responsible(i, db), 'feedback': feedback_public(i.id, db)} for i in rows]
 
@@ -2241,6 +2263,7 @@ def track(data: TrackRequest, request: Request, db: Session = Depends(get_db)):
     out['resolution_note'] = issue.resolution_note
     out['history'] = issue_history(issue, db)
     out['responsible'] = public_responsible(issue, db)
+    out['planned_on'] = citizen_issue_plan_dates(db, [issue]).get(issue.id)
     return out
 
 
@@ -3425,12 +3448,10 @@ def wp_overview(issue: Issue, db: Session, *, meta: WorkerTaskMeta | None = None
     # sends pre-fetched metadata for faster, consistent results.
     if meta is None:
         meta = db.get(WorkerTaskMeta, issue.id)
-    planned = meta.planned_on if meta else None
     return {'issue_id':issue.id, 'code':issue.code, 'title':issue.title,
             'address':issue.address, 'status':issue.status,
             'stage':meta.stage if meta and meta.stage else 'ASSIGNED',
-            'planned_on':planned.date().isoformat() if isinstance(planned, datetime)
-                         else planned.isoformat() if isinstance(planned, date) else None,
+            'planned_on':plan_date_iso(meta.planned_on) if meta else None,
             'latitude':issue.lat, 'longitude':issue.lng}
 
 @app.get('/api/staff/worker-pro/summary')

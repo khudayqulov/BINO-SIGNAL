@@ -174,6 +174,7 @@ function syncCitizenPage(){
 async function boot(){
     // Staff works on a completely separate URL with no citizen menus.
     if(S.token){window.location.replace('/xodim');return;}
+    reportDraft.restore();
     if(!syncCitizenPage())return;
     try{
         const meta=await req('/meta'); S.categories=meta.categories;
@@ -186,6 +187,7 @@ async function boot(){
         ['#report-category','#filter-category'].forEach(sel=>{
             const node=$(sel); meta.categories.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;node.append(o);});
         });
+        reportDraft.restoreCategory();
         if(S.page==='issues')renderIssues();
         else await loadIssues(false);
         if(S.token){try{S.staff=await req('/staff/me',{staff:true});showStaff();}catch{sessionStorage.removeItem('bino_staff');S.token='';}}
@@ -351,6 +353,7 @@ async function loadVerifiedBuildings(){
                 setMarker(lat,lng);
                 selectedPointSequence++;
                 addressInput.value=[b.street,b.name].filter(Boolean).join(', ');
+                reportDraft.save();
                 mapStatus('location',ruAddress()?'✅ Здание выбрано':'✅ Bino bazadan tanlandi');
             });
         }
@@ -415,7 +418,9 @@ async function selectMapPoint(lat,lng,label=''){
     setMarker(lat,lng);
     $('#building-id').value='';
     const seq=++selectedPointSequence;
-    if(label){addressInput.value=label;return;}
+    if(label)addressInput.value=label;
+    reportDraft.save();
+    if(label)return;
     $('#location-hint').textContent=ruAddress()?'🔎 Определяем адрес выбранного здания…':'🔎 Tanlangan bino manzili aniqlanmoqda…';
     try{
         const r=await fetch(API+'/map/reverse?'+new URLSearchParams({lat,lng}));
@@ -427,7 +432,10 @@ async function selectMapPoint(lat,lng,label=''){
     }catch(_){
         if(seq===selectedPointSequence)addressInput.value=`${lat.toFixed(6)}, ${lng.toFixed(6)} (Zarafshon)`;
     }
-    if(seq===selectedPointSequence)$('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    if(seq===selectedPointSequence){
+        reportDraft.save();
+        $('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    }
 }
 function scheduleBuildingsOverlay(){
     clearTimeout(footprintTimer);
@@ -522,6 +530,11 @@ function ruAddress(){return document.documentElement.lang==='ru';}
 
 async function createReport(event){
     event.preventDefault();const form=event.currentTarget;const data=new FormData(form),btn=$('#submit-report');
+    if(btn.disabled)return;
+    if(photoProcessing){
+        $('#form-status').textContent=ruAddress()?'Дождитесь подготовки фото.':'Rasm tayyorlanishini kuting.';
+        return;
+    }
     // Geolocation or building selection allows address to remain empty.
     if(!String(data.get('address')||'').trim()&&!data.get('building_id')&&!data.get('lat')){
         $('#form-status').textContent=ruAddress()?'Укажите адрес или выберите точку на карте.':'Manzilni kiriting yoki xaritada nuqtani tanlang.';
@@ -529,16 +542,22 @@ async function createReport(event){
         return;
     }
     for(const k of ['lat','lng','building_id']){if(!data.get(k))data.delete(k);}
+    const submittedDraft=reportDraft.snapshot();
+    const submittedPhoto=capturedPhoto;
     data.delete('photo');
-    if(typeof capturedPhoto!=='undefined' && capturedPhoto)data.set('photo',capturedPhoto,capturedPhoto.name);
+    if(submittedPhoto)data.set('photo',submittedPhoto,submittedPhoto.name);
     btn.disabled=true;$('#form-status').textContent='Yuborilmoqda…';
     try{
         const result=await req('/issues',{method:'POST',body:data});
         $('#form-status').textContent='';$('#success-card').classList.remove('hidden');
         $('#success-card').innerHTML=`<h2>✅ Murojaatingiz qabul qilindi!</h2><p>Endi ishning borishini <b>«Mening murojaatlarim»</b> bo‘limida avtomatik kuzatasiz. Raqam kiritish kerak emas.</p><button type="button" class="btn btn-gold" id="show-track">Mening murojaatlarim →</button><details class="recovery-details"><summary>🔑 Boshqa qurilmada kuzatish uchun zaxira kalit</summary><p>Raqam: <strong>${esc(result.issue.code)}</strong></p><p>Maxfiy kuzatuv kaliti: <code>${esc(result.tracking_secret)}</code></p><p>⚠️ Kalitni o‘zingizda saqlang. Uni qayta ko‘rsatib bo‘lmaydi.</p></details>`;
         $('#show-track').addEventListener('click',()=>page('track'));
-        form.reset();if(typeof clearPhoto==='function')clearPhoto();$('#lat').value='';$('#lng').value='';$('#building-id').value='';
-        if(S.marker){S.marker.remove();S.marker=null;}await loadIssues(false);
+        if(submittedPhoto===capturedPhoto && !photoProcessing && reportDraft.clearIfUnchanged(submittedDraft)){
+            form.reset();
+            clearPhoto();
+            clearReportLocation();
+        }
+        await loadIssues(false);
         $('#success-card').scrollIntoView({behavior:'smooth',block:'center'});
     }catch(e){$('#form-status').textContent=e.message;}finally{btn.disabled=false;}
 }
@@ -907,12 +926,18 @@ $('#geo-button').addEventListener('click',()=>{
         gpsWatchTimeout=setTimeout(()=>{if(!gotFix)msg.textContent=ruAddress()?'GPS не ответил. Выберите адрес вручную.':'GPS javob bermadi. Manzilni qo‘lda yoki xaritadan tanlang.';stopGpsTracking();},35000);
     }catch(err){failure({code:2});}
 });
-$('#map-clear').addEventListener('click',()=>{
+function clearReportLocation(){
     stopGpsTracking();
     selectedPointSequence++;
     if(S.marker){S.marker.remove();S.marker=null;}
     if(accuracyCircle){accuracyCircle.remove();accuracyCircle=null;}
     for(const id of ['lat','lng','building-id'])$('#'+id).value='';
+    $('#gps-accuracy').textContent='';
+    $('#location-hint').textContent='';
+}
+$('#map-clear').addEventListener('click',()=>{
+    clearReportLocation();
+    reportDraft.save();
     $('#gps-accuracy').textContent=ruAddress()?'Точка удалена.':'Xaritadagi belgi tozalandi.';
     $('#location-hint').textContent=ruAddress()?'Укажите новый адрес вручную или на карте.':'Manzilni qo‘lda yozing yoki xaritadan qayta tanlang.';
 });
@@ -944,6 +969,10 @@ document.addEventListener('DOMContentLoaded',boot,{once:true});
 let capturedPhoto = null;
 let cameraStream = null;
 let photoObjectUrl = null;
+let photoRevision = 0;
+let photoProcessing = false;
+const uploadPhotoLimit = 6 * 1024 * 1024;
+const photoStatus = document.getElementById('photo-status');
 const cameraVideo = document.getElementById('camera-video');
 
 function stopCamera() {
@@ -953,6 +982,9 @@ function stopCamera() {
     document.getElementById('camera-shell').classList.add('hidden');
 }
 function clearPhoto() {
+    photoRevision++;
+    photoProcessing = false;
+    photoStatus.textContent = '';
     capturedPhoto = null;
     document.getElementById('photo-file').value = '';
     document.getElementById('native-camera').value = '';
@@ -961,10 +993,7 @@ function clearPhoto() {
     document.getElementById('preview-img').removeAttribute('src');
     document.getElementById('photo-preview').classList.add('hidden');
 }
-function choosePhoto(file) {
-    if(!file) return;
-    if(!file.type.startsWith('image/')) {toast('Faqat rasm fayllari mumkin'); return;}
-    if(file.size > 6*1024*1024) {toast('Rasm 6 MB dan oshmasin'); return;}
+function showReportPhoto(file) {
     clearPhoto();
     capturedPhoto = file;
     photoObjectUrl = URL.createObjectURL(file);
@@ -972,6 +1001,74 @@ function choosePhoto(file) {
     document.getElementById('photo-info').textContent = `${file.name} · ${(file.size/1024/1024).toFixed(2)} MB`;
     document.getElementById('photo-preview').classList.remove('hidden');
     stopCamera();
+}
+
+function resizeReportPhoto(source, width, height) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1800 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d', {alpha: false});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+            if (blob?.type === 'image/jpeg' && blob.size <= uploadPhotoLimit) resolve(blob);
+            else reject(new Error('JPEG conversion failed'));
+        }, 'image/jpeg', 0.82);
+    });
+}
+
+async function compressReportPhoto(file) {
+    const image = new Image();
+    const source = URL.createObjectURL(file);
+    const canUploadOriginal = file.size <= uploadPhotoLimit && !/^image\/hei[cf]/i.test(file.type);
+    try {
+        image.src = source;
+        await image.decode();
+        const {naturalWidth: width, naturalHeight: height} = image;
+        const jpeg = await resizeReportPhoto(image, width, height);
+        if (canUploadOriginal && Math.max(width, height) <= 1800 && jpeg.size >= file.size) return file;
+        return new File([jpeg], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+    } catch (error) {
+        if (canUploadOriginal && image.naturalWidth * image.naturalHeight <= 25_000_000) return file;
+        throw error;
+    } finally {
+        URL.revokeObjectURL(source);
+    }
+}
+
+async function prepareReportPhoto(makePhoto) {
+    const revision = ++photoRevision;
+    photoProcessing = true;
+    photoStatus.textContent = ownerTr('Rasm tayyorlanmoqda…', 'Подготавливаем фото…');
+    try {
+        const photo = await makePhoto();
+        if (revision === photoRevision) showReportPhoto(photo);
+    } catch {
+        if (revision === photoRevision) {
+            photoStatus.textContent = ownerTr(
+                'Rasmni tayyorlab bo‘lmadi. JPEG yoki PNG tanlang.',
+                'Не удалось подготовить фото. Выберите JPEG или PNG.',
+            );
+        }
+    } finally {
+        if (revision === photoRevision) photoProcessing = false;
+    }
+}
+
+function choosePhoto(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        toast(ownerTr('Faqat rasm fayllari mumkin.', 'Допустимы только изображения.'));
+        return;
+    }
+    if (file.size > 32 * 1024 * 1024) {
+        toast(ownerTr('32 MB dan kichikroq rasm tanlang.', 'Выберите фото размером до 32 МБ.'));
+        return;
+    }
+    prepareReportPhoto(() => compressReportPhoto(file));
 }
 async function openCamera() {
     if(window.matchMedia('(pointer: coarse)').matches){
@@ -1001,15 +1098,10 @@ async function openCamera() {
 }
 function capturePhoto() {
     if(!cameraStream || !cameraVideo.videoWidth){toast('Kamera tayyor emas');return;}
-    const c=document.createElement('canvas');
-    let w=cameraVideo.videoWidth, h=cameraVideo.videoHeight;
-    const scale=Math.min(1,1800/Math.max(w,h));
-    c.width=Math.round(w*scale);c.height=Math.round(h*scale);
-    c.getContext('2d').drawImage(cameraVideo,0,0,c.width,c.height);
-    c.toBlob(blob=> {
-        if(!blob){toast('Surat saqlanmadi');return;}
-        choosePhoto(new File([blob],`bino-surat-${Date.now()}.jpg`,{type:'image/jpeg'}));
-    },'image/jpeg',0.82);
+    prepareReportPhoto(async () => {
+        const jpeg = await resizeReportPhoto(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight);
+        return new File([jpeg], `bino-surat-${Date.now()}.jpg`, {type:'image/jpeg'});
+    });
 }
 // v19: Owner-only live work updates and verified responsible staff info.
 function ownerTr(uz,ru){return document.documentElement.lang==='ru'?ru:uz;}
@@ -1041,6 +1133,10 @@ function renderOwnerReport(i, recoveryKey=''){
     }).join('');
     const news=entries.find(x=>x.kind==='PROGRESS');
     const latest=news?`<div class="owner-last-update"><b>📣 ${ownerTr('So‘nggi yangilik','Последняя новость')}</b><p class="user-content">${esc(news.message)}</p></div>`:'';
+    const plannedDate = i.planned_on && new Date(i.planned_on + 'T00:00:00Z');
+    const plan = plannedDate && Number.isFinite(plannedDate.getTime())
+        ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate.toLocaleDateString(ownerTr('uz-UZ','ru-RU'), {dateStyle:'long',timeZone:'UTC'}))}</time></p>`
+        : '';
     const feedback=i.feedback;
     const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}" data-recovery="${esc(recoveryKey)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
 
@@ -1065,7 +1161,7 @@ function renderOwnerReport(i, recoveryKey=''){
            </figure>`
         : '';
 
-    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p></div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
+    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}</div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
 }
 async function loadMyIssues(){
     const box=document.getElementById('my-issues');
@@ -1130,6 +1226,113 @@ setInterval(()=>{
         document.addEventListener('visibilitychange',()=>{
           if(!document.hidden && S.page==='track') loadMyIssues();
         });
+
+;
+/* === report-draft.js === */
+/* Keep one local report draft per browser, without contact or verification data. */
+'use strict';
+
+const reportDraft = (() => {
+    const key = 'bino:report-draft:v1';
+    const form = document.getElementById('report-form');
+    const discard = document.getElementById('report-draft-discard');
+    const status = document.getElementById('report-draft-status');
+    const names = ['category', 'title', 'description', 'address', 'lat', 'lng', 'building_id'];
+    const field = name => form.elements.namedItem(name);
+    let pendingCategory = '';
+    let savedValue = null;
+
+    function values() {
+        return Object.fromEntries(names.map(name => [
+            name, field(name).value || (name === 'category' ? pendingCategory : ''),
+        ]));
+    }
+
+    function snapshot() {
+        return JSON.stringify(values());
+    }
+
+    function save() {
+        const draft = values();
+        const hasDraft = Object.values(draft).some(Boolean);
+        try {
+            if (hasDraft) {
+                const value = JSON.stringify(draft);
+                localStorage.setItem(key, value);
+                savedValue = value;
+            } else if (localStorage.getItem(key) === savedValue) {
+                localStorage.removeItem(key);
+                savedValue = null;
+            }
+            discard.classList.toggle('hidden', !hasDraft);
+            status.textContent = '';
+        } catch {
+            status.textContent = ownerTr('Brauzer qoralamani saqlay olmadi.', 'Браузер не смог сохранить черновик.');
+        }
+    }
+
+    function restore() {
+        let draft;
+        try {
+            savedValue = localStorage.getItem(key);
+            draft = JSON.parse(savedValue);
+        } catch { return; }
+        if (!draft || typeof draft !== 'object') return;
+
+        for (const name of ['title', 'description', 'address']) {
+            if (typeof draft[name] === 'string') field(name).value = draft[name].slice(0, field(name).maxLength);
+        }
+        if (typeof draft.category === 'string') pendingCategory = draft.category.slice(0, 80);
+        if (draft.lat && draft.lng && zarafshanPilotBounds(Number(draft.lat), Number(draft.lng))) {
+            field('lat').value = Number(draft.lat).toFixed(6);
+            field('lng').value = Number(draft.lng).toFixed(6);
+        }
+        if (typeof draft.building_id === 'string' && /^[1-9]\d*$/.test(draft.building_id)) {
+            field('building_id').value = draft.building_id;
+        }
+        if (Object.values(values()).some(Boolean)) {
+            discard.classList.remove('hidden');
+            status.textContent = ownerTr('Qoralama tiklandi.', 'Черновик восстановлен.');
+        }
+    }
+
+    function restoreCategory() {
+        if (!pendingCategory) return;
+        const category = field('category');
+        if ([...category.options].some(option => option.value === pendingCategory)) category.value = pendingCategory;
+        pendingCategory = '';
+    }
+
+    function clearIfUnchanged(value) {
+        if (snapshot() !== value) return false;
+        try {
+            if (localStorage.getItem(key) === savedValue) localStorage.removeItem(key);
+            savedValue = null;
+        } catch {
+            // A storage error should never prevent a report from being submitted.
+        }
+        discard.classList.add('hidden');
+        status.textContent = '';
+        return true;
+    }
+
+    form.addEventListener('input', event => {
+        if (!names.includes(event.target.name)) return;
+        if (event.target.name === 'category') pendingCategory = '';
+        save();
+    });
+    discard.addEventListener('click', () => {
+        clearIfUnchanged(snapshot());
+        pendingCategory = '';
+        for (const name of ['category', 'title', 'description', 'address']) field(name).value = '';
+        clearReportLocation();
+        clearPhoto();
+        field('category').focus();
+        status.textContent = ownerTr('Qoralama o‘chirildi.', 'Черновик удалён.');
+    });
+
+    return {snapshot, save, restore, restoreCategory, clearIfUnchanged};
+})();
 
 ;
 /* === i18n.js === */

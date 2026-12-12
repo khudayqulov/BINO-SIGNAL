@@ -11,9 +11,9 @@
 <meta content="dark" name="color-scheme"/>
 <title>BINO SIGNAL — Zarafshon</title>
 <meta content="Zarafshon shahridagi muammolarni xabar qiling va ularning yechimini kuzating." name="description"/>
-<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.a76d55ae33.css">
+<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.42b693746c.css">
 
-<script defer src="/static/dist/citizen-bundle.02adba9847.js"></script>
+<script defer src="/static/dist/citizen-bundle.61f8e6cc43.js"></script>
 
 </head>
 <body class="pg101 lg104 bs90-public bs93-gold-public bs94-public">
@@ -78,6 +78,11 @@
 <span data-ru="② Укажите адрес" data-uz="② Manzilni yozing">② Manzilni yozing</span>
 <span data-ru="③ Укажите телефон и подробности" data-uz="③ Telefonni va kerakli ma’lumotni kiriting">③ Telefonni va kerakli ma’lumotni kiriting</span>
 <small data-ru="Выбирать точку на карте необязательно — достаточно адреса." data-uz="Xaritadan joy tanlash shart emas. Manzilni yozish kifoya.">Xaritadan joy tanlash shart emas. Manzilni yozish kifoya.</small>
+</div>
+<div class="report-draft-tools">
+<p class="helper" data-ru="Черновик хранится в этом браузере. Номер телефона, код и фото не сохраняются." data-uz="Qoralama shu brauzerda saqlanadi. Telefon raqami, kod va rasm saqlanmaydi.">Qoralama shu brauzerda saqlanadi. Telefon raqami, kod va rasm saqlanmaydi.</p>
+<button class="btn btn-light hidden" id="report-draft-discard" type="button"><span data-ru="Удалить черновик" data-uz="Qoralamani o‘chirish">Qoralamani o‘chirish</span></button>
+<p class="helper" id="report-draft-status" role="status"></p>
 </div>
 <form class="two-col" enctype="multipart/form-data" id="report-form">
 <div class="form-card">
@@ -144,12 +149,13 @@
 </p>
 
 </section>
-<div class="photo-field"><div class="photo-label">Muammo rasmi <span class="optional">(ixtiyoriy, 6 MB gacha)</span></div>
+<div class="photo-field"><div class="photo-label">Muammo rasmi <span class="optional" data-ru="(необязательно, фото сжимается перед отправкой)" data-uz="(ixtiyoriy, yuborishdan oldin siqiladi)">(ixtiyoriy, yuborishdan oldin siqiladi)</span></div>
 <div class="camera-tools"><button class="btn btn-light" id="open-camera" type="button"><span data-ru="📷 Сделать фото" data-uz="📷 Rasmga olish">📷 Rasmga olish</span></button><button class="btn btn-light" id="open-file" type="button">📁 Fayl tanlash</button></div>
 <input accept="image/*" aria-label="Rasm faylini tanlash" class="visually-hidden-input" id="photo-file" name="photo" type="file"/>
 <input accept="image/*" aria-label="Telefon kamerasidan rasm olish" capture="environment" class="visually-hidden-input" id="native-camera" type="file"/>
 <div class="camera-shell hidden" id="camera-shell"><video aria-label="Kamera ko‘rinishi" autoplay="" id="camera-video" muted="" playsinline=""></video><div class="camera-actions"><button class="btn btn-gold" id="capture-photo" type="button">📸 Suratga olish</button><button class="btn btn-light" id="close-camera" type="button">Bekor qilish</button></div></div>
 <div class="photo-preview hidden" id="photo-preview"><img alt="Tanlangan muammo fotosurati" id="preview-img"/><div><span id="photo-info"></span><button class="btn btn-light" id="remove-photo" type="button">✕ Rasmni olib tashlash</button></div></div>
+<p class="helper" id="photo-status" role="status"></p>
 <p class="helper" id="camera-help">Kamera uchun HTTPS yoki localhost va ruxsat talab qilinadi. Ishlamasa, telefon kamerasini yoki faylni tanlang.</p></div>
 <div class="privacy-note">🔒 Telefon raqamingiz faqat vakolatli xodimlarga ko‘rinadi. Yuklangan rasm ochiq murojaatlar ro‘yxatida ko‘rinishi mumkin, unda shaxsiy ma’lumot bo‘lmasin.</div>
 <button class="btn btn-gold btn-wide" id="submit-report" type="submit">Murojaat yuborish →</button><p aria-live="polite" class="message" id="form-status"></p>

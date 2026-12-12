@@ -44,6 +44,7 @@
       "shared-ui.js",
       "app.js",
       "enhancements.js",
+      "report-draft.js",
       "i18n.js",
       "employees.js",
       "v31-tap-motion.js",
