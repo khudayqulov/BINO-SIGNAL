@@ -1,6 +1,5 @@
 /* BINO SIGNAL / UI Concept 90 — visual-only redesign based on the approved reference.
    All original business actions, role rules, APIs and forms remain intact. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 :root{--bs90-blue:#255bea;--bs90-blue-dark:#1243c4;--bs90-paper:#f5f7fe;--bs90-ink:#14254d;--bs90-sea:#23b56b;--bs90-purple:#8247df;--bs90-red:#f15361}
 body.bs90-public{background:var(--bs90-paper)!important;color:var(--bs90-ink)!important;font-family:Inter,'Segoe UI',Arial,sans-serif}
 body.bs90-public .site{max-width:1550px;margin:0 auto}
