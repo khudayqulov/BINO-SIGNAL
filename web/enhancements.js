@@ -139,6 +139,21 @@ function capturePhoto() {
 }
 // v19: Owner-only live work updates and verified responsible staff info.
 function ownerTr(uz,ru){return document.documentElement.lang==='ru'?ru:uz;}
+const ownerUzbekMonths = [
+    'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+    'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr',
+];
+
+function ownerPlanDate(isoDate) {
+    if (!isoDate) return '';
+    const date = new Date(`${isoDate}T00:00:00Z`);
+    if (!Number.isFinite(date.getTime())) return '';
+    if (document.documentElement.lang === 'ru') {
+        return date.toLocaleDateString('ru-RU', {dateStyle:'long', timeZone:'UTC'});
+    }
+    return `${date.getUTCFullYear()}-yil ${date.getUTCDate()}-${ownerUzbekMonths[date.getUTCMonth()]}`;
+}
+
 function ownerStatus(status){
     const ru={NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Передано',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'};
     return document.documentElement.lang==='ru'?(ru[status]||status):(statusUz[status]||status);
@@ -167,9 +182,9 @@ function renderOwnerReport(i, recoveryKey=''){
     }).join('');
     const news=entries.find(x=>x.kind==='PROGRESS');
     const latest=news?`<div class="owner-last-update"><b>📣 ${ownerTr('So‘nggi yangilik','Последняя новость')}</b><p class="user-content">${esc(news.message)}</p></div>`:'';
-    const plannedDate = i.planned_on && new Date(i.planned_on + 'T00:00:00Z');
-    const plan = plannedDate && Number.isFinite(plannedDate.getTime())
-        ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate.toLocaleDateString(ownerTr('uz-UZ','ru-RU'), {dateStyle:'long',timeZone:'UTC'}))}</time></p>`
+    const plannedDate = ownerPlanDate(i.planned_on);
+    const plan = plannedDate
+        ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate)}</time></p>`
         : '';
     const feedback=i.feedback;
     const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}" data-recovery="${esc(recoveryKey)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
