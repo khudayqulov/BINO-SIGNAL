@@ -33,13 +33,22 @@ function choosePhoto(file) {
     stopCamera();
 }
 async function openCamera() {
+    if(window.matchMedia('(pointer: coarse)').matches){
+        document.getElementById('native-camera').click();
+        return;
+    }
     if(!navigator.mediaDevices?.getUserMedia || !window.isSecureContext){
         toast('Brauzer kamerasi uchun HTTPS kerak. Telefon kamerasi ochiladi.');
         document.getElementById('native-camera').click();return;
     }
     try {
         stopCamera();
-        cameraStream = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+        const stream = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+        if(S.page!=='new'){
+            stream.getTracks().forEach(track=>track.stop());
+            return;
+        }
+        cameraStream = stream;
         cameraVideo.srcObject = cameraStream;
         document.getElementById('camera-shell').classList.remove('hidden');
         await cameraVideo.play();

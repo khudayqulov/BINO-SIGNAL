@@ -341,15 +341,38 @@ body {
 
   html body.staff-page .auth-copy {
     min-height: 0 !important;
-    padding: 72px 18px 22px !important;
+    padding: 14px !important;
+  }
+
+  html body.staff-page .auth-copy .auth-logo {
+    position: static;
+  }
+
+  html body.staff-page .auth-copy > :is(.auth-overline, p, .auth-deco, .auth-city-lines) {
+    display: none;
+  }
+
+  html body.staff-page .auth-copy h1 {
+    font-size: clamp(20px, 5vw, 26px) !important;
+    margin: 10px 0 0;
   }
 
   html body.staff-page .auth-right {
-    padding: 74px 14px 28px !important;
+    padding: 62px 14px 22px !important;
+  }
+
+  html body.staff-page .auth-lang-row {
+    top: 10px;
+    right: 14px;
   }
 
   html body.staff-page .auth-form {
     padding: 22px 18px !important;
+  }
+
+  html body.staff-page #toggle-password {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   html body .v86-scroll {
@@ -381,5 +404,129 @@ body {
     padding: 7px 10px !important;
     font-size: 11px !important;
     min-height: 36px !important;
+  }
+}
+
+/* Keep the full navigation labels in the desktop layout. */
+.nav-short-label {
+  display: none;
+}
+
+#report-form :is(#gps-accuracy, #location-hint):empty {
+  display: none;
+}
+
+#report-map-picker > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #49564b;
+  border-radius: var(--v154-radius-md);
+  font-weight: 650;
+}
+
+@media (min-width: 761px) {
+  #report-map-picker[open] > summary {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  html body.bs93-gold-public .top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      6px max(10px, env(safe-area-inset-left)) !important;
+  }
+
+  html body.bs93-gold-public .top .brand {
+    width: auto !important;
+  }
+
+  .bs93-gold-public .top .brand small {
+    display: none;
+  }
+
+  html body.bs93-gold-public .account :is(.lang-quick-switch, #login-nav) {
+    min-height: 44px !important;
+  }
+
+  html body.bs93-gold-public .topnav {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px !important;
+    overflow: visible !important;
+    padding: 2px !important;
+  }
+
+  html body.bs93-gold-public .topnav .navbtn {
+    position: relative;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 48px !important;
+    justify-content: center;
+    text-align: center;
+    white-space: normal !important;
+    padding: 4px 2px !important;
+  }
+
+  .bs93-gold-public .topnav .nav-full-label {
+    display: none;
+  }
+
+  .bs93-gold-public .topnav .nav-short-label {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.16;
+  }
+
+  .bs93-gold-public .nav-short-label [aria-hidden="true"] {
+    font-size: 16px;
+  }
+
+  .bs93-gold-public .topnav .v39-nav-badge {
+    position: absolute;
+    inset: 2px 2px auto auto;
+    font-size: 9px;
+    min-width: 15px;
+    height: 15px;
+    padding-inline: 3px;
+  }
+
+  html body.bs93-gold-public #main {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+
+  html body.bs93-gold-public #main > .page {
+    padding-inline: 0 !important;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+  }
+
+  #page-new :is(.bs76-report-helper, .gold-note) {
+    display: none;
+  }
+
+  #report-form :is(.location-tools, .camera-tools) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #report-form :is(.location-tools, .camera-tools) > .btn {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px !important;
+    white-space: normal;
+  }
+
+  #report-form :is(#report-address, #phone-code-input, #submit-report) {
+    scroll-margin-top: calc(120px + env(safe-area-inset-top));
+  }
+
+  #report-form .photo-preview {
+    overflow-wrap: anywhere;
   }
 }

@@ -142,7 +142,9 @@
         refresh(true);
     });
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
-    window.addEventListener('hashchange',()=>{if(signedIn)refresh();});
+    window.addEventListener('bino:citizen-page-changed',()=>{
+        if(signedIn && !byId('page-track').classList.contains('hidden'))refresh(true);
+    });
     setInterval(()=>{if(signedIn)refresh();},15000);
     refresh(true);
 })();
