@@ -29,6 +29,10 @@ python scripts/check_source_secrets.py
 python -m pytest -q tests
 ```
 
+After editing frontend assets, run `python scripts/build_frontend_v154.py`.
+The load order for the citizen and staff bundles is defined in
+`scripts/frontend_bundles.json`.
+
 For a local Nginx reverse proxy, `TRUSTED_PROXY_IPS=127.0.0.1,::1` is an
 **explicit opt-in** and is only safe when Nginx overrides `X-Real-IP` using
 `$remote_addr` and Uvicorn is not directly Internet-accessible. Without this

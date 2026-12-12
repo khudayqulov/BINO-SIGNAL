@@ -8,7 +8,9 @@
     const activity=byId('citizen-v39-activity');
     const badge=byId('citizen-v39-unread');
     const mine=byId('my-issues');
-    let signedIn=false, busy=false, lastVersion='', hadFirstLoad=false, lastUnread=null;
+    let signedIn=false, lastVersion='', hadFirstLoad=false, lastUnread=null;
+    let refreshController;
+    let sessionVersion=0;
     const tr=(uz,ru)=>document.documentElement.lang==='ru'?ru:uz;
     const status={NEW:'Yangi',REVIEWING:'Ko‘rib chiqilmoqda',FORWARDED:'Biriktirildi',IN_PROGRESS:'Jarayonda',PENDING_REVIEW:'Tekshiruvda',RESOLVED:'Hal qilindi',REJECTED:'Rad etildi'};
     const ru={NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Назначено',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'};
@@ -23,6 +25,7 @@
         return res.json();
     }
     function clear(){
+        sessionVersion++;
         signedIn=false;lastVersion='';hadFirstLoad=false;lastUnread=null;
         hub.classList.add('hidden');list.replaceChildren();activity.replaceChildren();
         badge.classList.add('hidden');badge.textContent='0';
@@ -77,10 +80,16 @@
         }
         list.replaceChildren(fragment);
     }
-    async function fetchInbox(){if(!signedIn)return;const result=await api('notifications');renderMessages(result);}
-    async function fetchActivity(){
+    async function fetchInbox(signal){
         if(!signedIn)return;
-        const items=await api('activity');const fragment=document.createDocumentFragment();
+        const version=sessionVersion;
+        const result=await api('notifications',{signal});
+        if(version===sessionVersion && !signal?.aborted)renderMessages(result);
+    }
+    async function fetchActivity(signal){
+        const items=await api('activity',{signal});
+        if(signal.aborted)return;
+        const fragment=document.createDocumentFragment();
         if(!items.length)fragment.append(el('li','v39-empty',tr('Hali yangilik yo‘q','Пока нет событий')));
         for(const row of items){
             const item=el('li','v39-activity-item');
@@ -89,34 +98,53 @@
             item.append(el('p','',row.message||row.title));fragment.append(item);
         }
         activity.replaceChildren(fragment);
+        hadFirstLoad=true;
     }
     async function refresh(force=false){
-        if(busy||document.hidden)return;
-        busy=true;
+        if(refreshController||document.hidden)return;
+        const controller=new AbortController();
+        const {signal}=controller;
+        refreshController=controller;
         try{
-            const status=await api('phone/status');
-            if(!status?.verified || !status?.cabinet){clear();return;}
-            await api('dashboard');
-            if(!signedIn){lastVersion='';hadFirstLoad=false;lastUnread=null;}
-            signedIn=true;hub.classList.remove('hidden');
-            await fetchInbox();
-            if(!byId('page-track').classList.contains('hidden') && (!hadFirstLoad||force)){await fetchActivity();hadFirstLoad=true;}
-        }catch(e){if(e.status===401||e.status===403)clear();}
-        finally{busy=false;applyFilters();}
+            const phoneStatus=await api('phone/status',{signal});
+            if(signal.aborted)return;
+            if(!phoneStatus.verified || !phoneStatus.cabinet){
+                clear();
+                return;
+            }
+            signedIn=true;
+            await fetchInbox(signal);
+            if(signal.aborted)return;
+            hub.classList.remove('hidden');
+            if(!byId('page-track').classList.contains('hidden') && (!hadFirstLoad||force)){
+                await fetchActivity(signal);
+            }
+        }catch(error){
+            if(!signal.aborted && (error.status===401 || error.status===403))clear();
+        }finally{
+            if(refreshController===controller)refreshController=undefined;
+            applyFilters();
+        }
     }
     byId('citizen-v39-read-all').addEventListener('click',async e=>{
-        e.currentTarget.disabled=true;
+        const button=e.currentTarget;
+        button.disabled=true;
         try{await api('notifications/read-all',{method:'POST'});await fetchInbox();}catch{}
-        finally{e.currentTarget.disabled=false;}
+        finally{button.disabled=false;}
     });
     byId('citizen-v39-search').addEventListener('input',applyFilters);
     byId('citizen-v39-status').addEventListener('change',applyFilters);
     new MutationObserver(applyFilters).observe(mine,{childList:true});
-    window.addEventListener('bino:citizen-changed',()=>{clear();refresh(true);});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden && signedIn)refresh(true);});
-    window.addEventListener('hashchange',()=>{if(signedIn)refresh();});
-    setInterval(()=>{
-          if(!document.hidden && signedIn) refresh();
-        },15000);
+    window.addEventListener('bino:citizen-changed',()=>{
+        refreshController?.abort();
+        refreshController=undefined;
+        clear();
         refresh(true);
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
+    window.addEventListener('bino:citizen-page-changed',()=>{
+        if(signedIn && !byId('page-track').classList.contains('hidden'))refresh(true);
+    });
+    setInterval(()=>{if(signedIn)refresh();},15000);
+    refresh(true);
 })();

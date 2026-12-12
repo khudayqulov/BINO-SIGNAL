@@ -103,6 +103,9 @@ const $ = window.BinoShared.select;
 const $$ = window.BinoShared.selectAll;
 const S = { workerTab:'current', page:'home', categories:[], issues:[], staffIssues:[], staff:null, token:sessionStorage.getItem('bino_staff')||'', members:[], selectedIssue:null, map:null, mapIssue:null, marker:null, markers:[] };
 const initialCoords = [41.5716,64.2053];
+const citizenPages = new Set(['home', 'new', 'issues', 'track', 'employees']);
+const locationPicker = $('#report-map-picker');
+const compactCitizenLayout = window.matchMedia('(max-width: 760px)');
 let accuracyCircle = null, buildingPins = null, localBuildingsRequest = null;
 const ZARAFSHON_PILOT=[[41.535,64.145],[41.625,64.270]];
 let mapIssueMarkers=new Map(), issuesMapFirstFit=true;
@@ -130,29 +133,49 @@ async function req(path,opts={}){
     if(!r.ok) throw Error(typeof data.detail==='string'?data.detail:typeof data.detail==='object'?JSON.stringify(data.detail):`Xatolik: ${r.status}`);
     return data;
 }
-function page(name){
+function requestedCitizenPage(){
+    return location.hash.slice(1).split('?')[0];
+}
+function page(name, updateLocation=true){
     if(name==='login'||name==='panel'){window.location.assign('/xodim');return;}
-    if(name==='panel'&&!S.staff)name='login';
+    if(!citizenPages.has(name))return;
+    if(updateLocation && requestedCitizenPage()!==name)history.pushState(null,'','#'+name);
     S.page=name;
     if(name !== 'track'){
         clearTrackedPhoto();
         document.getElementById('track-result')?.replaceChildren();
     }
     $$('.page').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+name));
-    $$('.navbtn').forEach(x=>x.classList.toggle('selected',x.dataset.page===name));
+    $$('.topnav .navbtn').forEach(button=>{
+        const active=button.dataset.page===name;
+        button.classList.toggle('selected',active);
+        if(active)button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+    });
     window.scrollTo({top:0,behavior:'instant'});
     if(name!=='new')stopGpsTracking();
     if(name==='issues') loadIssues();
-    if(name==='new') setTimeout(()=>{initLocationMap();applyExternalMapSelection();},90);
+    if(name==='new'){
+        applyExternalMapSelection();
+        initLocationMap();
+    }
     else if(typeof stopCamera==='function') stopCamera();
     if(name==='track' && typeof loadMyIssues==='function') loadMyIssues();
     if(name==='employees' && window.binoLoadEmployees) window.binoLoadEmployees();
-    if(name==='panel') loadPanel();
+    window.dispatchEvent(new Event('bino:citizen-page-changed'));
+}
+function syncCitizenPage(){
+    const name=requestedCitizenPage();
+    if(name==='login'||name==='panel'){window.location.replace('/xodim');return false;}
+    const destination=citizenPages.has(name)?name:'home';
+    if(S.page!==destination)page(destination,false);
+    return true;
 }
 async function boot(){
     // Staff works on a completely separate URL with no citizen menus.
     if(S.token){window.location.replace('/xodim');return;}
-    if(['login','panel'].includes(location.hash.substring(1).split('?')[0])){window.location.replace('/xodim');return;}
+    reportDraft.restore();
+    if(!syncCitizenPage())return;
     try{
         const meta=await req('/meta'); S.categories=meta.categories;
         // Use the configured login bot, not an outdated hardcoded username.
@@ -164,10 +187,11 @@ async function boot(){
         ['#report-category','#filter-category'].forEach(sel=>{
             const node=$(sel); meta.categories.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;node.append(o);});
         });
-        await loadIssues(false);
+        reportDraft.restoreCategory();
+        if(S.page==='issues')renderIssues();
+        else await loadIssues(false);
         if(S.token){try{S.staff=await req('/staff/me',{staff:true});showStaff();}catch{sessionStorage.removeItem('bino_staff');S.token='';}}
     }catch(e){toast('Server ulanmagan: '+e.message);}
-    const h=location.hash.slice(1).split('?')[0];if(['home','new','issues','track','employees','panel','login'].includes(h)) page(h);
 }
 async function loadIssues(render=true){
     try{
@@ -207,23 +231,40 @@ function mapFallback(node,which){
     node.innerHTML=`<div class="map-fallback"><strong>🗺️ Xarita vaqtincha ochilmadi</strong><p>Internetni tekshiring. Manzilni qo‘lda yozib yuborish ham mumkin.</p><a href="${external}" target="_blank" rel="noopener noreferrer">Xaritani tashqarida ochish ↗</a></div>`;
     mapStatus(which,'Xarita ochilmadi. Internetni tekshiring yoki manzilni qo‘lda yozing.');
 }
-function ensureLeaflet(){
-    if(window.L)return Promise.resolve(true);
-    if(leafletPromise)return leafletPromise;
-    leafletPromise=new Promise(resolve=>{
-        // Retry via a second CDN; do not hide the entire report form on network errors.
-        if(!document.querySelector('link[data-map-backup]')){
-            const link=document.createElement('link');link.rel='stylesheet';link.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';link.dataset.mapBackup='1';document.head.append(link);
-        }
+function loadLeafletFrom(base){
+    return new Promise(resolve=>{
         const script=document.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+        script.src=base+'leaflet.js';
+        script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        script.crossOrigin='anonymous';
         script.async=true;
-        let finished=false;
         const timer=setTimeout(()=>finish(),11000);
-        function finish(){if(finished)return;finished=true;clearTimeout(timer);script.onload=null;script.onerror=null;resolve(!!window.L);}
-        script.onload=finish;script.onerror=finish;
+        function finish(){
+            clearTimeout(timer);
+            script.onload=null;
+            script.onerror=null;
+            if(!window.L)script.remove();
+            else {
+                const link=document.createElement('link');
+                link.rel='stylesheet';
+                link.href=base+'leaflet.css';
+                link.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+                link.crossOrigin='anonymous';
+                $('#citizen-styles').before(link);
+            }
+            resolve(Boolean(window.L));
+        }
+        script.onload=finish;
+        script.onerror=finish;
         document.head.append(script);
     });
+}
+function ensureLeaflet(){
+    if(window.L)return Promise.resolve(true);
+    if(!leafletPromise){
+        leafletPromise=loadLeafletFrom('https://unpkg.com/leaflet@1.9.4/dist/')
+            .then(ok=>ok||loadLeafletFrom('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/'));
+    }
     return leafletPromise;
 }
 const tileStyles=[
@@ -269,17 +310,22 @@ function createMap(node,center=initialCoords,zoom=14,which='location'){
     }catch(e){console.warn('Leaflet map error',e);mapFallback(node,which);return null;}
 }
 function initLocationMap(){
+    if(S.page!=='new'||!locationPicker.open)return;
     if(!window.L){
         mapStatus('location','Xarita yuklanmoqda…');
         ensureLeaflet().then(ok=>{
-            if(ok&&S.page==='new')initLocationMap();
-            else if(!ok)mapFallback($('#location-map'),'location');
+            if(S.page!=='new'||!locationPicker.open)return;
+            if(ok)initLocationMap();
+            else mapFallback($('#location-map'),'location');
         });
         return;
     }
     if(!S.map){
         S.map=createMap($('#location-map'),initialCoords,14,'location');
         if(S.map){
+            if($('#lat').value&&$('#lng').value){
+                renderLocationMarker(Number($('#lat').value),Number($('#lng').value));
+            }
             S.map.on('click',e=>{stopGpsTracking();selectMapPoint(e.latlng.lat,e.latlng.lng);});
             loadVerifiedBuildings();
             S.map.on('moveend',()=>scheduleBuildingsOverlay());
@@ -307,6 +353,7 @@ async function loadVerifiedBuildings(){
                 setMarker(lat,lng);
                 selectedPointSequence++;
                 addressInput.value=[b.street,b.name].filter(Boolean).join(', ');
+                reportDraft.save();
                 mapStatus('location',ruAddress()?'✅ Здание выбрано':'✅ Bino bazadan tanlandi');
             });
         }
@@ -318,18 +365,27 @@ function setMarker(lat,lng){
     lat=Number(lat);lng=Number(lng);
     if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){toast('Noto‘g‘ri xarita koordinatasi');return;}
     $('#lat').value=lat.toFixed(6);$('#lng').value=lng.toFixed(6);
-    if(S.map){
-        const loc=[lat,lng];
-        if(S.marker)S.marker.setLatLng(loc);
-        else {
-            S.marker=L.marker(loc,{draggable:true,autoPan:true,icon:L.divIcon({className:'bino-map-marker',html:'<span aria-hidden="true">📍</span>',iconSize:[38,44],iconAnchor:[19,40]})})
-                .addTo(S.map).bindTooltip(ruAddress()?'Перетащите маркер':'Belgini sudrab joyini o‘zgartiring');
-            S.marker.on('dragend',()=>{stopGpsTracking();const pos=S.marker.getLatLng();if(!zarafshanPilotBounds(pos.lat,pos.lng)){S.marker.setLatLng([Number($('#lat').value),Number($('#lng').value)]);mapStatus('location',ruAddress()?'Только Зарафшан':'Faqat Zarafshon hududi');return;} selectMapPoint(pos.lat,pos.lng);});
-        }
-        S.map.setView(loc,Math.max(S.map.getZoom(),16));
+    if(S.map)renderLocationMarker(lat,lng);
+    $('#location-hint').textContent=ruAddress()?'✅ Точка выбрана.':'✅ Nuqta tanlandi.';
+}
+function renderLocationMarker(lat,lng){
+    const loc=[lat,lng];
+    if(S.marker)S.marker.setLatLng(loc);
+    else {
+        S.marker=L.marker(loc,{draggable:true,autoPan:true,icon:L.divIcon({className:'bino-map-marker',html:'<span aria-hidden="true">📍</span>',iconSize:[38,44],iconAnchor:[19,40]})})
+            .addTo(S.map).bindTooltip(ruAddress()?'Перетащите маркер':'Belgini sudrab joyini o‘zgartiring');
+        S.marker.on('dragend',()=>{
+            stopGpsTracking();
+            const pos=S.marker.getLatLng();
+            if(!zarafshanPilotBounds(pos.lat,pos.lng)){
+                S.marker.setLatLng([Number($('#lat').value),Number($('#lng').value)]);
+                mapStatus('location',ruAddress()?'Только Зарафшан':'Faqat Zarafshon hududi');
+                return;
+            }
+            selectMapPoint(pos.lat,pos.lng);
+        });
     }
-    $('#location-hint').textContent=`✅ Tanlangan nuqta: ${lat.toFixed(5)}, ${lng.toFixed(5)}. Kerak bo‘lsa xaritada o‘zgartiring.`;
-    toast('Joylashuv xaritada belgilandi');
+    S.map.setView(loc,Math.max(S.map.getZoom(),16));
 }
 function applyExternalMapSelection(){
     let saved;
@@ -362,7 +418,9 @@ async function selectMapPoint(lat,lng,label=''){
     setMarker(lat,lng);
     $('#building-id').value='';
     const seq=++selectedPointSequence;
-    if(label){addressInput.value=label;return;}
+    if(label)addressInput.value=label;
+    reportDraft.save();
+    if(label)return;
     $('#location-hint').textContent=ruAddress()?'🔎 Определяем адрес выбранного здания…':'🔎 Tanlangan bino manzili aniqlanmoqda…';
     try{
         const r=await fetch(API+'/map/reverse?'+new URLSearchParams({lat,lng}));
@@ -374,7 +432,10 @@ async function selectMapPoint(lat,lng,label=''){
     }catch(_){
         if(seq===selectedPointSequence)addressInput.value=`${lat.toFixed(6)}, ${lng.toFixed(6)} (Zarafshon)`;
     }
-    if(seq===selectedPointSequence)$('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    if(seq===selectedPointSequence){
+        reportDraft.save();
+        $('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    }
 }
 function scheduleBuildingsOverlay(){
     clearTimeout(footprintTimer);
@@ -469,19 +530,34 @@ function ruAddress(){return document.documentElement.lang==='ru';}
 
 async function createReport(event){
     event.preventDefault();const form=event.currentTarget;const data=new FormData(form),btn=$('#submit-report');
+    if(btn.disabled)return;
+    if(photoProcessing){
+        $('#form-status').textContent=ruAddress()?'Дождитесь подготовки фото.':'Rasm tayyorlanishini kuting.';
+        return;
+    }
     // Geolocation or building selection allows address to remain empty.
-    if(!data.get('address')&&!data.get('building_id')&&!data.get('lat')){$('#form-status').textContent='Manzilni kiriting yoki xaritada nuqtani tanlang.';return;}
+    if(!String(data.get('address')||'').trim()&&!data.get('building_id')&&!data.get('lat')){
+        $('#form-status').textContent=ruAddress()?'Укажите адрес или выберите точку на карте.':'Manzilni kiriting yoki xaritada nuqtani tanlang.';
+        addressInput.focus();
+        return;
+    }
     for(const k of ['lat','lng','building_id']){if(!data.get(k))data.delete(k);}
-    if(typeof capturedPhoto!=='undefined' && capturedPhoto) data.set('photo',capturedPhoto,capturedPhoto.name);
-    if(!data.get('photo')?.size)data.delete('photo');
+    const submittedDraft=reportDraft.snapshot();
+    const submittedPhoto=capturedPhoto;
+    data.delete('photo');
+    if(submittedPhoto)data.set('photo',submittedPhoto,submittedPhoto.name);
     btn.disabled=true;$('#form-status').textContent='Yuborilmoqda…';
     try{
         const result=await req('/issues',{method:'POST',body:data});
         $('#form-status').textContent='';$('#success-card').classList.remove('hidden');
         $('#success-card').innerHTML=`<h2>✅ Murojaatingiz qabul qilindi!</h2><p>Endi ishning borishini <b>«Mening murojaatlarim»</b> bo‘limida avtomatik kuzatasiz. Raqam kiritish kerak emas.</p><button type="button" class="btn btn-gold" id="show-track">Mening murojaatlarim →</button><details class="recovery-details"><summary>🔑 Boshqa qurilmada kuzatish uchun zaxira kalit</summary><p>Raqam: <strong>${esc(result.issue.code)}</strong></p><p>Maxfiy kuzatuv kaliti: <code>${esc(result.tracking_secret)}</code></p><p>⚠️ Kalitni o‘zingizda saqlang. Uni qayta ko‘rsatib bo‘lmaydi.</p></details>`;
         $('#show-track').addEventListener('click',()=>page('track'));
-        form.reset();if(typeof clearPhoto==='function')clearPhoto();$('#lat').value='';$('#lng').value='';$('#building-id').value='';
-        if(S.marker){S.marker.remove();S.marker=null;}await loadIssues(false);
+        if(submittedPhoto===capturedPhoto && !photoProcessing && reportDraft.clearIfUnchanged(submittedDraft)){
+            form.reset();
+            clearPhoto();
+            clearReportLocation();
+        }
+        await loadIssues(false);
         $('#success-card').scrollIntoView({behavior:'smooth',block:'center'});
     }catch(e){$('#form-status').textContent=e.message;}finally{btn.disabled=false;}
 }
@@ -799,6 +875,14 @@ async function exportCsv(){try{
 
 $$('[data-page]').filter(button=>!button.closest('.topnav')).forEach(button=>button.addEventListener('click',()=>page(button.dataset.page)));
 $('.topnav').addEventListener('click',e=>{const btn=e.target.closest('[data-page]');if(btn)page(btn.dataset.page);});
+window.addEventListener('hashchange',syncCitizenPage);
+window.addEventListener('popstate',syncCitizenPage);
+function syncLocationPicker(){
+    locationPicker.open=!compactCitizenLayout.matches;
+}
+syncLocationPicker();
+compactCitizenLayout.addEventListener('change',syncLocationPicker);
+locationPicker.addEventListener('toggle',initLocationMap);
 $('#login-nav').addEventListener('click',()=>window.location.assign('/xodim'));
 $('#logout-nav').addEventListener('click',logout);
 $('#geo-button').addEventListener('click',()=>{
@@ -842,12 +926,18 @@ $('#geo-button').addEventListener('click',()=>{
         gpsWatchTimeout=setTimeout(()=>{if(!gotFix)msg.textContent=ruAddress()?'GPS не ответил. Выберите адрес вручную.':'GPS javob bermadi. Manzilni qo‘lda yoki xaritadan tanlang.';stopGpsTracking();},35000);
     }catch(err){failure({code:2});}
 });
-$('#map-clear').addEventListener('click',()=>{
+function clearReportLocation(){
     stopGpsTracking();
     selectedPointSequence++;
     if(S.marker){S.marker.remove();S.marker=null;}
     if(accuracyCircle){accuracyCircle.remove();accuracyCircle=null;}
     for(const id of ['lat','lng','building-id'])$('#'+id).value='';
+    $('#gps-accuracy').textContent='';
+    $('#location-hint').textContent='';
+}
+$('#map-clear').addEventListener('click',()=>{
+    clearReportLocation();
+    reportDraft.save();
     $('#gps-accuracy').textContent=ruAddress()?'Точка удалена.':'Xaritadagi belgi tozalandi.';
     $('#location-hint').textContent=ruAddress()?'Укажите новый адрес вручную или на карте.':'Manzilni qo‘lda yozing yoki xaritadan qayta tanlang.';
 });
@@ -870,7 +960,7 @@ $('#add-building-btn').addEventListener('click',()=>$('#add-building-modal').cla
 $('#cancel-building').addEventListener('click',()=>$('#add-building-modal').classList.add('hidden'));
 $('#building-form').addEventListener('submit',addBuilding);
 $('#export-btn').addEventListener('click',exportCsv);
-boot();
+document.addEventListener('DOMContentLoaded',boot,{once:true});
 
 ;
 /* === enhancements.js === */
@@ -879,6 +969,10 @@ boot();
 let capturedPhoto = null;
 let cameraStream = null;
 let photoObjectUrl = null;
+let photoRevision = 0;
+let photoProcessing = false;
+const uploadPhotoLimit = 6 * 1024 * 1024;
+const photoStatus = document.getElementById('photo-status');
 const cameraVideo = document.getElementById('camera-video');
 
 function stopCamera() {
@@ -888,6 +982,9 @@ function stopCamera() {
     document.getElementById('camera-shell').classList.add('hidden');
 }
 function clearPhoto() {
+    photoRevision++;
+    photoProcessing = false;
+    photoStatus.textContent = '';
     capturedPhoto = null;
     document.getElementById('photo-file').value = '';
     document.getElementById('native-camera').value = '';
@@ -896,10 +993,7 @@ function clearPhoto() {
     document.getElementById('preview-img').removeAttribute('src');
     document.getElementById('photo-preview').classList.add('hidden');
 }
-function choosePhoto(file) {
-    if(!file) return;
-    if(!file.type.startsWith('image/')) {toast('Faqat rasm fayllari mumkin'); return;}
-    if(file.size > 6*1024*1024) {toast('Rasm 6 MB dan oshmasin'); return;}
+function showReportPhoto(file) {
     clearPhoto();
     capturedPhoto = file;
     photoObjectUrl = URL.createObjectURL(file);
@@ -908,14 +1002,91 @@ function choosePhoto(file) {
     document.getElementById('photo-preview').classList.remove('hidden');
     stopCamera();
 }
+
+function resizeReportPhoto(source, width, height) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1800 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d', {alpha: false});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+            if (blob?.type === 'image/jpeg' && blob.size <= uploadPhotoLimit) resolve(blob);
+            else reject(new Error('JPEG conversion failed'));
+        }, 'image/jpeg', 0.82);
+    });
+}
+
+async function compressReportPhoto(file) {
+    const image = new Image();
+    const source = URL.createObjectURL(file);
+    const canUploadOriginal = file.size <= uploadPhotoLimit && !/^image\/hei[cf]/i.test(file.type);
+    try {
+        image.src = source;
+        await image.decode();
+        const {naturalWidth: width, naturalHeight: height} = image;
+        const jpeg = await resizeReportPhoto(image, width, height);
+        if (canUploadOriginal && Math.max(width, height) <= 1800 && jpeg.size >= file.size) return file;
+        return new File([jpeg], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+    } catch (error) {
+        if (canUploadOriginal && image.naturalWidth * image.naturalHeight <= 25_000_000) return file;
+        throw error;
+    } finally {
+        URL.revokeObjectURL(source);
+    }
+}
+
+async function prepareReportPhoto(makePhoto) {
+    const revision = ++photoRevision;
+    photoProcessing = true;
+    photoStatus.textContent = ownerTr('Rasm tayyorlanmoqda…', 'Подготавливаем фото…');
+    try {
+        const photo = await makePhoto();
+        if (revision === photoRevision) showReportPhoto(photo);
+    } catch {
+        if (revision === photoRevision) {
+            photoStatus.textContent = ownerTr(
+                'Rasmni tayyorlab bo‘lmadi. JPEG yoki PNG tanlang.',
+                'Не удалось подготовить фото. Выберите JPEG или PNG.',
+            );
+        }
+    } finally {
+        if (revision === photoRevision) photoProcessing = false;
+    }
+}
+
+function choosePhoto(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        toast(ownerTr('Faqat rasm fayllari mumkin.', 'Допустимы только изображения.'));
+        return;
+    }
+    if (file.size > 32 * 1024 * 1024) {
+        toast(ownerTr('32 MB dan kichikroq rasm tanlang.', 'Выберите фото размером до 32 МБ.'));
+        return;
+    }
+    prepareReportPhoto(() => compressReportPhoto(file));
+}
 async function openCamera() {
+    if(window.matchMedia('(pointer: coarse)').matches){
+        document.getElementById('native-camera').click();
+        return;
+    }
     if(!navigator.mediaDevices?.getUserMedia || !window.isSecureContext){
         toast('Brauzer kamerasi uchun HTTPS kerak. Telefon kamerasi ochiladi.');
         document.getElementById('native-camera').click();return;
     }
     try {
         stopCamera();
-        cameraStream = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+        const stream = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+        if(S.page!=='new'){
+            stream.getTracks().forEach(track=>track.stop());
+            return;
+        }
+        cameraStream = stream;
         cameraVideo.srcObject = cameraStream;
         document.getElementById('camera-shell').classList.remove('hidden');
         await cameraVideo.play();
@@ -927,15 +1098,10 @@ async function openCamera() {
 }
 function capturePhoto() {
     if(!cameraStream || !cameraVideo.videoWidth){toast('Kamera tayyor emas');return;}
-    const c=document.createElement('canvas');
-    let w=cameraVideo.videoWidth, h=cameraVideo.videoHeight;
-    const scale=Math.min(1,1800/Math.max(w,h));
-    c.width=Math.round(w*scale);c.height=Math.round(h*scale);
-    c.getContext('2d').drawImage(cameraVideo,0,0,c.width,c.height);
-    c.toBlob(blob=> {
-        if(!blob){toast('Surat saqlanmadi');return;}
-        choosePhoto(new File([blob],`bino-surat-${Date.now()}.jpg`,{type:'image/jpeg'}));
-    },'image/jpeg',0.82);
+    prepareReportPhoto(async () => {
+        const jpeg = await resizeReportPhoto(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight);
+        return new File([jpeg], `bino-surat-${Date.now()}.jpg`, {type:'image/jpeg'});
+    });
 }
 // v19: Owner-only live work updates and verified responsible staff info.
 function ownerTr(uz,ru){return document.documentElement.lang==='ru'?ru:uz;}
@@ -967,6 +1133,10 @@ function renderOwnerReport(i, recoveryKey=''){
     }).join('');
     const news=entries.find(x=>x.kind==='PROGRESS');
     const latest=news?`<div class="owner-last-update"><b>📣 ${ownerTr('So‘nggi yangilik','Последняя новость')}</b><p class="user-content">${esc(news.message)}</p></div>`:'';
+    const plannedDate = i.planned_on && new Date(i.planned_on + 'T00:00:00Z');
+    const plan = plannedDate && Number.isFinite(plannedDate.getTime())
+        ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate.toLocaleDateString(ownerTr('uz-UZ','ru-RU'), {dateStyle:'long',timeZone:'UTC'}))}</time></p>`
+        : '';
     const feedback=i.feedback;
     const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}" data-recovery="${esc(recoveryKey)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
 
@@ -991,7 +1161,7 @@ function renderOwnerReport(i, recoveryKey=''){
            </figure>`
         : '';
 
-    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p></div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
+    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}</div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
 }
 async function loadMyIssues(){
     const box=document.getElementById('my-issues');
@@ -1056,6 +1226,113 @@ setInterval(()=>{
         document.addEventListener('visibilitychange',()=>{
           if(!document.hidden && S.page==='track') loadMyIssues();
         });
+
+;
+/* === report-draft.js === */
+/* Keep one local report draft per browser, without contact or verification data. */
+'use strict';
+
+const reportDraft = (() => {
+    const key = 'bino:report-draft:v1';
+    const form = document.getElementById('report-form');
+    const discard = document.getElementById('report-draft-discard');
+    const status = document.getElementById('report-draft-status');
+    const names = ['category', 'title', 'description', 'address', 'lat', 'lng', 'building_id'];
+    const field = name => form.elements.namedItem(name);
+    let pendingCategory = '';
+    let savedValue = null;
+
+    function values() {
+        return Object.fromEntries(names.map(name => [
+            name, field(name).value || (name === 'category' ? pendingCategory : ''),
+        ]));
+    }
+
+    function snapshot() {
+        return JSON.stringify(values());
+    }
+
+    function save() {
+        const draft = values();
+        const hasDraft = Object.values(draft).some(Boolean);
+        try {
+            if (hasDraft) {
+                const value = JSON.stringify(draft);
+                localStorage.setItem(key, value);
+                savedValue = value;
+            } else if (localStorage.getItem(key) === savedValue) {
+                localStorage.removeItem(key);
+                savedValue = null;
+            }
+            discard.classList.toggle('hidden', !hasDraft);
+            status.textContent = '';
+        } catch {
+            status.textContent = ownerTr('Brauzer qoralamani saqlay olmadi.', 'Браузер не смог сохранить черновик.');
+        }
+    }
+
+    function restore() {
+        let draft;
+        try {
+            savedValue = localStorage.getItem(key);
+            draft = JSON.parse(savedValue);
+        } catch { return; }
+        if (!draft || typeof draft !== 'object') return;
+
+        for (const name of ['title', 'description', 'address']) {
+            if (typeof draft[name] === 'string') field(name).value = draft[name].slice(0, field(name).maxLength);
+        }
+        if (typeof draft.category === 'string') pendingCategory = draft.category.slice(0, 80);
+        if (draft.lat && draft.lng && zarafshanPilotBounds(Number(draft.lat), Number(draft.lng))) {
+            field('lat').value = Number(draft.lat).toFixed(6);
+            field('lng').value = Number(draft.lng).toFixed(6);
+        }
+        if (typeof draft.building_id === 'string' && /^[1-9]\d*$/.test(draft.building_id)) {
+            field('building_id').value = draft.building_id;
+        }
+        if (Object.values(values()).some(Boolean)) {
+            discard.classList.remove('hidden');
+            status.textContent = ownerTr('Qoralama tiklandi.', 'Черновик восстановлен.');
+        }
+    }
+
+    function restoreCategory() {
+        if (!pendingCategory) return;
+        const category = field('category');
+        if ([...category.options].some(option => option.value === pendingCategory)) category.value = pendingCategory;
+        pendingCategory = '';
+    }
+
+    function clearIfUnchanged(value) {
+        if (snapshot() !== value) return false;
+        try {
+            if (localStorage.getItem(key) === savedValue) localStorage.removeItem(key);
+            savedValue = null;
+        } catch {
+            // A storage error should never prevent a report from being submitted.
+        }
+        discard.classList.add('hidden');
+        status.textContent = '';
+        return true;
+    }
+
+    form.addEventListener('input', event => {
+        if (!names.includes(event.target.name)) return;
+        if (event.target.name === 'category') pendingCategory = '';
+        save();
+    });
+    discard.addEventListener('click', () => {
+        clearIfUnchanged(snapshot());
+        pendingCategory = '';
+        for (const name of ['category', 'title', 'description', 'address']) field(name).value = '';
+        clearReportLocation();
+        clearPhoto();
+        field('category').focus();
+        status.textContent = ownerTr('Qoralama o‘chirildi.', 'Черновик удалён.');
+    });
+
+    return {snapshot, save, restore, restoreCategory, clearIfUnchanged};
+})();
 
 ;
 /* === i18n.js === */
@@ -1513,9 +1790,9 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     const code=$('#citizen-v32-code');
     const name=$('#citizen-v32-name');
     const result=$('#citizen-v32-auth-message');
-    let verified=false, refreshing=false;
-    async function call(endpoint, method='GET', data){
-        const opts={method,credentials:'same-origin',headers:{}};
+    let refreshController;
+    async function call(endpoint, method='GET', data, signal){
+        const opts={method,credentials:'same-origin',cache:'no-store',headers:{},signal};
         if(data!==undefined){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}
         const r=await fetch('/api/citizen/'+endpoint,opts);
         const out=await r.json().catch(()=>({}));
@@ -1524,7 +1801,6 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     }
     const message=(value)=>{result.textContent=value;};
     function display(data){
-        verified=true;
         auth.classList.add('hidden');profile.classList.remove('hidden');
         $('#citizen-v32-greeting').textContent=data.full_name ? t('Assalomu alaykum, ','Здравствуйте, ')+data.full_name+'!' : t('Assalomu alaykum!','Здравствуйте!');
         $('#citizen-v32-verified-phone').textContent='✓ '+data.phone;
@@ -1534,26 +1810,31 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         document.getElementById('citizen-v32-claim')?.classList.remove('hidden');
     }
     function showLogin(){
-        verified=false;
         auth.classList.remove('hidden');profile.classList.add('hidden');
         document.getElementById('citizen-v32-claim')?.classList.add('hidden');
     }
     async function refresh(){
-        if(refreshing)return;
-        refreshing=true;
+        refreshController?.abort();
+        const controller=new AbortController();
+        const {signal}=controller;
+        refreshController=controller;
         try{
-            const status=await call('phone/status');
-            if(!status?.verified || !status?.cabinet){
+            const status=await call('phone/status','GET',undefined,signal);
+            if(signal.aborted)return;
+            if(!status.verified || !status.cabinet){
                 showLogin();
                 message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
                 return;
             }
-            const dashboard=await call('dashboard');
-            display(dashboard);
+            const dashboard=await call('dashboard','GET',undefined,signal);
+            if(!signal.aborted)display(dashboard);
         }catch(e){
+            if(signal.aborted)return;
             showLogin();
             if(e.message)message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
-        }finally{refreshing=false;}
+        }finally{
+            if(refreshController===controller)refreshController=undefined;
+        }
     }
     function change(){
         window.dispatchEvent(new Event('bino:citizen-changed'));
@@ -1571,7 +1852,7 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         const btn=$('#citizen-v32-verify');btn.disabled=true;
         try{
             await call('phone/confirm','POST',{code:entered,full_name:name.value.trim()});
-            code.value='';await refresh();change();
+            code.value='';change();
         }catch(e){message(e.message);}finally{btn.disabled=false;}
     });
     $('#citizen-v32-logout').addEventListener('click',async()=>{
@@ -1592,7 +1873,7 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         const form=e.target;const fd=new FormData(form);const btn=form.querySelector('button');btn.disabled=true;
         try{await call('claim','POST',{code:String(fd.get('code')||''),key:String(fd.get('key')||'')});
             out.textContent=t('✅ Eski murojaat akkauntingizga qo‘shildi','✅ Старое обращение привязано к аккаунту');
-            form.reset();await refresh();change();}
+            form.reset();change();}
         catch(error){out.textContent=error.message;}finally{btn.disabled=false;}
     });
     // Refresh on navigation/tab focus and after Telegram verification on report form.
@@ -1614,7 +1895,9 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
     const activity=byId('citizen-v39-activity');
     const badge=byId('citizen-v39-unread');
     const mine=byId('my-issues');
-    let signedIn=false, busy=false, lastVersion='', hadFirstLoad=false, lastUnread=null;
+    let signedIn=false, lastVersion='', hadFirstLoad=false, lastUnread=null;
+    let refreshController;
+    let sessionVersion=0;
     const tr=(uz,ru)=>document.documentElement.lang==='ru'?ru:uz;
     const status={NEW:'Yangi',REVIEWING:'Ko‘rib chiqilmoqda',FORWARDED:'Biriktirildi',IN_PROGRESS:'Jarayonda',PENDING_REVIEW:'Tekshiruvda',RESOLVED:'Hal qilindi',REJECTED:'Rad etildi'};
     const ru={NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Назначено',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'};
@@ -1629,6 +1912,7 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         return res.json();
     }
     function clear(){
+        sessionVersion++;
         signedIn=false;lastVersion='';hadFirstLoad=false;lastUnread=null;
         hub.classList.add('hidden');list.replaceChildren();activity.replaceChildren();
         badge.classList.add('hidden');badge.textContent='0';
@@ -1683,10 +1967,16 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         }
         list.replaceChildren(fragment);
     }
-    async function fetchInbox(){if(!signedIn)return;const result=await api('notifications');renderMessages(result);}
-    async function fetchActivity(){
+    async function fetchInbox(signal){
         if(!signedIn)return;
-        const items=await api('activity');const fragment=document.createDocumentFragment();
+        const version=sessionVersion;
+        const result=await api('notifications',{signal});
+        if(version===sessionVersion && !signal?.aborted)renderMessages(result);
+    }
+    async function fetchActivity(signal){
+        const items=await api('activity',{signal});
+        if(signal.aborted)return;
+        const fragment=document.createDocumentFragment();
         if(!items.length)fragment.append(el('li','v39-empty',tr('Hali yangilik yo‘q','Пока нет событий')));
         for(const row of items){
             const item=el('li','v39-activity-item');
@@ -1695,36 +1985,55 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
             item.append(el('p','',row.message||row.title));fragment.append(item);
         }
         activity.replaceChildren(fragment);
+        hadFirstLoad=true;
     }
     async function refresh(force=false){
-        if(busy||document.hidden)return;
-        busy=true;
+        if(refreshController||document.hidden)return;
+        const controller=new AbortController();
+        const {signal}=controller;
+        refreshController=controller;
         try{
-            const status=await api('phone/status');
-            if(!status?.verified || !status?.cabinet){clear();return;}
-            await api('dashboard');
-            if(!signedIn){lastVersion='';hadFirstLoad=false;lastUnread=null;}
-            signedIn=true;hub.classList.remove('hidden');
-            await fetchInbox();
-            if(!byId('page-track').classList.contains('hidden') && (!hadFirstLoad||force)){await fetchActivity();hadFirstLoad=true;}
-        }catch(e){if(e.status===401||e.status===403)clear();}
-        finally{busy=false;applyFilters();}
+            const phoneStatus=await api('phone/status',{signal});
+            if(signal.aborted)return;
+            if(!phoneStatus.verified || !phoneStatus.cabinet){
+                clear();
+                return;
+            }
+            signedIn=true;
+            await fetchInbox(signal);
+            if(signal.aborted)return;
+            hub.classList.remove('hidden');
+            if(!byId('page-track').classList.contains('hidden') && (!hadFirstLoad||force)){
+                await fetchActivity(signal);
+            }
+        }catch(error){
+            if(!signal.aborted && (error.status===401 || error.status===403))clear();
+        }finally{
+            if(refreshController===controller)refreshController=undefined;
+            applyFilters();
+        }
     }
     byId('citizen-v39-read-all').addEventListener('click',async e=>{
-        e.currentTarget.disabled=true;
+        const button=e.currentTarget;
+        button.disabled=true;
         try{await api('notifications/read-all',{method:'POST'});await fetchInbox();}catch{}
-        finally{e.currentTarget.disabled=false;}
+        finally{button.disabled=false;}
     });
     byId('citizen-v39-search').addEventListener('input',applyFilters);
     byId('citizen-v39-status').addEventListener('change',applyFilters);
     new MutationObserver(applyFilters).observe(mine,{childList:true});
-    window.addEventListener('bino:citizen-changed',()=>{clear();refresh(true);});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden && signedIn)refresh(true);});
-    window.addEventListener('hashchange',()=>{if(signedIn)refresh();});
-    setInterval(()=>{
-          if(!document.hidden && signedIn) refresh();
-        },15000);
+    window.addEventListener('bino:citizen-changed',()=>{
+        refreshController?.abort();
+        refreshController=undefined;
+        clear();
         refresh(true);
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
+    window.addEventListener('bino:citizen-page-changed',()=>{
+        if(signedIn && !byId('page-track').classList.contains('hidden'))refresh(true);
+    });
+    setInterval(()=>{if(signedIn)refresh();},15000);
+    refresh(true);
 })();
 
 ;
@@ -2181,27 +2490,9 @@ form.addEventListener('change',schedule);
       }, 30);
     });
   }
-  function initCitizen() {
-    const nav=document.querySelector('.topnav');
-    if (!nav) return;
-    // If an older navigation script fails to switch a page, retry the EXISTING
-    // public page() router. Never fake successful submissions or saved data.
-    nav.addEventListener('click', event => {
-      if (!(event.target instanceof Element)) return;
-      const button=event.target.closest('[data-page]');
-      const name=button?.dataset.page;
-      if (!name || ['login','panel'].includes(name)) return;
-      setTimeout(() => {
-        const target=$('page-'+name);
-        if (target?.classList.contains('hidden') && typeof window.page === 'function') {
-          window.page(name);
-        }
-      }, 40);
-    });
-  }
   if (document.readyState==='loading')
-    document.addEventListener('DOMContentLoaded',()=>{initStaff();initCitizen();},{once:true});
-  else {initStaff();initCitizen();}
+    document.addEventListener('DOMContentLoaded',initStaff,{once:true});
+  else initStaff();
 })();
 
 ;

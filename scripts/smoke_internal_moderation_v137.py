@@ -16,7 +16,10 @@ os.environ.pop('SENTRY_DSN', None)
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+
 from app import main as m
+from scripts.check_frontend_assets_v143 import staff_page_loads_script
+
 
 @m.app.get('/__v137_synthetic_500_test')
 def synthetic_error():
@@ -100,5 +103,5 @@ with TestClient(m.app, raise_server_exceptions=False) as c:
         assert actions.count('CITIZEN_PHOTO_APPROVED')==1
         assert actions.count('CITIZEN_PHOTO_REJECTED')==1
         assert actions.count('ERROR_ACKNOWLEDGED')==1
-    assert 'internal-moderation-link-v137.js' in (m.WEB/'staff.html').read_text('utf-8')
+    assert staff_page_loads_script(m.WEB, 'internal-moderation-link-v137.js')
     print('MODERATION V137 SMOKE: PASS (RBAC, queue pagination, stale photo guard, atomic audit, private 5xx metadata, ACK)')

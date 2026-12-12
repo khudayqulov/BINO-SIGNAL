@@ -21,7 +21,9 @@ os.environ.pop('SENTRY_DSN', None)
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+
 from app import main as m
+from scripts.check_frontend_assets_v143 import staff_page_loads_script
 
 with TestClient(m.app) as c:
     def login(username, password):
@@ -116,5 +118,5 @@ with TestClient(m.app) as c:
     assert 'TEST-PRIVATE-NOT-EXPOSED' not in events_raw
     assert 'Synthetic area' not in events_raw
     assert c.get('/staff/dispatch-center').status_code == 200
-    assert 'internal-dispatch-link-v136.js' in (m.WEB / 'staff.html').read_text('utf-8')
+    assert staff_page_loads_script(m.WEB, 'internal-dispatch-link-v136.js')
     print('DISPATCH V136 SMOKE: PASS (RBAC, 3 assignment paths, outbox, ACK ownership, metadata-only audit)')

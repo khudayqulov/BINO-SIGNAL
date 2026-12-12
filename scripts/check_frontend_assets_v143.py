@@ -4,11 +4,11 @@ Only checks links explicitly rooted at /static/ or /assets/.
 """
 from __future__ import annotations
 
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
-
 
 PAGES = (
     'web/index.html',
@@ -35,6 +35,20 @@ class AssetLinks(HTMLParser):
                 self.paths.append('web/' + path[len('/static/'):])
             elif path.startswith('/assets/'):
                 self.paths.append('assets/' + path[len('/assets/'):])
+
+
+def staff_page_loads_script(web_dir: Path, filename: str) -> bool:
+    parser = AssetLinks()
+    parser.feed((web_dir / 'staff.html').read_text(encoding='utf-8'))
+    if f'web/{filename}' in parser.paths:
+        return True
+    marker = f'/* === {filename} === */'
+    for path in parser.paths:
+        if re.fullmatch(r'web/dist/staff-bundle\.[0-9a-f]+\.js', path):
+            bundle = web_dir / path.removeprefix('web/')
+            if marker in bundle.read_text(encoding='utf-8').splitlines():
+                return True
+    return False
 
 
 def validate_assets(root: Path) -> dict:

@@ -5,6 +5,9 @@ const $ = window.BinoShared.select;
 const $$ = window.BinoShared.selectAll;
 const S = { workerTab:'current', page:'home', categories:[], issues:[], staffIssues:[], staff:null, token:sessionStorage.getItem('bino_staff')||'', members:[], selectedIssue:null, map:null, mapIssue:null, marker:null, markers:[] };
 const initialCoords = [41.5716,64.2053];
+const citizenPages = new Set(['home', 'new', 'issues', 'track', 'employees']);
+const locationPicker = $('#report-map-picker');
+const compactCitizenLayout = window.matchMedia('(max-width: 760px)');
 let accuracyCircle = null, buildingPins = null, localBuildingsRequest = null;
 const ZARAFSHON_PILOT=[[41.535,64.145],[41.625,64.270]];
 let mapIssueMarkers=new Map(), issuesMapFirstFit=true;
@@ -32,29 +35,49 @@ async function req(path,opts={}){
     if(!r.ok) throw Error(typeof data.detail==='string'?data.detail:typeof data.detail==='object'?JSON.stringify(data.detail):`Xatolik: ${r.status}`);
     return data;
 }
-function page(name){
+function requestedCitizenPage(){
+    return location.hash.slice(1).split('?')[0];
+}
+function page(name, updateLocation=true){
     if(name==='login'||name==='panel'){window.location.assign('/xodim');return;}
-    if(name==='panel'&&!S.staff)name='login';
+    if(!citizenPages.has(name))return;
+    if(updateLocation && requestedCitizenPage()!==name)history.pushState(null,'','#'+name);
     S.page=name;
     if(name !== 'track'){
         clearTrackedPhoto();
         document.getElementById('track-result')?.replaceChildren();
     }
     $$('.page').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+name));
-    $$('.navbtn').forEach(x=>x.classList.toggle('selected',x.dataset.page===name));
+    $$('.topnav .navbtn').forEach(button=>{
+        const active=button.dataset.page===name;
+        button.classList.toggle('selected',active);
+        if(active)button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+    });
     window.scrollTo({top:0,behavior:'instant'});
     if(name!=='new')stopGpsTracking();
     if(name==='issues') loadIssues();
-    if(name==='new') setTimeout(()=>{initLocationMap();applyExternalMapSelection();},90);
+    if(name==='new'){
+        applyExternalMapSelection();
+        initLocationMap();
+    }
     else if(typeof stopCamera==='function') stopCamera();
     if(name==='track' && typeof loadMyIssues==='function') loadMyIssues();
     if(name==='employees' && window.binoLoadEmployees) window.binoLoadEmployees();
-    if(name==='panel') loadPanel();
+    window.dispatchEvent(new Event('bino:citizen-page-changed'));
+}
+function syncCitizenPage(){
+    const name=requestedCitizenPage();
+    if(name==='login'||name==='panel'){window.location.replace('/xodim');return false;}
+    const destination=citizenPages.has(name)?name:'home';
+    if(S.page!==destination)page(destination,false);
+    return true;
 }
 async function boot(){
     // Staff works on a completely separate URL with no citizen menus.
     if(S.token){window.location.replace('/xodim');return;}
-    if(['login','panel'].includes(location.hash.substring(1).split('?')[0])){window.location.replace('/xodim');return;}
+    reportDraft.restore();
+    if(!syncCitizenPage())return;
     try{
         const meta=await req('/meta'); S.categories=meta.categories;
         // Use the configured login bot, not an outdated hardcoded username.
@@ -66,10 +89,11 @@ async function boot(){
         ['#report-category','#filter-category'].forEach(sel=>{
             const node=$(sel); meta.categories.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;node.append(o);});
         });
-        await loadIssues(false);
+        reportDraft.restoreCategory();
+        if(S.page==='issues')renderIssues();
+        else await loadIssues(false);
         if(S.token){try{S.staff=await req('/staff/me',{staff:true});showStaff();}catch{sessionStorage.removeItem('bino_staff');S.token='';}}
     }catch(e){toast('Server ulanmagan: '+e.message);}
-    const h=location.hash.slice(1).split('?')[0];if(['home','new','issues','track','employees','panel','login'].includes(h)) page(h);
 }
 async function loadIssues(render=true){
     try{
@@ -109,23 +133,40 @@ function mapFallback(node,which){
     node.innerHTML=`<div class="map-fallback"><strong>🗺️ Xarita vaqtincha ochilmadi</strong><p>Internetni tekshiring. Manzilni qo‘lda yozib yuborish ham mumkin.</p><a href="${external}" target="_blank" rel="noopener noreferrer">Xaritani tashqarida ochish ↗</a></div>`;
     mapStatus(which,'Xarita ochilmadi. Internetni tekshiring yoki manzilni qo‘lda yozing.');
 }
-function ensureLeaflet(){
-    if(window.L)return Promise.resolve(true);
-    if(leafletPromise)return leafletPromise;
-    leafletPromise=new Promise(resolve=>{
-        // Retry via a second CDN; do not hide the entire report form on network errors.
-        if(!document.querySelector('link[data-map-backup]')){
-            const link=document.createElement('link');link.rel='stylesheet';link.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';link.dataset.mapBackup='1';document.head.append(link);
-        }
+function loadLeafletFrom(base){
+    return new Promise(resolve=>{
         const script=document.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+        script.src=base+'leaflet.js';
+        script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        script.crossOrigin='anonymous';
         script.async=true;
-        let finished=false;
         const timer=setTimeout(()=>finish(),11000);
-        function finish(){if(finished)return;finished=true;clearTimeout(timer);script.onload=null;script.onerror=null;resolve(!!window.L);}
-        script.onload=finish;script.onerror=finish;
+        function finish(){
+            clearTimeout(timer);
+            script.onload=null;
+            script.onerror=null;
+            if(!window.L)script.remove();
+            else {
+                const link=document.createElement('link');
+                link.rel='stylesheet';
+                link.href=base+'leaflet.css';
+                link.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+                link.crossOrigin='anonymous';
+                $('#citizen-styles').before(link);
+            }
+            resolve(Boolean(window.L));
+        }
+        script.onload=finish;
+        script.onerror=finish;
         document.head.append(script);
     });
+}
+function ensureLeaflet(){
+    if(window.L)return Promise.resolve(true);
+    if(!leafletPromise){
+        leafletPromise=loadLeafletFrom('https://unpkg.com/leaflet@1.9.4/dist/')
+            .then(ok=>ok||loadLeafletFrom('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/'));
+    }
     return leafletPromise;
 }
 const tileStyles=[
@@ -171,17 +212,22 @@ function createMap(node,center=initialCoords,zoom=14,which='location'){
     }catch(e){console.warn('Leaflet map error',e);mapFallback(node,which);return null;}
 }
 function initLocationMap(){
+    if(S.page!=='new'||!locationPicker.open)return;
     if(!window.L){
         mapStatus('location','Xarita yuklanmoqda…');
         ensureLeaflet().then(ok=>{
-            if(ok&&S.page==='new')initLocationMap();
-            else if(!ok)mapFallback($('#location-map'),'location');
+            if(S.page!=='new'||!locationPicker.open)return;
+            if(ok)initLocationMap();
+            else mapFallback($('#location-map'),'location');
         });
         return;
     }
     if(!S.map){
         S.map=createMap($('#location-map'),initialCoords,14,'location');
         if(S.map){
+            if($('#lat').value&&$('#lng').value){
+                renderLocationMarker(Number($('#lat').value),Number($('#lng').value));
+            }
             S.map.on('click',e=>{stopGpsTracking();selectMapPoint(e.latlng.lat,e.latlng.lng);});
             loadVerifiedBuildings();
             S.map.on('moveend',()=>scheduleBuildingsOverlay());
@@ -209,6 +255,7 @@ async function loadVerifiedBuildings(){
                 setMarker(lat,lng);
                 selectedPointSequence++;
                 addressInput.value=[b.street,b.name].filter(Boolean).join(', ');
+                reportDraft.save();
                 mapStatus('location',ruAddress()?'✅ Здание выбрано':'✅ Bino bazadan tanlandi');
             });
         }
@@ -220,18 +267,27 @@ function setMarker(lat,lng){
     lat=Number(lat);lng=Number(lng);
     if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){toast('Noto‘g‘ri xarita koordinatasi');return;}
     $('#lat').value=lat.toFixed(6);$('#lng').value=lng.toFixed(6);
-    if(S.map){
-        const loc=[lat,lng];
-        if(S.marker)S.marker.setLatLng(loc);
-        else {
-            S.marker=L.marker(loc,{draggable:true,autoPan:true,icon:L.divIcon({className:'bino-map-marker',html:'<span aria-hidden="true">📍</span>',iconSize:[38,44],iconAnchor:[19,40]})})
-                .addTo(S.map).bindTooltip(ruAddress()?'Перетащите маркер':'Belgini sudrab joyini o‘zgartiring');
-            S.marker.on('dragend',()=>{stopGpsTracking();const pos=S.marker.getLatLng();if(!zarafshanPilotBounds(pos.lat,pos.lng)){S.marker.setLatLng([Number($('#lat').value),Number($('#lng').value)]);mapStatus('location',ruAddress()?'Только Зарафшан':'Faqat Zarafshon hududi');return;} selectMapPoint(pos.lat,pos.lng);});
-        }
-        S.map.setView(loc,Math.max(S.map.getZoom(),16));
+    if(S.map)renderLocationMarker(lat,lng);
+    $('#location-hint').textContent=ruAddress()?'✅ Точка выбрана.':'✅ Nuqta tanlandi.';
+}
+function renderLocationMarker(lat,lng){
+    const loc=[lat,lng];
+    if(S.marker)S.marker.setLatLng(loc);
+    else {
+        S.marker=L.marker(loc,{draggable:true,autoPan:true,icon:L.divIcon({className:'bino-map-marker',html:'<span aria-hidden="true">📍</span>',iconSize:[38,44],iconAnchor:[19,40]})})
+            .addTo(S.map).bindTooltip(ruAddress()?'Перетащите маркер':'Belgini sudrab joyini o‘zgartiring');
+        S.marker.on('dragend',()=>{
+            stopGpsTracking();
+            const pos=S.marker.getLatLng();
+            if(!zarafshanPilotBounds(pos.lat,pos.lng)){
+                S.marker.setLatLng([Number($('#lat').value),Number($('#lng').value)]);
+                mapStatus('location',ruAddress()?'Только Зарафшан':'Faqat Zarafshon hududi');
+                return;
+            }
+            selectMapPoint(pos.lat,pos.lng);
+        });
     }
-    $('#location-hint').textContent=`✅ Tanlangan nuqta: ${lat.toFixed(5)}, ${lng.toFixed(5)}. Kerak bo‘lsa xaritada o‘zgartiring.`;
-    toast('Joylashuv xaritada belgilandi');
+    S.map.setView(loc,Math.max(S.map.getZoom(),16));
 }
 function applyExternalMapSelection(){
     let saved;
@@ -264,7 +320,9 @@ async function selectMapPoint(lat,lng,label=''){
     setMarker(lat,lng);
     $('#building-id').value='';
     const seq=++selectedPointSequence;
-    if(label){addressInput.value=label;return;}
+    if(label)addressInput.value=label;
+    reportDraft.save();
+    if(label)return;
     $('#location-hint').textContent=ruAddress()?'🔎 Определяем адрес выбранного здания…':'🔎 Tanlangan bino manzili aniqlanmoqda…';
     try{
         const r=await fetch(API+'/map/reverse?'+new URLSearchParams({lat,lng}));
@@ -276,7 +334,10 @@ async function selectMapPoint(lat,lng,label=''){
     }catch(_){
         if(seq===selectedPointSequence)addressInput.value=`${lat.toFixed(6)}, ${lng.toFixed(6)} (Zarafshon)`;
     }
-    if(seq===selectedPointSequence)$('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    if(seq===selectedPointSequence){
+        reportDraft.save();
+        $('#location-hint').textContent=ruAddress()?'✅ Адрес добавлен. Вы можете уточнить его вручную.':'✅ Manzil avtomatik to‘ldirildi. Zarur bo‘lsa qo‘lda aniqlashtiring.';
+    }
 }
 function scheduleBuildingsOverlay(){
     clearTimeout(footprintTimer);
@@ -371,19 +432,34 @@ function ruAddress(){return document.documentElement.lang==='ru';}
 
 async function createReport(event){
     event.preventDefault();const form=event.currentTarget;const data=new FormData(form),btn=$('#submit-report');
+    if(btn.disabled)return;
+    if(photoProcessing){
+        $('#form-status').textContent=ruAddress()?'Дождитесь подготовки фото.':'Rasm tayyorlanishini kuting.';
+        return;
+    }
     // Geolocation or building selection allows address to remain empty.
-    if(!data.get('address')&&!data.get('building_id')&&!data.get('lat')){$('#form-status').textContent='Manzilni kiriting yoki xaritada nuqtani tanlang.';return;}
+    if(!String(data.get('address')||'').trim()&&!data.get('building_id')&&!data.get('lat')){
+        $('#form-status').textContent=ruAddress()?'Укажите адрес или выберите точку на карте.':'Manzilni kiriting yoki xaritada nuqtani tanlang.';
+        addressInput.focus();
+        return;
+    }
     for(const k of ['lat','lng','building_id']){if(!data.get(k))data.delete(k);}
-    if(typeof capturedPhoto!=='undefined' && capturedPhoto) data.set('photo',capturedPhoto,capturedPhoto.name);
-    if(!data.get('photo')?.size)data.delete('photo');
+    const submittedDraft=reportDraft.snapshot();
+    const submittedPhoto=capturedPhoto;
+    data.delete('photo');
+    if(submittedPhoto)data.set('photo',submittedPhoto,submittedPhoto.name);
     btn.disabled=true;$('#form-status').textContent='Yuborilmoqda…';
     try{
         const result=await req('/issues',{method:'POST',body:data});
         $('#form-status').textContent='';$('#success-card').classList.remove('hidden');
         $('#success-card').innerHTML=`<h2>✅ Murojaatingiz qabul qilindi!</h2><p>Endi ishning borishini <b>«Mening murojaatlarim»</b> bo‘limida avtomatik kuzatasiz. Raqam kiritish kerak emas.</p><button type="button" class="btn btn-gold" id="show-track">Mening murojaatlarim →</button><details class="recovery-details"><summary>🔑 Boshqa qurilmada kuzatish uchun zaxira kalit</summary><p>Raqam: <strong>${esc(result.issue.code)}</strong></p><p>Maxfiy kuzatuv kaliti: <code>${esc(result.tracking_secret)}</code></p><p>⚠️ Kalitni o‘zingizda saqlang. Uni qayta ko‘rsatib bo‘lmaydi.</p></details>`;
         $('#show-track').addEventListener('click',()=>page('track'));
-        form.reset();if(typeof clearPhoto==='function')clearPhoto();$('#lat').value='';$('#lng').value='';$('#building-id').value='';
-        if(S.marker){S.marker.remove();S.marker=null;}await loadIssues(false);
+        if(submittedPhoto===capturedPhoto && !photoProcessing && reportDraft.clearIfUnchanged(submittedDraft)){
+            form.reset();
+            clearPhoto();
+            clearReportLocation();
+        }
+        await loadIssues(false);
         $('#success-card').scrollIntoView({behavior:'smooth',block:'center'});
     }catch(e){$('#form-status').textContent=e.message;}finally{btn.disabled=false;}
 }
@@ -701,6 +777,14 @@ async function exportCsv(){try{
 
 $$('[data-page]').filter(button=>!button.closest('.topnav')).forEach(button=>button.addEventListener('click',()=>page(button.dataset.page)));
 $('.topnav').addEventListener('click',e=>{const btn=e.target.closest('[data-page]');if(btn)page(btn.dataset.page);});
+window.addEventListener('hashchange',syncCitizenPage);
+window.addEventListener('popstate',syncCitizenPage);
+function syncLocationPicker(){
+    locationPicker.open=!compactCitizenLayout.matches;
+}
+syncLocationPicker();
+compactCitizenLayout.addEventListener('change',syncLocationPicker);
+locationPicker.addEventListener('toggle',initLocationMap);
 $('#login-nav').addEventListener('click',()=>window.location.assign('/xodim'));
 $('#logout-nav').addEventListener('click',logout);
 $('#geo-button').addEventListener('click',()=>{
@@ -744,12 +828,18 @@ $('#geo-button').addEventListener('click',()=>{
         gpsWatchTimeout=setTimeout(()=>{if(!gotFix)msg.textContent=ruAddress()?'GPS не ответил. Выберите адрес вручную.':'GPS javob bermadi. Manzilni qo‘lda yoki xaritadan tanlang.';stopGpsTracking();},35000);
     }catch(err){failure({code:2});}
 });
-$('#map-clear').addEventListener('click',()=>{
+function clearReportLocation(){
     stopGpsTracking();
     selectedPointSequence++;
     if(S.marker){S.marker.remove();S.marker=null;}
     if(accuracyCircle){accuracyCircle.remove();accuracyCircle=null;}
     for(const id of ['lat','lng','building-id'])$('#'+id).value='';
+    $('#gps-accuracy').textContent='';
+    $('#location-hint').textContent='';
+}
+$('#map-clear').addEventListener('click',()=>{
+    clearReportLocation();
+    reportDraft.save();
     $('#gps-accuracy').textContent=ruAddress()?'Точка удалена.':'Xaritadagi belgi tozalandi.';
     $('#location-hint').textContent=ruAddress()?'Укажите новый адрес вручную или на карте.':'Manzilni qo‘lda yozing yoki xaritadan qayta tanlang.';
 });
@@ -772,4 +862,4 @@ $('#add-building-btn').addEventListener('click',()=>$('#add-building-modal').cla
 $('#cancel-building').addEventListener('click',()=>$('#add-building-modal').classList.add('hidden'));
 $('#building-form').addEventListener('submit',addBuilding);
 $('#export-btn').addEventListener('click',exportCsv);
-boot();
+document.addEventListener('DOMContentLoaded',boot,{once:true});

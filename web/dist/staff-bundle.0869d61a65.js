@@ -3244,27 +3244,9 @@ button.addEventListener('click',async()=>{
       }, 30);
     });
   }
-  function initCitizen() {
-    const nav=document.querySelector('.topnav');
-    if (!nav) return;
-    // If an older navigation script fails to switch a page, retry the EXISTING
-    // public page() router. Never fake successful submissions or saved data.
-    nav.addEventListener('click', event => {
-      if (!(event.target instanceof Element)) return;
-      const button=event.target.closest('[data-page]');
-      const name=button?.dataset.page;
-      if (!name || ['login','panel'].includes(name)) return;
-      setTimeout(() => {
-        const target=$('page-'+name);
-        if (target?.classList.contains('hidden') && typeof window.page === 'function') {
-          window.page(name);
-        }
-      }, 40);
-    });
-  }
   if (document.readyState==='loading')
-    document.addEventListener('DOMContentLoaded',()=>{initStaff();initCitizen();},{once:true});
-  else {initStaff();initCitizen();}
+    document.addEventListener('DOMContentLoaded',initStaff,{once:true});
+  else initStaff();
 })();
 
 ;

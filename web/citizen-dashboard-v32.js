@@ -11,9 +11,9 @@
     const code=$('#citizen-v32-code');
     const name=$('#citizen-v32-name');
     const result=$('#citizen-v32-auth-message');
-    let verified=false, refreshing=false;
-    async function call(endpoint, method='GET', data){
-        const opts={method,credentials:'same-origin',headers:{}};
+    let refreshController;
+    async function call(endpoint, method='GET', data, signal){
+        const opts={method,credentials:'same-origin',cache:'no-store',headers:{},signal};
         if(data!==undefined){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}
         const r=await fetch('/api/citizen/'+endpoint,opts);
         const out=await r.json().catch(()=>({}));
@@ -22,7 +22,6 @@
     }
     const message=(value)=>{result.textContent=value;};
     function display(data){
-        verified=true;
         auth.classList.add('hidden');profile.classList.remove('hidden');
         $('#citizen-v32-greeting').textContent=data.full_name ? t('Assalomu alaykum, ','Здравствуйте, ')+data.full_name+'!' : t('Assalomu alaykum!','Здравствуйте!');
         $('#citizen-v32-verified-phone').textContent='✓ '+data.phone;
@@ -32,26 +31,31 @@
         document.getElementById('citizen-v32-claim')?.classList.remove('hidden');
     }
     function showLogin(){
-        verified=false;
         auth.classList.remove('hidden');profile.classList.add('hidden');
         document.getElementById('citizen-v32-claim')?.classList.add('hidden');
     }
     async function refresh(){
-        if(refreshing)return;
-        refreshing=true;
+        refreshController?.abort();
+        const controller=new AbortController();
+        const {signal}=controller;
+        refreshController=controller;
         try{
-            const status=await call('phone/status');
-            if(!status?.verified || !status?.cabinet){
+            const status=await call('phone/status','GET',undefined,signal);
+            if(signal.aborted)return;
+            if(!status.verified || !status.cabinet){
                 showLogin();
                 message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
                 return;
             }
-            const dashboard=await call('dashboard');
-            display(dashboard);
+            const dashboard=await call('dashboard','GET',undefined,signal);
+            if(!signal.aborted)display(dashboard);
         }catch(e){
+            if(signal.aborted)return;
             showLogin();
             if(e.message)message(t('Telegram botdan kirish kodini oling.','Получите код входа в Telegram-боте.'));
-        }finally{refreshing=false;}
+        }finally{
+            if(refreshController===controller)refreshController=undefined;
+        }
     }
     function change(){
         window.dispatchEvent(new Event('bino:citizen-changed'));
@@ -69,7 +73,7 @@
         const btn=$('#citizen-v32-verify');btn.disabled=true;
         try{
             await call('phone/confirm','POST',{code:entered,full_name:name.value.trim()});
-            code.value='';await refresh();change();
+            code.value='';change();
         }catch(e){message(e.message);}finally{btn.disabled=false;}
     });
     $('#citizen-v32-logout').addEventListener('click',async()=>{
@@ -90,7 +94,7 @@
         const form=e.target;const fd=new FormData(form);const btn=form.querySelector('button');btn.disabled=true;
         try{await call('claim','POST',{code:String(fd.get('code')||''),key:String(fd.get('key')||'')});
             out.textContent=t('✅ Eski murojaat akkauntingizga qo‘shildi','✅ Старое обращение привязано к аккаунту');
-            form.reset();await refresh();change();}
+            form.reset();change();}
         catch(error){out.textContent=error.message;}finally{btn.disabled=false;}
     });
     // Refresh on navigation/tab focus and after Telegram verification on report form.

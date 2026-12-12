@@ -3,7 +3,7 @@
 <html data-theme="dark" lang="uz" style="color-scheme:dark">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#0a1223" name="theme-color"/>
 <link href="/static/manifest.webmanifest" rel="manifest"/>
 <link href="/static/icons/icon-192.png" rel="icon" type="image/png"/>
@@ -11,11 +11,9 @@
 <meta content="dark" name="color-scheme"/>
 <title>BINO SIGNAL — Zarafshon</title>
 <meta content="Zarafshon shahridagi muammolarni xabar qiling va ularning yechimini kuzating." name="description"/>
-<link crossorigin="" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" rel="stylesheet"/>
-<link rel="stylesheet" href="/static/dist/citizen-bundle.959386ae81.css">
+<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.42b693746c.css">
 
-<script crossorigin="" defer="" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="/static/dist/citizen-bundle.73fb7d7128.js"></script>
+<script defer src="/static/dist/citizen-bundle.61f8e6cc43.js"></script>
 
 </head>
 <body class="pg101 lg104 bs90-public bs93-gold-public bs94-public">
@@ -23,11 +21,11 @@
 <header class="top">
 <a aria-label="BINO SIGNAL bosh sahifa" class="brand" href="#home"><span class="symbol">B<span class="spark">✦</span></span><span><strong>BINO <em>SIGNAL</em></strong><small>ZARAFSHON · RAQAMLI XIZMAT</small></span></a>
 <nav aria-label="Asosiy menyu" class="topnav">
-<button class="navbtn selected" data-page="home" type="button">🏠 Bosh sahifa</button>
-<button class="navbtn" data-page="issues" type="button">📋 Murojaatlar</button>
-<button class="navbtn" data-page="new" type="button">＋ Muammo yuborish</button>
-<button class="navbtn" data-page="track" type="button">👤 Kabinetim <span aria-label="Yangi xabarlar soni" class="v39-nav-badge hidden" id="citizen-v39-nav-badge">0</span></button>
-<button class="navbtn" data-page="employees" type="button">👷 Xodimlar</button>
+<button aria-current="page" class="navbtn selected" data-page="home" type="button"><span class="nav-full-label">🏠 Bosh sahifa</span><span class="nav-short-label"><span aria-hidden="true">🏠</span><span data-ru="Главная" data-uz="Asosiy">Asosiy</span></span></button>
+<button class="navbtn" data-page="issues" type="button"><span class="nav-full-label">📋 Murojaatlar</span><span class="nav-short-label"><span aria-hidden="true">📋</span><span data-ru="Заявки" data-uz="Ro‘yxat">Ro‘yxat</span></span></button>
+<button class="navbtn" data-page="new" type="button"><span class="nav-full-label">＋ Muammo yuborish</span><span class="nav-short-label"><span aria-hidden="true">＋</span><span data-ru="Подать" data-uz="Yuborish">Yuborish</span></span></button>
+<button class="navbtn" data-page="track" type="button"><span class="nav-full-label">👤 Kabinetim</span><span class="nav-short-label"><span aria-hidden="true">👤</span><span data-ru="Кабинет" data-uz="Kabinet">Kabinet</span></span><span aria-label="Yangi xabarlar soni" class="v39-nav-badge hidden" id="citizen-v39-nav-badge">0</span></button>
+<button class="navbtn" data-page="employees" type="button"><span class="nav-full-label">👷 Xodimlar</span><span class="nav-short-label"><span aria-hidden="true">👷</span><span data-ru="Команда" data-uz="Xodimlar">Xodimlar</span></span></button>
 </nav>
 <div class="account">
 <div class="lang-picker" data-picker="resident" id="lang-picker">
@@ -81,6 +79,11 @@
 <span data-ru="③ Укажите телефон и подробности" data-uz="③ Telefonni va kerakli ma’lumotni kiriting">③ Telefonni va kerakli ma’lumotni kiriting</span>
 <small data-ru="Выбирать точку на карте необязательно — достаточно адреса." data-uz="Xaritadan joy tanlash shart emas. Manzilni yozish kifoya.">Xaritadan joy tanlash shart emas. Manzilni yozish kifoya.</small>
 </div>
+<div class="report-draft-tools">
+<p class="helper" data-ru="Черновик хранится в этом браузере. Номер телефона, код и фото не сохраняются." data-uz="Qoralama shu brauzerda saqlanadi. Telefon raqami, kod va rasm saqlanmaydi.">Qoralama shu brauzerda saqlanadi. Telefon raqami, kod va rasm saqlanmaydi.</p>
+<button class="btn btn-light hidden" id="report-draft-discard" type="button"><span data-ru="Удалить черновик" data-uz="Qoralamani o‘chirish">Qoralamani o‘chirish</span></button>
+<p class="helper" id="report-draft-status" role="status"></p>
+</div>
 <form class="two-col" enctype="multipart/form-data" id="report-form">
 <div class="form-card">
 <h2><span class="stepno">1</span> Muammoni tasvirlang</h2>
@@ -94,10 +97,15 @@
 <div class="address-entry"><span aria-hidden="true">✎</span><input aria-describedby="address-help" autocomplete="off" id="report-address" maxlength="260" name="address" placeholder="Masalan: 13-mikrorayon, 7-uy, do‘kon yonida"/></div>
 </div>
 <p class="helper" id="address-help">✍️ Manzilni Zarafshon aholisi ishlatadigan nom bilan erkin yozing. Tayyor manzillar ro‘yxati chiqmaydi.</p>
-<div class="location-tools"><button class="btn btn-light" id="geo-button" type="button">📍 Joylashuvimni aniqlash</button><button class="btn btn-light" id="map-clear" type="button">✕ Belgini tozalash</button><span aria-live="polite" class="subtle" id="gps-accuracy">Yoki xaritadan bino ustiga bosing.</span></div>
+<div class="location-tools"><button class="btn btn-light" id="geo-button" type="button">📍 Joylashuvimni aniqlash</button><button class="btn btn-light" id="map-clear" type="button">✕ Belgini tozalash</button></div>
+<p aria-live="polite" class="helper" id="gps-accuracy"></p>
+<details id="report-map-picker">
+<summary><span data-ru="🗺️ Выбрать на карте" data-uz="🗺️ Xaritadan tanlash">🗺️ Xaritadan tanlash</span></summary>
 <div class="map-toolbar"><span>🗺️ Zarafshon, Navoiy viloyati</span><div class="map-controls"><button class="map-center btn btn-light" data-target="location" type="button">⌖ Zarafshon markazi</button><button class="map-retry btn btn-light" data-target="location" title="Xaritani qayta yuklash" type="button">↻</button></div></div>
 <div aria-label="Murojaat manzilini xaritada tanlash" class="map" id="location-map" role="application">Xarita yuklanmoqda…</div><div aria-live="polite" class="map-feedback" id="map-feedback-location" role="status"></div>
-<p class="helper" id="location-hint">🏢 Binoni tanlash uchun xaritani yaqinlashtiring (17+), oltin rangdagi bino ustiga bosing. Yoki xaritaning istalgan nuqtasini tanlang — manzil avtomatik to‘ldiriladi. GPS uchun HTTPS va ruxsat kerak.</p>
+<p class="helper" data-ru="Нажмите на нужную точку или увеличьте карту, чтобы выбрать здание." data-uz="Kerakli nuqtani bosing. Binoni tanlash uchun xaritani yaqinlashtiring.">Kerakli nuqtani bosing. Binoni tanlash uchun xaritani yaqinlashtiring.</p>
+</details>
+<p aria-live="polite" class="helper" id="location-hint"></p>
 <input id="lat" name="lat" type="hidden"/><input id="lng" name="lng" type="hidden"/><input id="building-id" name="building_id" type="hidden"/>
 </div>
 <div>
@@ -141,12 +149,13 @@
 </p>
 
 </section>
-<div class="photo-field"><div class="photo-label">Muammo rasmi <span class="optional">(ixtiyoriy, 6 MB gacha)</span></div>
-<div class="camera-tools"><button class="btn btn-light" id="open-camera" type="button">📷 Sayt ichida rasmga olish</button><button class="btn btn-light" id="open-file" type="button">📁 Fayl tanlash</button></div>
+<div class="photo-field"><div class="photo-label">Muammo rasmi <span class="optional" data-ru="(необязательно, фото сжимается перед отправкой)" data-uz="(ixtiyoriy, yuborishdan oldin siqiladi)">(ixtiyoriy, yuborishdan oldin siqiladi)</span></div>
+<div class="camera-tools"><button class="btn btn-light" id="open-camera" type="button"><span data-ru="📷 Сделать фото" data-uz="📷 Rasmga olish">📷 Rasmga olish</span></button><button class="btn btn-light" id="open-file" type="button">📁 Fayl tanlash</button></div>
 <input accept="image/*" aria-label="Rasm faylini tanlash" class="visually-hidden-input" id="photo-file" name="photo" type="file"/>
 <input accept="image/*" aria-label="Telefon kamerasidan rasm olish" capture="environment" class="visually-hidden-input" id="native-camera" type="file"/>
 <div class="camera-shell hidden" id="camera-shell"><video aria-label="Kamera ko‘rinishi" autoplay="" id="camera-video" muted="" playsinline=""></video><div class="camera-actions"><button class="btn btn-gold" id="capture-photo" type="button">📸 Suratga olish</button><button class="btn btn-light" id="close-camera" type="button">Bekor qilish</button></div></div>
 <div class="photo-preview hidden" id="photo-preview"><img alt="Tanlangan muammo fotosurati" id="preview-img"/><div><span id="photo-info"></span><button class="btn btn-light" id="remove-photo" type="button">✕ Rasmni olib tashlash</button></div></div>
+<p class="helper" id="photo-status" role="status"></p>
 <p class="helper" id="camera-help">Kamera uchun HTTPS yoki localhost va ruxsat talab qilinadi. Ishlamasa, telefon kamerasini yoki faylni tanlang.</p></div>
 <div class="privacy-note">🔒 Telefon raqamingiz faqat vakolatli xodimlarga ko‘rinadi. Yuklangan rasm ochiq murojaatlar ro‘yxatida ko‘rinishi mumkin, unda shaxsiy ma’lumot bo‘lmasin.</div>
 <button class="btn btn-gold btn-wide" id="submit-report" type="submit">Murojaat yuborish →</button><p aria-live="polite" class="message" id="form-status"></p>
@@ -177,7 +186,7 @@
 <div class="citizen-v32-form">
 <a class="btn btn-gold" data-bino-login-bot="" href="https://t.me/BinoSignalZarafshonBot" rel="noopener noreferrer" target="_blank">🤖 Telegram botni ochish ↗</a>
 <label>Ism va familiya (birinchi kirishda) <input autocomplete="name" id="citizen-v32-name" maxlength="100" placeholder="Masalan: Ali Valiyev" type="text"/></label>
-<label>Botdagi 5 belgili kirish kodi <input autocomplete="one-time-code" id="citizen-v32-code" inputmode="text" maxlength="5" placeholder="K9M4P" type="text"/></label>
+<label>Botdagi 5 belgili kirish kodi <input autocomplete="one-time-code" autocapitalize="characters" id="citizen-v32-code" inputmode="text" maxlength="5" placeholder="K9M4P" spellcheck="false" type="text"/></label>
 <button class="btn btn-light" id="citizen-v32-verify" type="button">✓ Kirish</button>
 </div>
 <p class="helper" id="citizen-v32-auth-message" role="status">Bot orqali raqamingizni ulashing yoki «Kirish kodini olish» tugmasini bosing. Kod 10 daqiqa amal qiladi.</p>

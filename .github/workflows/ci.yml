@@ -41,11 +41,23 @@ jobs:
       - name: Check source files for exposed credentials
         run: python scripts/check_source_secrets.py
 
-      - name: Run isolated security regression tests
+      - name: Run isolated regression tests
         run: python -m pytest -q tests
 
-      - name: Verify citizen, staff and ads page assets
+      - name: Verify reproducible frontend bundles
+        run: |
+          python scripts/build_frontend_v154.py
+          git diff --exit-code -- web/dist web/index.html web/staff.html web/sw.js
+
+      - name: Verify frontend page assets
         run: python scripts/check_frontend_assets_v143.py
+
+      - name: Run internal staff smoke tests
+        run: |
+          python -m scripts.smoke_internal_ops_v134
+          python -m scripts.smoke_internal_teams_v135
+          python -m scripts.smoke_internal_dispatch_v136
+          python -m scripts.smoke_internal_moderation_v137
 
       - name: Check HTML pages against strict CSP
         run: python scripts/check_csp_html_v152.py

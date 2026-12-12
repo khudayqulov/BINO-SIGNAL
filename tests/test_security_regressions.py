@@ -10,7 +10,7 @@ import os
 import re
 import secrets
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -240,6 +240,117 @@ def test_citizen_code_claim_uses_atomic_delete():
     source = inspect.getsource(m.confirm_citizen_phone)
     assert 'delete(CitizenPhoneCode)' in source
     assert '.returning(CitizenPhoneCode.telegram_id)' in source
+
+
+@pytest.mark.parametrize('channel', ['telegram', 'sms'])
+def test_invalid_name_leaves_citizen_code_available(client, monkeypatch, channel):
+    phone = '+9989' + str(10000000 + secrets.randbelow(89999999))
+    now = datetime.now(UTC)
+    with m.SessionLocal() as db:
+        if channel == 'telegram':
+            code = secrets.token_hex(6).upper()
+            uid = 1500000000 + secrets.randbelow(20000000)
+            db.add(m.CitizenPhone(telegram_id=uid, chat_id=uid, phone=phone))
+            db.add(m.CitizenPhoneCode(
+                code_hash=hashlib.sha256(code.encode()).hexdigest(),
+                telegram_id=uid, expires_at=now + timedelta(minutes=5),
+            ))
+            path = '/api/citizen/phone/confirm'
+            payload = {'code': code}
+        else:
+            monkeypatch.setenv('SMS_PROVIDER', 'console')
+            code = '123456'
+            db.add(m.SmsChallenge(
+                phone=phone, code_hash=m.sms_digest(phone, code),
+                sent_at=now, expires_at=now + timedelta(minutes=5),
+            ))
+            path = '/api/citizen/sms/confirm'
+            payload = {'phone': phone, 'code': code}
+        db.commit()
+
+    with TestClient(client.app) as citizen_client:
+        invalid = citizen_client.post(path, json={**payload, 'full_name': '<>'})
+        assert invalid.status_code == 422
+        assert 'set-cookie' not in invalid.headers
+        with m.SessionLocal() as db:
+            assert db.scalar(select(m.SmsCitizen).where(m.SmsCitizen.phone == phone)) is None
+
+        valid = citizen_client.post(path, json={**payload, 'full_name': '  Ali   Valiyev  '})
+        assert valid.status_code == 200
+        dashboard = citizen_client.get('/api/citizen/dashboard')
+        assert dashboard.status_code == 200
+        assert dashboard.json()['full_name'] == 'Ali Valiyev'
+
+
+@pytest.mark.parametrize('override', [
+    {'title': '     '},
+    {'description': '          '},
+    {'building_id': '0'},
+])
+def test_report_rejects_invalid_normalized_fields(client, monkeypatch, override):
+    monkeypatch.setenv('REQUIRE_VERIFIED_PHONE', '0')
+    response = client.post('/api/issues', data={
+        'title': 'Broken street light',
+        'description': 'A light needs repair',
+        'category': 'lights',
+        'address': 'Test street',
+        'phone': '+998901234567',
+        **override,
+    })
+    assert response.status_code == 422
+
+
+def test_worker_plan_date_is_visible_only_to_report_owner_or_key_holder(client, tokens, monkeypatch):
+    owner_token = secrets.token_urlsafe(42)
+    key = secrets.token_urlsafe(24)
+    code = 'BINO-' + secrets.token_hex(5).upper()
+    planned = (m.tashkent_today() + timedelta(days=3)).isoformat()
+    with m.SessionLocal() as db:
+        assignee = db.scalar(select(m.Staff).where(m.Staff.username == 'security-test-worker'))
+        owner = m.SmsCitizen(phone='+9989' + str(10000000 + secrets.randbelow(89999999)))
+        db.add(owner)
+        db.flush()
+        db.add(m.SmsCitizenSession(
+            token_hash=hashlib.sha256(owner_token.encode()).hexdigest(), citizen_id=owner.id,
+            expires_at=datetime.now(UTC) + timedelta(days=1),
+        ))
+        report = m.Issue(
+            code=code, title='Synthetic repair', description='Private test description',
+            category='lights', address='Test street', phone=owner.phone, identity=f'sms:{owner.id}',
+            tracking_secret_hash=hashlib.sha256(key.encode()).hexdigest(), status='IN_PROGRESS',
+            moderation_status='PUBLISHED', assigned_to=assignee.id,
+        )
+        db.add(report)
+        db.flush()
+        issue_id = report.id
+        db.commit()
+
+    path = f'/api/staff/worker-pro/issues/{issue_id}/plan'
+    response = client.put(path, headers=tokens['worker'], json={'planned_on': planned})
+    assert response.status_code == 200, response.text
+    assert response.json()['planned_on'] == planned
+
+    with TestClient(client.app, cookies={'bino_sms_session': owner_token}) as owner_client:
+        assert owner_client.get('/api/my/issues').json()[0]['planned_on'] == planned
+        assert client.post('/api/track', json={'code': code, 'key': key}).json()['planned_on'] == planned
+        assert client.post('/api/track', json={'code': code, 'key': 'wrong-key-for-test'}).status_code == 404
+        assert all(row['id'] != issue_id for row in client.get('/api/my/issues').json())
+
+        monkeypatch.setattr(m, 'public_issue_publication_enabled', lambda: True)
+        public = client.get(f'/api/issues/{issue_id}')
+        assert public.status_code == 200
+        assert 'planned_on' not in public.json()
+
+        cleared = client.put(path, headers=tokens['worker'], json={'planned_on': None})
+        assert cleared.status_code == 200
+        assert owner_client.get('/api/my/issues').json()[0]['planned_on'] is None
+        assert client.post('/api/track', json={'code': code, 'key': key}).json()['planned_on'] is None
+
+    with m.SessionLocal() as db:
+        report = db.get(m.Issue, issue_id)
+        report.moderation_status = 'PENDING'
+        report.status = 'RESOLVED'
+        db.commit()
 
 
 def test_expired_citizen_code_rejected_without_login(client):

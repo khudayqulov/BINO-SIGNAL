@@ -1,177 +1,102 @@
+"""Build the citizen and staff bundles from the ordered source manifest."""
+
 import hashlib
+import json
 import re
 from pathlib import Path
 
-WEB_DIR = Path("web")
+SCRIPT_DIR = Path(__file__).resolve().parent
+WEB_DIR = SCRIPT_DIR.parent / "web"
 DIST_DIR = WEB_DIR / "dist"
-DIST_DIR.mkdir(exist_ok=True)
-
-LINK_RE = re.compile(r"<link\b[^>]*?>", re.IGNORECASE | re.DOTALL)
-SCRIPT_RE = re.compile(r"<script\b[^>]*?>\s*</script>", re.IGNORECASE | re.DOTALL)
-CSS_URL_RE = re.compile(r"""url\(\s*(['"]?)(?!/|https?:|data:|#|\.\./|%23)([^'")]+)\1\s*\)""", re.IGNORECASE)
-HEADER_RE = re.compile(r"^/\* === (.+?) === \*/$", re.MULTILINE)
-
-
-def _extract_attr(tag: str, attr: str) -> str | None:
-    m = re.search(rf"""\b{attr}\s*=\s*(['"])(.*?)\1""", tag, re.IGNORECASE | re.DOTALL)
-    return m.group(2) if m else None
+MANIFEST = SCRIPT_DIR / "frontend_bundles.json"
+PAGES = {"citizen": "index.html", "staff": "staff.html"}
+EXTENSIONS = ("css", "js")
+CSS_URL_RE = re.compile(
+    r"""url\(\s*(['"]?)(?!/|https?:|data:|#|\.\./|%23)([^'")]+)\1\s*\)""",
+    re.IGNORECASE,
+)
+CACHE_RE = re.compile(r"bino-public-static-v(\d+)")
 
 
-def _read_css(rel_path: str) -> str:
-    fpath = WEB_DIR / rel_path
-    text = fpath.read_text(encoding="utf-8")
-    text = re.sub(r'@charset\s+["\'][^"\']+["\']\s*;', "", text, flags=re.IGNORECASE)
+def read_source(rel_path: str, ext: str) -> str:
+    source = (WEB_DIR / rel_path).read_text(encoding="utf-8")
+    header = f"/* === {rel_path} === */\n"
+    if ext == "js":
+        return f";\n{header}{source}"
+
+    source = re.sub(r"""@charset\s+["'][^"']+["']\s*;""", "", source, flags=re.IGNORECASE)
     if "/" not in rel_path:
-        text = CSS_URL_RE.sub(r"url(\1../\2\1)", text)
-    return f"/* === {rel_path} === */\n{text}"
+        source = CSS_URL_RE.sub(r"url(\1../\2\1)", source)
+    return header + source
 
 
-def _read_js(rel_path: str) -> str:
-    fpath = WEB_DIR / rel_path
-    text = fpath.read_text(encoding="utf-8")
-    return f";\n/* === {rel_path} === */\n{text}"
+def bundle_pattern(prefix: str, ext: str) -> str:
+    return rf"{prefix}-bundle\.[0-9a-f]+\.{ext}"
 
 
-def _files_from_existing_bundle(prefix: str, ext: str) -> list[str]:
-    candidates = sorted(DIST_DIR.glob(f"{prefix}-bundle.*.{ext}"))
-    if not candidates:
-        return []
-    text = candidates[0].read_text(encoding="utf-8")
-    return [f for f in HEADER_RE.findall(text) if (WEB_DIR / f).is_file()]
-
-
-def bundle_page(page_name: str, prefix: str, existing_css: list[str], existing_js: list[str]) -> tuple[str, str, int, int]:
-    bak_path = WEB_DIR / f"{page_name}.bak"
-    out_path = WEB_DIR / page_name
-    from_bak = bak_path.exists()
-    html = (bak_path if from_bak else out_path).read_text(encoding="utf-8")
-
-    css_files: list[str] = []
-    if from_bak:
-        for m in LINK_RE.finditer(html):
-            tag = m.group(0)
-            rel = (_extract_attr(tag, "rel") or "").lower()
-            href = _extract_attr(tag, "href") or ""
-            if "stylesheet" in rel and href.startswith("/static/"):
-                clean = href.removeprefix("/static/").split("?", 1)[0]
-                if (WEB_DIR / clean).is_file():
-                    css_files.append(clean)
-        css_files.append("ui-upgrade-v154.css")
-    else:
-        css_files = existing_css
-
-    js_files: list[str] = []
-    if from_bak:
-        for m in SCRIPT_RE.finditer(html):
-            tag = m.group(0)
-            src = _extract_attr(tag, "src") or ""
-            if src.startswith("/static/"):
-                clean = src.removeprefix("/static/").split("?", 1)[0]
-                if (WEB_DIR / clean).is_file():
-                    js_files.append(clean)
-        js_files.append("ui-upgrade-v154.js")
-    else:
-        js_files = existing_js
-
-    css_content = "\n".join(_read_css(f) for f in css_files)
-    css_hash = hashlib.sha256(css_content.encode("utf-8")).hexdigest()[:10]
-    css_bundle = f"{prefix}-bundle.{css_hash}.css"
-    (DIST_DIR / css_bundle).write_text(css_content, encoding="utf-8")
-
-    js_content = "\n".join(_read_js(f) for f in js_files)
-    js_hash = hashlib.sha256(js_content.encode("utf-8")).hexdigest()[:10]
-    js_bundle = f"{prefix}-bundle.{js_hash}.js"
-    (DIST_DIR / js_bundle).write_text(js_content, encoding="utf-8")
-
-    if from_bak:
-        css_set = set(css_files)
-        css_inserted = False
-
-        def replace_css(match: re.Match) -> str:
-            nonlocal css_inserted
-            tag = match.group(0)
-            rel = (_extract_attr(tag, "rel") or "").lower()
-            href = _extract_attr(tag, "href") or ""
-            if "stylesheet" in rel and href.startswith("/static/"):
-                clean = href.removeprefix("/static/").split("?", 1)[0]
-                if clean in css_set:
-                    if not css_inserted:
-                        css_inserted = True
-                        return f'<link rel="stylesheet" href="/static/dist/{css_bundle}">'
-                    return ""
-            return tag
-
-        js_set = set(js_files)
-        js_inserted = False
-
-        def replace_js(match: re.Match) -> str:
-            nonlocal js_inserted
-            tag = match.group(0)
-            src = _extract_attr(tag, "src") or ""
-            if src.startswith("/static/"):
-                clean = src.removeprefix("/static/").split("?", 1)[0]
-                if clean in js_set:
-                    if not js_inserted:
-                        js_inserted = True
-                        return f'<script defer src="/static/dist/{js_bundle}"></script>'
-                    return ""
-            return tag
-
-        html = LINK_RE.sub(replace_css, html)
-        html = SCRIPT_RE.sub(replace_js, html)
-    else:
-        html = re.sub(
-            rf"/static/dist/{re.escape(prefix)}-bundle\.[0-9a-f]+\.css",
-            f"/static/dist/{css_bundle}",
-            html,
+def update_references(path: Path, bundles: dict[tuple[str, str], str]) -> str:
+    original = path.read_text(encoding="utf-8")
+    updated = original
+    for (prefix, ext), filename in bundles.items():
+        updated, count = re.subn(
+            rf"/static/dist/{bundle_pattern(prefix, ext)}",
+            f"/static/dist/{filename}",
+            updated,
         )
-        html = re.sub(
-            rf"/static/dist/{re.escape(prefix)}-bundle\.[0-9a-f]+\.js",
-            f"/static/dist/{js_bundle}",
-            html,
+        if count != 1:
+            raise ValueError(f"{path.name} must reference exactly one {prefix} {ext} bundle")
+
+    if path.name == "sw.js" and updated != original:
+        updated, count = CACHE_RE.subn(
+            lambda match: f"bino-public-static-v{int(match[1]) + 1}", updated, count=1,
         )
+        if count != 1:
+            raise ValueError("sw.js must declare a versioned static cache")
+    return updated
 
-    out_path.write_text(html, encoding="utf-8")
-    return css_bundle, js_bundle, len(css_files), len(js_files)
+
+def write_if_changed(path: Path, content: str) -> None:
+    if not path.exists() or path.read_text(encoding="utf-8") != content:
+        path.write_text(content, encoding="utf-8", newline="\n")
 
 
-def build_all():
-    manifests = {
-        "citizen": (_files_from_existing_bundle("citizen", "css"), _files_from_existing_bundle("citizen", "js")),
-        "staff": (_files_from_existing_bundle("staff", "css"), _files_from_existing_bundle("staff", "js")),
-    }
+def build_all() -> None:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    bundles: dict[tuple[str, str], str] = {}
+    contents: dict[str, str] = {}
+    updates: dict[Path, str] = {}
 
-    for old in DIST_DIR.glob("*"):
-        if old.is_file():
-            old.unlink()
+    for prefix, page in PAGES.items():
+        page_bundles = {}
+        for ext in EXTENSIONS:
+            sources = manifest[prefix][ext]
+            if not sources:
+                raise ValueError(f"No {ext} sources for {prefix}")
+            content = "\n".join(read_source(path, ext) for path in sources)
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()[:10]
+            filename = f"{prefix}-bundle.{digest}.{ext}"
+            contents[filename] = content
+            page_bundles[prefix, ext] = filename
+        bundles.update(page_bundles)
+        page_path = WEB_DIR / page
+        updates[page_path] = update_references(page_path, page_bundles)
 
-    c_css, c_js, c_css_n, c_js_n = bundle_page("index.html", "citizen", *manifests["citizen"])
-    s_css, s_js, s_css_n, s_js_n = bundle_page("staff.html", "staff", *manifests["staff"])
+    sw_path = WEB_DIR / "sw.js"
+    updates[sw_path] = update_references(sw_path, bundles)
 
-    sw_bak = WEB_DIR / "sw.js.bak"
-    sw_out = WEB_DIR / "sw.js"
-    if sw_bak.exists():
-        sw = sw_bak.read_text(encoding="utf-8")
-        extra_assets = f"'/static/dist/{c_css}','/static/dist/{c_js}','/static/dist/{s_css}','/static/dist/{s_js}'"
-        sw = sw.replace("'/static/offline-worker-v62.css'", f"'/static/offline-worker-v62.css',{extra_assets}")
-        sw_out.write_text(sw, encoding="utf-8")
-    elif sw_out.exists():
-        old_sw = sw_out.read_text(encoding="utf-8")
-        sw = re.sub(r"/static/dist/citizen-bundle\.[0-9a-f]+\.css", f"/static/dist/{c_css}", old_sw)
-        sw = re.sub(r"/static/dist/citizen-bundle\.[0-9a-f]+\.js", f"/static/dist/{c_js}", sw)
-        sw = re.sub(r"/static/dist/staff-bundle\.[0-9a-f]+\.css", f"/static/dist/{s_css}", sw)
-        sw = re.sub(r"/static/dist/staff-bundle\.[0-9a-f]+\.js", f"/static/dist/{s_js}", sw)
-        if sw != old_sw:
-            sw = re.sub(
-                r"bino-public-static-v(\d+)",
-                lambda m: f"bino-public-static-v{int(m.group(1)) + 1}",
-                sw,
-                count=1,
-            )
-            sw_out.write_text(sw, encoding="utf-8")
+    # Validate all sources and references before publishing any files.
+    DIST_DIR.mkdir(exist_ok=True)
+    for filename, content in contents.items():
+        write_if_changed(DIST_DIR / filename, content)
+    for path, content in updates.items():
+        write_if_changed(path, content)
 
-    print(f"index.html: {c_css_n} ta CSS -> {c_css}, {c_js_n} ta JS -> {c_js}")
-    print(f"staff.html: {s_css_n} ta CSS -> {s_css}, {s_js_n} ta JS -> {s_js}")
+    for (prefix, ext), filename in bundles.items():
+        pattern = bundle_pattern(prefix, ext)
+        for old in DIST_DIR.glob(f"{prefix}-bundle.*.{ext}"):
+            if old.name != filename and old.is_file() and re.fullmatch(pattern, old.name):
+                old.unlink()
+        print(f"{prefix}: {len(manifest[prefix][ext])} {ext.upper()} sources -> {filename}")
 
 
 if __name__ == "__main__":
