@@ -52,6 +52,13 @@ jobs:
       - name: Verify frontend page assets
         run: python scripts/check_frontend_assets_v143.py
 
+      - name: Run internal staff smoke tests
+        run: |
+          python -m scripts.smoke_internal_ops_v134
+          python -m scripts.smoke_internal_teams_v135
+          python -m scripts.smoke_internal_dispatch_v136
+          python -m scripts.smoke_internal_moderation_v137
+
       - name: Check HTML pages against strict CSP
         run: python scripts/check_csp_html_v152.py
 

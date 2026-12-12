@@ -17,8 +17,10 @@ os.environ['WORKER_PASSWORD'] = 'SyntheticWorkerPass_v135_wxyz'
 os.environ.pop('SENTRY_DSN', None)
 
 from fastapi.testclient import TestClient
-from sqlalchemy import select, inspect
+from sqlalchemy import inspect, select
+
 from app import main as m
+from scripts.check_frontend_assets_v143 import staff_page_loads_script
 
 with TestClient(m.app) as client:
     def login(username, password):
@@ -111,5 +113,5 @@ with TestClient(m.app) as client:
     assert client.get('/staff/teams').status_code == 200
     html = (m.WEB / 'internal-teams-v135.html').read_text('utf-8')
     assert 'internal-teams-v135.js' in html
-    assert 'internal-teams-link-v135.js' in (m.WEB / 'staff.html').read_text('utf-8')
+    assert staff_page_loads_script(m.WEB, 'internal-teams-link-v135.js')
     print('TEAMS V135 SMOKE: PASS (RBAC, work readiness approvals, audit, brigade diagnostics, UI)')
