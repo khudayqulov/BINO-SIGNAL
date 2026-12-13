@@ -8,7 +8,7 @@
 <link href="/static/manifest.webmanifest" rel="manifest"/>
 <link href="/static/icons/icon-192.png" rel="icon" type="image/png"/>
 <title>BINO SIGNAL · Xodimlar portali</title>
-<link rel="stylesheet" href="/static/dist/staff-bundle.efe214d76f.css">
+<link rel="stylesheet" href="/static/dist/staff-bundle.bec45b80ba.css">
 <script defer src="/static/dist/staff-bundle.0869d61a65.js"></script>
 
 <!-- Old static asset version (no longer loaded): /static/staff.js?v=28 -->
@@ -294,7 +294,7 @@
 <label><span data-t="directory_name">Ism va familiya *</span><input autocomplete="name" id="directory-display-name" maxlength="100" minlength="2" name="display_name" placeholder="Masalan: Alisher Qodirov" required="" type="text"/></label>
 <label><span data-t="directory_photo">Profil fotosurati (ixtiyoriy)</span><input accept="image/*" id="directory-photo" name="photo" type="file"><small data-t="directory_photo_max">JPG/PNG/WebP · 6 MB gacha</small><small aria-live="polite" id="directory-photo-state"></small></input></label>
 <label><span data-t="directory_position">Lavozim *</span><input maxlength="90" name="position" placeholder="Masalan: Elektr tarmoqlari ustasi" required=""/></label>
-<label><span data-t="directory_org">Tashkilot yoki xizmat bo‘limi *</span><input maxlength="120" name="organization" placeholder="Masalan: Elektr ta’minoti xizmati" required=""/></label>
+<label><span data-t="directory_org">Tashkilot yoki xizmat bo‘limi *</span><input autocomplete="organization" maxlength="120" name="organization" placeholder="Masalan: Elektr ta’minoti xizmati" required=""/></label>
 <label><span data-t="directory_spec">Faoliyat yo‘nalishi *</span><input maxlength="160" name="specialization" placeholder="Masalan: Elektr nosozliklarini bartaraf etish" required=""/></label>
 <label><span data-t="directory_phone">Aholiga ko‘rinadigan xizmat telefoni (ixtiyoriy)</span><input autocomplete="off" id="directory-public-phone" inputmode="tel" maxlength="25" name="public_phone" placeholder="+998 90 123 45 67" type="tel"><small data-t="directory_phone_help">Faqat ommaga e’lon qilishga ruxsat etilgan ish raqamini kiriting.</small></input></label>
 <label class="directory-consent"><input id="directory-show-phone" name="show_public_phone" type="checkbox"/><span data-t="directory_phone_consent">Bu ish telefonini barcha fuqarolarga ko‘rsatishga roziman</span></label>
@@ -439,7 +439,7 @@
 <summary id="brigade-editor-title">＋ Yangi brigada yaratish</summary>
 <form id="brigade-form">
 <div class="brigade-grid">
-<label><span id="brigade-name-label">Brigada nomi</span><input id="brigade-name" maxlength="110" minlength="3" name="name" placeholder="Masalan: Elektr ta'mirlash brigadasi" required=""/></label>
+<label><span id="brigade-name-label">Brigada nomi</span><input autocomplete="off" id="brigade-name" maxlength="110" minlength="3" name="name" placeholder="Masalan: Elektr ta'mirlash brigadasi" required=""/></label>
 <label><span id="brigade-leader-label">Brigada rahbari</span><select id="brigade-leader" name="leader_id" required=""><option value="">Tanlang</option></select></label>
 </div>
 <fieldset class="brigade-members-field"><legend id="brigade-members-label">A’zolar (rahbar bilan kamida 2 kishi)</legend><div class="brigade-member-grid" id="brigade-members"></div></fieldset>
@@ -473,7 +473,7 @@
 </section><div class="profile-actions tg-actions"><button class="btn btn-light" id="web-notify-close" type="button">Yopish</button></div>
 </div></section>
 <section aria-labelledby="profile-title" aria-modal="true" class="staff-modal-overlay hidden" id="profile-modal" role="dialog"><form class="profile-card" id="profile-form"><div aria-hidden="true" class="profile-top-icon">✦</div><h2 data-t="profile_title" id="profile-title">Xodim ismini sozlash</h2><p data-t="profile_help">Bu ism ishchi panelda va vazifalar tarixida ko‘rsatiladi. Keyingi safar ism bilan ham kirishingiz mumkin.</p><label data-t="profile_name" for="profile-name">Ism va familiya</label><input autocomplete="name" id="profile-name" maxlength="100" minlength="2" name="display_name" placeholder="Masalan: Alisher Karimov" required="" type="text"><p aria-live="polite" class="message" id="profile-message"></p><div class="profile-actions"><button class="btn btn-light" data-t="cancel" id="profile-cancel" type="button">Bekor qilish</button><button class="btn btn-gold" data-t="save" type="submit">Saqlash</button></div></input></form></section>
-<section class="staff-modal hidden" id="add-building-modal"><form aria-label="Bino qo‘shish" class="form-card" id="building-form"><h3 data-t="add_building">＋ Bino qo‘shish</h3><label><span data-t="building_name">Bino nomi</span><input name="name" placeholder="12-bino" required=""/></label><label><span data-t="street">Ko‘cha</span><input name="street"/></label><label><span data-t="number">Raqami</span><input name="number"/></label><div class="row"><label>Latitude<input name="lat" step="any" type="number"/></label><label>Longitude<input name="lng" step="any" type="number"/></label></div><div class="row"><button class="btn btn-gold" data-t="save" type="submit">Saqlash</button><button class="btn btn-outline" data-t="cancel" id="cancel-building" type="button">Bekor qilish</button></div><p aria-live="polite" class="message" id="building-status"></p></form></section>
+<section class="staff-modal hidden" id="add-building-modal"><form aria-label="Bino qo‘shish" class="form-card" id="building-form"><h3 data-t="add_building">＋ Bino qo‘shish</h3><label><span data-t="building_name">Bino nomi</span><input autocomplete="off" name="name" placeholder="12-bino" required=""/></label><label><span data-t="street">Ko‘cha</span><input name="street"/></label><label><span data-t="number">Raqami</span><input name="number"/></label><div class="row"><label>Latitude<input name="lat" step="any" type="number"/></label><label>Longitude<input name="lng" step="any" type="number"/></label></div><div class="row"><button class="btn btn-gold" data-t="save" type="submit">Saqlash</button><button class="btn btn-outline" data-t="cancel" id="cancel-building" type="button">Bekor qilish</button></div><p aria-live="polite" class="message" id="building-status"></p></form></section>
 </main>
 <footer class="staff-footer">© BINO SIGNAL · Zarafshon <span data-t="portal_footer">Faqat vakolatli xodimlar uchun</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
 </div>

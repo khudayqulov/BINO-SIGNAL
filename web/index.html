@@ -11,7 +11,7 @@
 <meta content="dark" name="color-scheme"/>
 <title>BINO SIGNAL — Zarafshon</title>
 <meta content="Zarafshon shahridagi muammolarni xabar qiling va ularning yechimini kuzating." name="description"/>
-<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.42b693746c.css">
+<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.019845c0c2.css">
 
 <script defer src="/static/dist/citizen-bundle.535fd5303a.js"></script>
 
@@ -110,7 +110,7 @@
 </div>
 <div>
 <div class="form-card sideform"><h2><span class="stepno">3</span> Qo‘shimcha ma’lumot</h2>
-<label>Telefon raqami <span class="required">*</span><input maxlength="30" minlength="9" name="phone" placeholder="+998 90 123 45 67" required="" type="tel"/></label><section aria-label="Telefon raqamini tasdiqlash" class="phone-verify sms-v29" id="phone-verify"><strong>🤖 Telegram orqali telefonni tasdiqlash</strong><p id="phone-verify-status" role="status">Telefon tekshiruvi yuklanmoqda…</p><div class="sms-v29-actions"><a class="btn btn-gold" data-bino-login-bot="" href="https://t.me/BinoSignalZarafshonBot" rel="noopener noreferrer" target="_blank">🤖 Botni ochish ↗</a><button class="btn btn-light" id="tg-open-cabinet" type="button">👤 Kabinetimga o‘tish</button></div><small>Botga faqat o‘z raqamingizni ulashing. Telefon raqamingiz hammaga ko‘rsatilmaydi.</small>
+<label>Telefon raqami <span class="required">*</span><input autocomplete="tel" maxlength="30" minlength="9" name="phone" placeholder="+998 90 123 45 67" required="" type="tel"/></label><section aria-label="Telefon raqamini tasdiqlash" class="phone-verify sms-v29" id="phone-verify"><strong>🤖 Telegram orqali telefonni tasdiqlash</strong><p id="phone-verify-status" role="status">Telefon tekshiruvi yuklanmoqda…</p><div class="sms-v29-actions"><a class="btn btn-gold" data-bino-login-bot="" href="https://t.me/BinoSignalZarafshonBot" rel="noopener noreferrer" target="_blank">🤖 Botni ochish ↗</a><button class="btn btn-light" id="tg-open-cabinet" type="button">👤 Kabinetimga o‘tish</button></div><small>Botga faqat o‘z raqamingizni ulashing. Telefon raqamingiz hammaga ko‘rsatilmaydi.</small>
 <div id="phone-code-form" class="bs122-code-form">
 
   <label for="phone-code-input">
@@ -230,7 +230,7 @@
 </div>
 <div class="panel-toolbar"><span aria-live="polite" class="subtle" id="staff-filter-count">Vazifalar yuklanmoqda…</span><button class="btn btn-gold" id="refresh-panel" type="button">↻ Yangilash</button><button class="btn btn-light admin-only hidden" id="add-building-btn" type="button">＋ Bino qo‘shish</button><button class="btn btn-light admin-only hidden" id="export-btn" type="button">↓ CSV hisobot</button></div>
 <div class="panel-grid"><div aria-live="polite" class="panel-list" id="staff-issues"></div><div class="panel-detail" id="staff-detail"><div class="placeholder">← Ko‘rish uchun chapdan murojaatni tanlang.</div></div></div>
-<div class="form-card popover hidden" id="add-building-modal"><h3>Yangi bino qo‘shish</h3><form id="building-form"><label>Bino nomi<input name="name" placeholder="Masalan: 12-bino" required=""/></label><label>Ko‘cha<input name="street" placeholder="Ko‘cha"/></label><label>Raqami<input name="number" placeholder="12"/></label><div class="row"><label>Latitude<input name="lat" step="any" type="number"/></label><label>Longitude<input name="lng" step="any" type="number"/></label></div><div class="row"><button class="btn btn-gold" type="submit">Saqlash</button><button class="btn btn-light" id="cancel-building" type="button">Bekor qilish</button></div><p aria-live="polite" class="message" id="building-status"></p></form></div>
+<div class="form-card popover hidden" id="add-building-modal"><h3>Yangi bino qo‘shish</h3><form id="building-form"><label>Bino nomi<input autocomplete="off" name="name" placeholder="Masalan: 12-bino" required=""/></label><label>Ko‘cha<input name="street" placeholder="Ko‘cha"/></label><label>Raqami<input name="number" placeholder="12"/></label><div class="row"><label>Latitude<input name="lat" step="any" type="number"/></label><label>Longitude<input name="lng" step="any" type="number"/></label></div><div class="row"><button class="btn btn-gold" type="submit">Saqlash</button><button class="btn btn-light" id="cancel-building" type="button">Bekor qilish</button></div><p aria-live="polite" class="message" id="building-status"></p></form></div>
 </section>
 </main>
 <footer class="footer"><span><b>✦ BINO SIGNAL</b> · Zarafshon</span><span>Oltin shahar — hammamizning mas’uliyatimiz</span><span>MVP · Pilot loyiha</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>
