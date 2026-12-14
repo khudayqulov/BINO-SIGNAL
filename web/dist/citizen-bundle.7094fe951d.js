@@ -2177,7 +2177,7 @@ form.addEventListener('change',schedule);
         if (!nav || !sidebarToggle) return;
         const groups = [
             {titleUz:'📋 Kundalik ishlar',titleRu:'📋 Ежедневные задачи',open:true,items:['admin-command-tab','admin-control-tab','admin-map-tab','dispatch-tab','dispatch-shortages-tab']},
-            {titleUz:'👥 Xodimlar va jamoa',titleRu:'👥 Сотрудники и команды',open:false,items:['admin-employees-tab','staff-add-tab','admin-brigades-tab','directory-approval-tab']},
+            {titleUz:'👥 Xodimlar va fuqarolar',titleRu:'👥 Сотрудники и граждане',open:false,items:['admin-employees-tab','admin-citizens-tab','staff-add-tab','admin-brigades-tab','directory-approval-tab']},
             {titleUz:'📊 Natijalar va hisobot',titleRu:'📊 Результаты и отчёты',open:false,items:['admin-analytics-tab','admin-archive-tab','admin-reports-tab']},
             {titleUz:'⚙️ Boshqa boshqaruv',titleRu:'⚙️ Дополнительно',open:false,items:['smart-city-tab','admin-notice-tab','admin-settings-tab']},
         ];

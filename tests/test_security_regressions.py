@@ -115,6 +115,39 @@ def test_private_api_needs_staff_token(client):
     assert client.get('/api/staff/me').status_code == 401
 
 
+def test_citizen_directory_is_admin_only_and_paginated(client, tokens):
+    path = '/api/staff/admin/citizens'
+    start = datetime(2090, 1, 1, tzinfo=UTC)
+    with m.SessionLocal() as db:
+        db.add_all([
+            m.SmsCitizen(
+                full_name=f'Synthetic citizen {i}', phone=f'+998000005{i:03}',
+                created_at=start + timedelta(minutes=i),
+            )
+            for i in range(51)
+        ])
+        db.commit()
+
+    assert client.get(path).status_code == 401
+    blocked = client.get(path, headers=tokens['worker'])
+    assert blocked.status_code == 403
+    assert 'Synthetic citizen' not in blocked.text and '+998000005' not in blocked.text
+
+    first = client.get(path, headers=tokens['admin'])
+    assert first.status_code == 200
+    assert first.headers['cache-control'] == 'no-store'
+    payload = first.json()
+    assert len(payload['items']) == 50 and payload['has_more'] is True
+    assert payload['items'][0] == {
+        'full_name': 'Synthetic citizen 50',
+        'phone': '+998000005050',
+        'created_at': (start + timedelta(minutes=50)).isoformat(),
+    }
+    second = client.get(path, params={'page': 2}, headers=tokens['admin'])
+    assert second.status_code == 200
+    assert second.json()['items'][0]['full_name'] == 'Synthetic citizen 0'
+
+
 def test_staff_and_ads_login_remain_separated(client):
     """An ADS account must remain blocked from staff login and ADS routes removed."""
     username = 'security-test-ads-role'

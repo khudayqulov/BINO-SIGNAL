@@ -1,6 +1,6 @@
 /* BINO SIGNAL v29: do NOT cache API, auth, uploads, or citizen personal data. */
-const CACHE='bino-public-static-v80';
-const ASSETS=['/static/icons/icon-192.png','/static/icons/icon-512.png','/static/offline.html','/static/manifest.webmanifest','/static/worker-offline-v62.html','/static/worker-offline-v62.js','/static/offline-worker-v62.css','/static/dist/citizen-bundle.019845c0c2.css','/static/dist/citizen-bundle.535fd5303a.js','/static/dist/staff-bundle.bec45b80ba.css','/static/dist/staff-bundle.0869d61a65.js'];
+const CACHE='bino-public-static-v81';
+const ASSETS=['/static/icons/icon-192.png','/static/icons/icon-512.png','/static/offline.html','/static/manifest.webmanifest','/static/worker-offline-v62.html','/static/worker-offline-v62.js','/static/offline-worker-v62.css','/static/dist/citizen-bundle.019845c0c2.css','/static/dist/citizen-bundle.7094fe951d.js','/static/dist/staff-bundle.bec45b80ba.css','/static/dist/staff-bundle.28d0bb83e4.js'];
 self.addEventListener('install', event=>{
     event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
