@@ -9,7 +9,7 @@
 <link href="/static/icons/icon-192.png" rel="icon" type="image/png"/>
 <title>BINO SIGNAL · Xodimlar portali</title>
 <link rel="stylesheet" href="/static/dist/staff-bundle.bec45b80ba.css">
-<script defer src="/static/dist/staff-bundle.0869d61a65.js"></script>
+<script defer src="/static/dist/staff-bundle.28d0bb83e4.js"></script>
 
 <!-- Old static asset version (no longer loaded): /static/staff.js?v=28 -->
 
@@ -89,6 +89,7 @@
 <button class="sidebar-tab admin-only hidden" id="admin-control-tab" type="button">⏰ <span>Nazorat va kechikish</span></button>
 <button class="sidebar-tab directory-nav hidden" id="my-directory-tab" type="button">📇 <span data-t="directory_my">Mening ommaviy profilim</span></button>
 <button aria-pressed="false" class="sidebar-tab admin-only hidden" id="admin-employees-tab" type="button">👥 <span id="admin-employees-nav">Xodimlarim</span></button>
+<button aria-pressed="false" class="sidebar-tab admin-only hidden" id="admin-citizens-tab" type="button" aria-controls="admin-citizens-workspace">👥 <span data-uz="Fuqarolar" data-ru="Граждане">Fuqarolar</span></button>
 <button aria-pressed="false" class="sidebar-tab admin-only hidden" id="admin-archive-tab" type="button">🗄️ <span id="admin-archive-nav">Arxiv</span></button>
 <button aria-pressed="false" class="sidebar-tab admin-only hidden" id="admin-analytics-tab" type="button">📊 <span>Statistika</span></button>
 <button class="sidebar-tab directory-nav hidden" id="directory-approval-tab" type="button">✅ <span data-t="directory_review">Xodim profillarini tekshirish</span></button>
@@ -379,6 +380,29 @@
 <div class="admin-employees-layout">
 <div aria-live="polite" class="admin-employees-list" id="admin-employees-list"></div>
 <div aria-live="polite" class="admin-employee-details" id="admin-employee-details"><div class="directory-empty">Ma’lumotlarni ko‘rish uchun xodimni tanlang.</div></div>
+</div>
+</section>
+<section aria-labelledby="admin-citizens-title" class="directory-workspace hidden" id="admin-citizens-workspace">
+<div class="directory-heading">
+<h2 id="admin-citizens-title" data-uz="Ro‘yxatdan o‘tgan fuqarolar" data-ru="Зарегистрированные граждане">Ro‘yxatdan o‘tgan fuqarolar</h2>
+</div>
+<div class="v86-card">
+<div class="v86-scroll">
+<table aria-labelledby="admin-citizens-title">
+<thead><tr>
+<th scope="col" data-uz="Ism va familiya" data-ru="Имя и фамилия">Ism va familiya</th>
+<th scope="col" data-uz="Telefon" data-ru="Телефон">Telefon</th>
+<th scope="col" data-uz="Ro‘yxatdan o‘tgan vaqt (Toshkent)" data-ru="Время регистрации (Ташкент)">Ro‘yxatdan o‘tgan vaqt (Toshkent)</th>
+</tr></thead>
+<tbody id="admin-citizens-rows"></tbody>
+</table>
+</div>
+<p class="message" id="admin-citizens-status" role="status"></p>
+<div class="admin-employee-view-tabs">
+<button class="btn btn-light" id="admin-citizens-prev" type="button" disabled data-uz="Oldingi" data-ru="Назад">Oldingi</button>
+<button class="btn btn-light" id="admin-citizens-next" type="button" disabled data-uz="Keyingi" data-ru="Далее">Keyingi</button>
+<button class="btn btn-light" id="admin-citizens-refresh" type="button" data-uz="Yangilash" data-ru="Обновить">Yangilash</button>
+</div>
 </div>
 </section>
 <section aria-labelledby="v23-offboard-title" aria-modal="true" class="v23-offboard-modal hidden" id="v23-offboard-modal" role="dialog">

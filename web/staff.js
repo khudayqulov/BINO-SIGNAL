@@ -154,6 +154,7 @@ async function logout(callServer=true){
     if(window.wp53Clear)window.wp53Clear();
     document.body.classList.remove('wp53-worker-mode');
     S.staff=null;S.staffIssues=[];S.members=[];S.selectedIssue=null;S.token='';S.workerTab='current';S.quick='all';
+    window.binoClearCitizenList?.();
     sessionStorage.removeItem('bino_staff');
     sessionStorage.removeItem('bino_offline_staff_id');
     if(workerProofUrl){URL.revokeObjectURL(workerProofUrl);workerProofUrl=null;}

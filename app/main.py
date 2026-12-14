@@ -35,6 +35,8 @@ from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Te
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 from sqlalchemy.exc import IntegrityError
 
+from .utc_utils import as_utc
+
 def tashkent_today() -> date:
     """Current local date in Zarafshon (Asia/Tashkent).
 
@@ -2933,6 +2935,27 @@ def admin_employees(view: Literal['active', 'archive'] = 'active',
         Staff.role == 'worker', Staff.is_active.is_(view == 'active')
     ).order_by(Staff.display_name, Staff.id)).all()
     return [admin_employee_summary(db, worker) for worker in workers]
+
+
+@app.get('/api/staff/admin/citizens')
+def admin_citizens(page: Annotated[int, Query(ge=1, le=10000)] = 1,
+                   staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
+    dispatch_admin(staff)
+    page_size = 50
+    rows = db.execute(
+        select(SmsCitizen.full_name, SmsCitizen.phone, SmsCitizen.created_at)
+        .order_by(SmsCitizen.created_at.desc(), SmsCitizen.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size + 1)
+    ).all()
+    return {
+        'items': [
+            {'full_name': name, 'phone': phone,
+             'created_at': as_utc(created_at).isoformat() if created_at else None}
+            for name, phone, created_at in rows[:page_size]
+        ],
+        'has_more': len(rows) > page_size,
+    }
 
 @app.get('/api/staff/admin/employees/{employee_id}')
 def admin_employee_details(employee_id: int, staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
