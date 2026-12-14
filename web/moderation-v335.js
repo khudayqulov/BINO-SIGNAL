@@ -3,7 +3,7 @@
   'use strict';
 
   function init() {
-    const menu = document.getElementById('worker-tabs');
+    const menu = document.getElementById('admin-tools');
 
     if (!menu || document.getElementById('bs-moderation-button')) {
       return;

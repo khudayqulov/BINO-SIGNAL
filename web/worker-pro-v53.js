@@ -227,7 +227,10 @@
   function initEvents(){
     el('wp53-task-select').addEventListener('change',e=>loadDetail(e.target.value));
     el('wp53-reload').addEventListener('click',loadSummary);
-    el('wp53-jump').addEventListener('click',()=>el('staff-issues').scrollIntoView({behavior:'smooth'}));
+    el('wp53-jump').addEventListener('click',()=>{
+      if (state.staff?.role === 'admin') document.querySelector('[data-worker-tab=current]')?.click();
+      el('staff-issues').scrollIntoView({behavior:'smooth'});
+    });
     el('wp53-save-stage').addEventListener('click',()=>save('/stage','PATCH',{stage:el('wp53-stage').value},'Bosqich saqlandi.'));
     el('wp53-save-plan').addEventListener('click',()=>save('/plan','PUT',{planned_on:el('wp53-plan').value||null},'Reja yangilandi.'));
     el('wp53-map').addEventListener('click',openMap);
@@ -342,12 +345,12 @@
     if (opsName) opsName.textContent = adminMode ? (ru ? 'ЦЕНТР УПРАВЛЕНИЯ' : 'ADMIN COMMAND') : 'FIELD OPERATIONS 53';
     const heroDesc = root.querySelector('.wp53-hero p');
     if (adminMode && heroDesc) heroDesc.textContent = ru
-      ? 'Задачи, работа сотрудников и результаты — в едином пространстве.'
-      : 'Vazifalar, xodimlar faoliyati va natijalar — bitta boshqaruv panelida.';
+      ? 'Выберите задачу и обновите план или этап работы.'
+      : 'Vazifani tanlang, ish sanasi yoki bosqichini yangilang.';
     const sideLabel = root.querySelector('.wp53-hero-deco small');
     if (sideLabel) sideLabel.textContent = adminMode ? (ru ? 'ЦЕНТР КОНТРОЛЯ' : 'COMMAND CENTER') : 'FIELD CONTROL';
     el('wp53-title').innerHTML = (state.staff?.role==='admin'
-      ? (ru?'Контроль команды':'Jamoa nazorati')
+      ? (ru?'Мои задачи':'Mening vazifalarim')
       : (ru?'Мой рабочий день':'Mening ish kunim')) + '<span>.</span>';
     // v73: shorter worker-only wording, preserving the admin console's original labels.
     if (state.staff?.role === 'worker') {

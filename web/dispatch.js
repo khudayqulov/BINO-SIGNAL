@@ -7,8 +7,8 @@
     let data = {queue:[],workers:[],summary:{}}, shortages = {groups:[],summary:{}}, selectedWorker = null, currentPage = 1;
     function labels() {
         const words = {
-            'dispatch-nav-label':['Vazifalarni taqsimlash','Распределение заявок'],
-            'dispatch-title':['Aqlli taqsimlash markazi','Центр распределения задач'],
+            'dispatch-nav-label':['Vazifa berish','Назначить задачу'],
+            'dispatch-title':['Vazifa berish','Назначить задачу'],
             'dispatch-explain':['Muammo turi, xizmat hududi, bandlik va navbatchilikka ko‘ra mos xodimlar tavsiya qilinadi. Tayinlashni administrator tasdiqlaydi.','Рекомендуем исполнителей по типу проблемы, району, занятости и смене. Назначение подтверждает администратор.'],
             'dispatch-refresh':['↻ Yangilash','↻ Обновить'],
             'dispatch-previous':['← Oldingi','← Назад'],
@@ -168,7 +168,6 @@
     });
     E('dispatch-shortages-tab').addEventListener('click',()=>{
         if(S.staff?.role!=='admin')return;
-        E('dispatch-tab').click();
         requestAnimationFrame(()=>E('dispatch-shortages').scrollIntoView({behavior:'smooth',block:'start'}));
     });
     E('dispatch-refresh').addEventListener('click',load);

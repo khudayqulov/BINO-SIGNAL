@@ -185,7 +185,7 @@ function setRoleTexts(){
     $('#staff-subtitle').textContent=t(admin?'admin_sub':'worker_sub');
     $('#staff-greeting').textContent=t('greeting')+' '+(S.staff.display_name||S.staff.username)+'!';
     $('#label-current').textContent=admin?(language==='ru'?'Обращения':'Murojaatlar'):t('current_tasks');
-    $('#label-history').textContent=admin?(language==='ru'?'Закрытые':'Yakunlanganlar'):t('work_history');
+    $('#label-history').textContent=admin?(language==='ru'?'Закрытые':'Yopilgan'):t('work_history');
     updateStaffIdentityBadge();
 }
 // Match the sidebar identity sticker to the worker's chosen specialty.
@@ -280,7 +280,7 @@ function updateWorkerTabUI(){
     $('#worker-history-count').textContent=String(closed.length);
     $('#worker-current-count').textContent=String(S.staff.role==='admin'?S.staffIssues.length:S.staffIssues.length-closed.length);
     $$('#worker-tabs .worker-tab').forEach(b=>{
-        const active=b.dataset.workerTab===S.workerTab;
+        const active=b.dataset.workerTab===S.workerTab && (S.staff.role!=='admin' || !$('.staff-board').classList.contains('hidden'));
         b.classList.toggle('is-active',active);
         b.setAttribute('aria-pressed',String(active));
         if(active)$('#board-title').textContent= S.workerTab==='history' ? (S.staff.role==='admin'?(language==='ru'?'Закрытые обращения':'Yakunlangan murojaatlar'):t('work_history')) : (S.staff.role==='admin'?(language==='ru'?'Обращения':'Murojaatlar'):t('current_tasks'));
@@ -667,10 +667,32 @@ boot();
 
     window.binoClearCitizenList = clearCitizenList;
     function setMessage(message,error=false){const box=E('directory-feedback');box.textContent=message;box.classList.toggle('error',error);}
+    const headings = {
+        create: ['Xodim qo‘shish','Добавить сотрудника'],
+        dispatch: ['Vazifa berish','Назначить задачу'],
+        profile: ['Mening ommaviy profilim','Мой публичный профиль'],
+        employees: ['Xodimlar','Сотрудники'],
+        archive: ['Arxiv','Архив'],
+        analytics: ['Statistika','Статистика'],
+        personal: ['Mening vazifalarim','Мои задачи'],
+        command: ['Bosh sahifa','Главная'],
+        map: ['Shahar xaritasi','Карта города'],
+        control: ['Nazorat markazi','Контроль'],
+        settings: ['Sozlamalar','Настройки'],
+        citizens: ['Fuqarolar','Граждане'],
+        review: ['Xodim profillarini tekshirish','Проверка профилей']
+    };
+    function updateHeading() {
+        if (headings[display]) E('page-heading').textContent = txt(...headings[display]);
+    }
     function mode(next){
-        if (next === 'citizens' && S.staff?.role !== 'admin') return;
+        if (['citizens','personal'].includes(next) && S.staff?.role !== 'admin') return;
         if (display === 'citizens' && next !== 'citizens') clearCitizenList();
         display=next;
+        const personal = next === 'personal';
+        E('wp53').hidden = S.staff?.role === 'admin' && !personal;
+        E('admin-personal-tab').classList.toggle('is-active', personal);
+        E('admin-personal-tab').setAttribute('aria-pressed', String(personal));
         sections.forEach(n=>n?.classList.toggle('hidden',next!=='tasks'));
         E('directory-workspace').classList.toggle('hidden',next!=='profile');
         E('directory-review-workspace').classList.toggle('hidden',next!=='review');
@@ -685,13 +707,12 @@ boot();
         for(const [id,name] of [['admin-command-tab','command'],['admin-map-tab','map'],['admin-control-tab','control'],['admin-settings-tab','settings'],['admin-brigades-tab','brigades']]) {const tab=E(id);tab?.classList.toggle('is-active',name===next);tab?.setAttribute('aria-pressed',String(name===next));}
         E('admin-analytics-tab')?.classList.toggle('is-active',next==='analytics');
         E('admin-analytics-tab')?.setAttribute('aria-pressed',String(next==='analytics'));
-        E('admin-employees-tab')?.classList.toggle('is-active',next==='employees');
-        E('admin-archive-tab')?.classList.toggle('is-active',next==='archive');
+        const staffSection = ['employees','archive','create','review'].includes(next);
+        E('admin-employees-tab').classList.toggle('is-active',staffSection);
         E('admin-active-tab')?.classList.toggle('is-active',next==='employees');
         E('admin-archived-tab')?.classList.toggle('is-active',next==='archive');
-        E('admin-employees-title').textContent=next==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):txt('👥 Xodimlarim','👥 Мои сотрудники');
-        E('admin-employees-tab')?.setAttribute('aria-pressed',String(next==='employees'));
-        E('admin-archive-tab')?.setAttribute('aria-pressed',String(next==='archive'));
+        E('admin-employees-title').textContent=next==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):txt('👥 Xodimlar','👥 Сотрудники');
+        E('admin-employees-tab')?.setAttribute('aria-pressed',String(staffSection));
         E('staff-add-tab')?.classList.toggle('is-active',next==='create');
         E('staff-add-tab')?.setAttribute('aria-pressed',String(next==='create'));
         if(window.binoOnboardOnMode)window.binoOnboardOnMode(next);
@@ -702,8 +723,7 @@ boot();
         }
         if(next!=='tasks'){
             document.querySelectorAll('#worker-tabs [data-worker-tab]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-pressed','false');});
-            E('page-heading').textContent=next==='create'?txt('Xodim qo‘shish','Добавить сотрудника'):next==='dispatch'?txt('Taqsimlash markazi','Центр распределения'):next==='profile'?txt('Mening ommaviy profilim','Мой публичный профиль'):next==='employees'?txt('Xodimlarim','Мои сотрудники'):next==='archive'?txt('Arxiv','Архив'):next==='analytics'?txt('Statistika','Статистика'):next==='command'?txt('Boshqaruv markazi','Центр управления'):next==='map'?txt('Shahar xaritasi','Карта города'):next==='control'?txt('Nazorat markazi','Контроль'):next==='settings'?txt('Sozlamalar','Настройки'):txt('Xodim profillarini tekshirish','Проверка профилей');
-            if(next==='citizens') E('page-heading').textContent=txt('Fuqarolar','Граждане');
+            updateHeading();
         }else{
             setRoleTexts();
             updateWorkerTabUI();
@@ -894,7 +914,6 @@ boot();
         E('my-directory-tab').classList.toggle('hidden',role!=='worker');
         E('directory-approval-tab').classList.toggle('hidden',role!=='admin');
         E('admin-employees-tab').classList.toggle('hidden',role!=='admin');
-        E('admin-archive-tab').classList.toggle('hidden',role!=='admin');
         if(display!=='tasks')mode('tasks');
     };
     window.binoDirectoryOnLang=function(){
@@ -904,9 +923,8 @@ boot();
             E('directory-total-label').textContent=txt('📋 Jami vazifalar','📋 Всего задач');
             E('directory-rating-label').textContent=txt('⭐ Murojaatlar bahosi','⭐ Оценка обращений');
         }
-        E('admin-employees-nav').textContent=txt('Xodimlarim','Мои сотрудники');
-        E('admin-employees-title').textContent=display==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):'👥 '+txt('Xodimlarim','Мои сотрудники');
-        E('admin-archive-nav').textContent=txt('Arxiv','Архив');
+        E('admin-employees-nav').textContent=txt('Xodimlar','Сотрудники');
+        E('admin-employees-title').textContent=display==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):'👥 '+txt('Xodimlar','Сотрудники');
         E('admin-active-tab').textContent=txt('👥 Faol xodimlar','👥 Действующие');
         E('admin-archived-tab').textContent=txt('🗄️ Arxiv','🗄️ Архив');
         E('admin-employees-desc').textContent=txt('Xodimlarning vazifalari, natijalari va murojaatlar baholari.','Сотрудники, выполненные работы и оценки обращений.');
@@ -915,16 +933,16 @@ boot();
         E('directory-reason-hint').textContent=txt('Tasdiqlangan profilni o‘zgartirsangiz, sabab majburiy. Uni faqat administrator ko‘radi.','При изменении утвержденного профиля причина обязательна и видна только администратору.');
         E('directory-reason').placeholder=txt('Masalan: lavozimim yoki tashkilotim o‘zgardi...','Например: изменились должность или организация...');
         if(['employees','archive'].includes(display)){renderEmployees();if(selectedEmployee)openEmployee(selectedEmployee);}
-        if(display!=='tasks')E('page-heading').textContent=display==='create'?txt('Xodim qo‘shish','Добавить сотрудника'):display==='dispatch'?txt('Taqsimlash markazi','Центр распределения'):display==='profile'?txt('Mening ommaviy profilim','Мой публичный профиль'):display==='employees'?txt('Xodimlarim','Мои сотрудники'):display==='archive'?txt('Arxiv','Архив'):display==='analytics'?txt('Statistika','Статистика'):display==='command'?txt('Boshqaruv markazi','Центр управления'):display==='map'?txt('Shahar xaritasi','Карта города'):display==='control'?txt('Nazorat markazi','Контроль'):display==='settings'?txt('Sozlamalar','Настройки'):txt('Xodim profillarini tekshirish','Проверка профилей');
+        updateHeading();
         if(['dispatch','create'].includes(display)&&window.binoDispatchOnLang)window.binoDispatchOnLang();
         if(window.binoOnboardOnLang)window.binoOnboardOnLang();
         if(window.binoAdminCenterOnLang)window.binoAdminCenterOnLang();
         if(display==='review')loadReview();
         if(display==='citizens'){
-            E('page-heading').textContent=txt('Fuqarolar','Граждане');
             loadCitizens(citizenPage);
         }
     };
+    E('admin-personal-tab').addEventListener('click',()=>mode('personal'));
     window.binoDirectoryMode=mode;
     E('my-directory-tab').addEventListener('click',()=>{if(S.staff?.role!=='worker')return;mode('profile');loadMine();});
     E('directory-approval-tab').addEventListener('click',()=>{if(S.staff?.role!=='admin')return;mode('review');loadReview();});
@@ -938,7 +956,6 @@ boot();
     E('admin-citizens-next').addEventListener('click',()=>loadCitizens(citizenPage+1));
     E('admin-citizens-refresh').addEventListener('click',()=>loadCitizens(citizenPage));
     function showArchiveView(archived){if(S.staff?.role!=='admin')return;selectedEmployee=null;mode(archived?'archive':'employees');E('admin-employee-details').innerHTML='<div class="directory-empty">'+txt('Ko‘rish uchun xodimni tanlang.','Выберите сотрудника.')+'</div>';loadEmployees();}
-    E('admin-archive-tab').addEventListener('click',()=>showArchiveView(true));
     E('admin-active-tab').addEventListener('click',()=>showArchiveView(false));
     E('admin-archived-tab').addEventListener('click',()=>showArchiveView(true));
     E('admin-employees-search').addEventListener('input',renderEmployees);
@@ -979,8 +996,8 @@ boot();
     let data = {queue:[],workers:[],summary:{}}, shortages = {groups:[],summary:{}}, selectedWorker = null, currentPage = 1;
     function labels() {
         const words = {
-            'dispatch-nav-label':['Vazifalarni taqsimlash','Распределение заявок'],
-            'dispatch-title':['Aqlli taqsimlash markazi','Центр распределения задач'],
+            'dispatch-nav-label':['Vazifa berish','Назначить задачу'],
+            'dispatch-title':['Vazifa berish','Назначить задачу'],
             'dispatch-explain':['Muammo turi, xizmat hududi, bandlik va navbatchilikka ko‘ra mos xodimlar tavsiya qilinadi. Tayinlashni administrator tasdiqlaydi.','Рекомендуем исполнителей по типу проблемы, району, занятости и смене. Назначение подтверждает администратор.'],
             'dispatch-refresh':['↻ Yangilash','↻ Обновить'],
             'dispatch-previous':['← Oldingi','← Назад'],
@@ -1140,7 +1157,6 @@ boot();
     });
     E('dispatch-shortages-tab').addEventListener('click',()=>{
         if(S.staff?.role!=='admin')return;
-        E('dispatch-tab').click();
         requestAnimationFrame(()=>E('dispatch-shortages').scrollIntoView({behavior:'smooth',block:'start'}));
     });
     E('dispatch-refresh').addEventListener('click',load);
@@ -1703,7 +1719,10 @@ boot();
   function initEvents(){
     el('wp53-task-select').addEventListener('change',e=>loadDetail(e.target.value));
     el('wp53-reload').addEventListener('click',loadSummary);
-    el('wp53-jump').addEventListener('click',()=>el('staff-issues').scrollIntoView({behavior:'smooth'}));
+    el('wp53-jump').addEventListener('click',()=>{
+      if (state.staff?.role === 'admin') document.querySelector('[data-worker-tab=current]')?.click();
+      el('staff-issues').scrollIntoView({behavior:'smooth'});
+    });
     el('wp53-save-stage').addEventListener('click',()=>save('/stage','PATCH',{stage:el('wp53-stage').value},'Bosqich saqlandi.'));
     el('wp53-save-plan').addEventListener('click',()=>save('/plan','PUT',{planned_on:el('wp53-plan').value||null},'Reja yangilandi.'));
     el('wp53-map').addEventListener('click',openMap);
@@ -1818,12 +1837,12 @@ boot();
     if (opsName) opsName.textContent = adminMode ? (ru ? 'ЦЕНТР УПРАВЛЕНИЯ' : 'ADMIN COMMAND') : 'FIELD OPERATIONS 53';
     const heroDesc = root.querySelector('.wp53-hero p');
     if (adminMode && heroDesc) heroDesc.textContent = ru
-      ? 'Задачи, работа сотрудников и результаты — в едином пространстве.'
-      : 'Vazifalar, xodimlar faoliyati va natijalar — bitta boshqaruv panelida.';
+      ? 'Выберите задачу и обновите план или этап работы.'
+      : 'Vazifani tanlang, ish sanasi yoki bosqichini yangilang.';
     const sideLabel = root.querySelector('.wp53-hero-deco small');
     if (sideLabel) sideLabel.textContent = adminMode ? (ru ? 'ЦЕНТР КОНТРОЛЯ' : 'COMMAND CENTER') : 'FIELD CONTROL';
     el('wp53-title').innerHTML = (state.staff?.role==='admin'
-      ? (ru?'Контроль команды':'Jamoa nazorati')
+      ? (ru?'Мои задачи':'Mening vazifalarim')
       : (ru?'Мой рабочий день':'Mening ish kunim')) + '<span>.</span>';
     // v73: shorter worker-only wording, preserving the admin console's original labels.
     if (state.staff?.role === 'worker') {
@@ -2671,93 +2690,28 @@ button.addEventListener('click',async()=>{
         const nav = $('worker-tabs');
         const sidebarToggle = $('sidebar-section-toggle');
         if (!nav || !sidebarToggle) return;
-        const groups = [
-            {titleUz:'📋 Kundalik ishlar',titleRu:'📋 Ежедневные задачи',open:true,items:['admin-command-tab','admin-control-tab','admin-map-tab','dispatch-tab','dispatch-shortages-tab']},
-            {titleUz:'👥 Xodimlar va fuqarolar',titleRu:'👥 Сотрудники и граждане',open:false,items:['admin-employees-tab','admin-citizens-tab','staff-add-tab','admin-brigades-tab','directory-approval-tab']},
-            {titleUz:'📊 Natijalar va hisobot',titleRu:'📊 Результаты и отчёты',open:false,items:['admin-analytics-tab','admin-archive-tab','admin-reports-tab']},
-            {titleUz:'⚙️ Boshqa boshqaruv',titleRu:'⚙️ Дополнительно',open:false,items:['smart-city-tab','admin-notice-tab','admin-settings-tab']},
-        ];
-        const created = [];
-        groups.forEach((conf, index) => {
-            const details = document.createElement('details');
-            details.className='bs76-admin-group admin-only hidden';
-            details.dataset.bs76Group=String(index);
-            details.open=conf.open;
-            const summary = document.createElement('summary');
-            summary.setAttribute('data-uz',conf.titleUz);
-            summary.setAttribute('data-ru',conf.titleRu);
-            summary.textContent=conf.titleUz;
-            const content=document.createElement('div');content.className='bs76-group-content';
-            details.append(summary,content);
-            if(index===0){const all=document.createElement('button');all.type='button';all.className='sidebar-tab bs76-admin-proxy';all.dataset.bs76Nav='tasks';all.textContent='📋 Murojaatlar';all.setAttribute('data-uz','📋 Murojaatlar');all.setAttribute('data-ru','📋 Обращения');content.append(all);}
-            for (const id of conf.items) {
-                const button = $(id);
-                if (button) content.appendChild(button); // Move existing element, preserving its listeners.
-            }
-            nav.prepend(details);
-            created.push(details);
-        });
-        // prepend reverses order, restore the intended grouping order.
-        for(const element of created)nav.appendChild(element);
-        // Reinsert first to keep grouped admin actions at top of sidebar.
-        for(const element of [...created].reverse())nav.prepend(element);
-
         const search = $('bs72-menu-search');
-        const syncSearch=()=>{
-            const q=(search?.value||'').trim().toLocaleLowerCase();
-            for (const group of created){
-                const btns=Array.from(group.querySelectorAll('.sidebar-tab'));
-                const matches=btns.filter(b=>b.textContent.toLocaleLowerCase().includes(q));
-                group.classList.toggle('bs76-search-empty',Boolean(q)&&!matches.length);
-                if(q && matches.length)group.open=true;
+        const more = $('admin-more');
+        const syncSearch = () => {
+            const searching = Boolean(search?.value.trim());
+            const matches = more.querySelector('.sidebar-tab:not(.bs72-filter-hidden):not(.hidden):not([hidden])');
+            more.classList.toggle('bs76-search-empty', searching && !matches);
+            if (searching && matches) more.open = true;
+        };
+        search?.addEventListener('input', syncSearch);
+        const roleSync = () => {
+            const active = admin();
+            document.body.classList.toggle('bs76-admin-active', active);
+            if (!active) {
+                more.open = false;
+                return;
             }
+            nav.hidden = false;
+            sidebarToggle.setAttribute('aria-expanded', 'true');
+            document.querySelector('.bs72-nav-finder').hidden = false;
+            syncSearch();
         };
-        search?.addEventListener('input',syncSearch);
-        const jump = dest => {
-            if (!admin()) return;
-            if(dest==='tasks') {
-                const route = document.querySelector('[data-bs41-go="tasks"]');
-                if(route) route.click();
-                else {window.binoDirectoryMode?.('tasks'); nav.querySelector('[data-worker-tab="current"]')?.click();}
-            } else if(dest==='operations') {
-                // First open the workspace, then scroll to Ijro nazorati.
-                $('admin-command-tab')?.click();
-                window.setTimeout(() => {
-                    const ops = $('bs57-operations');
-                    if (!ops || ops.closest('.hidden, [hidden]')) return;
-
-                    const header = document.querySelector('.staff-topbar');
-                    const gap = (header ? header.getBoundingClientRect().height : 80) + 16;
-                    const top = ops.getBoundingClientRect().top + window.scrollY - gap;
-
-                    window.scrollTo({
-                        top: Math.max(0, top),
-                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                            ? 'auto' : 'smooth'
-                    });
-                }, 160);
-            } else $(dest)?.click();
-        };
-        nav.addEventListener('click',event=>{const item=event.target.closest('[data-bs76-nav]');if(item)jump(item.dataset.bs76Nav);});
-        $('bs76-admin-intro')?.addEventListener('click',event=>{
-            const item=event.target.closest('[data-bs76-nav]');
-            if(item)jump(item.dataset.bs76Nav);
-        });
-        const roleSync=()=>{
-            const active=admin();
-            for(const group of created)group.classList.toggle('hidden',!active);
-            document.body.classList.toggle('bs76-admin-active',active);
-            if(active){
-                if(nav.hidden){nav.hidden=false;sidebarToggle.setAttribute('aria-expanded','true');}
-                const finder=document.querySelector('.bs72-nav-finder');
-                if(finder) finder.hidden=false;
-                syncSearch();
-            }
-        };
-        const observer=new MutationObserver(roleSync);
-        observer.observe($('workspace'),{attributes:true,attributeFilter:['class']});
-        observer.observe(document.body,{attributes:true,attributeFilter:['class']});
-        observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+        new MutationObserver(roleSync).observe($('workspace'), {attributes:true, attributeFilter:['class']});
         // Sidebar labels are translated by the original app: keep our group labels in sync.
         const langObserver=new MutationObserver(translate);
         langObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -3298,7 +3252,6 @@ button.addEventListener('click',async()=>{
       'admin-control-tab':['control','admin-control-workspace'],
       'admin-settings-tab':['settings','admin-settings-workspace'],
       'admin-employees-tab':['employees','admin-employees-workspace'],
-      'admin-archive-tab':['archive','admin-employees-workspace'],
       'admin-analytics-tab':['analytics','admin-analytics-workspace'],
       'dispatch-tab':['dispatch','dispatch-workspace'],
       'directory-approval-tab':['review','directory-review-workspace'],
@@ -3466,7 +3419,7 @@ button.addEventListener('click',async()=>{
         } else if(name==='review'){
             E('directory-approval-tab').click();
         } else if(name==='archive'){
-            E('admin-archive-tab').click();
+            E('admin-archived-tab').click();
         } else if(['analytics','employees','dispatch'].includes(name)){
             E(({analytics:'admin-analytics-tab',employees:'admin-employees-tab',dispatch:'dispatch-tab'})[name]).click();
         } else {
@@ -3509,10 +3462,13 @@ button.addEventListener('click',async()=>{
             dashboard=data;
             const m=data.metrics;
             metrics(E('bs41-home-metrics'),[
+                ['◎',lang('Bugun tushgan','За сегодня'),m.today],['⌁',lang('Biriktirilmagan','Без исполнителя'),m.unassigned],
+                ['↗',lang('Jarayonda','В работе'),m.in_progress,'progress'],['!',lang('Nazoratda','На контроле'),m.aging,'attention']
+            ]);
+            metrics(E('bs41-more-metrics'),[
                 ['◈',lang('Jami murojaatlar','Всего обращений'),m.total],['◎',lang('Ochiq','Открыто'),m.open],
-                ['↗',lang('Jarayonda','В работе'),m.in_progress,'progress'],['✓',lang('Hal qilingan','Решено'),m.resolved,'resolved'],
-                ['!',lang('Nazoratga tushgan','Требуют внимания'),m.aging,'attention'],['✕',lang('Rad etilgan','Отклонено'),m.rejected,'rejected'],
-                ['⌁',lang('Biriktirilmagan','Без исполнителя'),m.unassigned],['♛',lang('Faol xodimlar','Сотрудники'),m.workers]
+                ['✓',lang('Hal qilingan','Решено'),m.resolved,'resolved'],['✕',lang('Rad etilgan','Отклонено'),m.rejected,'rejected'],
+                ['♛',lang('Faol xodimlar','Сотрудники'),m.workers]
             ]);
             fillFeed(E('bs41-home-aging'),data.aging_items,lang('Hozircha kechikish belgisi yo‘q.','Нет обращений, требующих внимания.'),true);
             fillFeed(E('bs41-home-recent'),data.recent_items,lang('Murojaatlar yo‘q.','Обращений пока нет.'));
@@ -3526,7 +3482,7 @@ button.addEventListener('click',async()=>{
             fillFeed(E('bs41-control-list'),data.aging_items,lang('Ushbu mezon bo‘yicha murojaat yo‘q.','По этому условию обращений нет.'),true);
             E('bs41-home-note').textContent=lang(`Yangilangan: ${time(data.generated_at)}. Ogohlantirish — murojaat ${hours} soatdan oshgan, bu rasmiy ijro muddati emas.`,`Обновлено: ${time(data.generated_at)}. Сигнал — с момента подачи прошло ${hours} ч; это не официальный срок.`);
         }catch(error){
-            for(const id of ['bs41-home-metrics','bs41-control-metrics']) E(id).textContent=error.message;
+            for(const id of ['bs41-home-metrics','bs41-more-metrics','bs41-control-metrics']) E(id).textContent=error.message;
         }
     }
     function loadSettings(){E('bs41-settings-warning').value=String(safeWarning());}
@@ -3688,8 +3644,6 @@ button.addEventListener('click',async()=>{
     const menu={ 'admin-command-tab':'command','admin-map-tab':'map','admin-control-tab':'control','admin-settings-tab':'settings' };
     for(const [id,destination] of Object.entries(menu))E(id)?.addEventListener('click',()=>goto(destination));
     E('admin-brigades-tab')?.addEventListener('click',()=>goto('brigades'));
-    E('admin-reports-tab')?.addEventListener('click',exportReport);
-    E('admin-notice-tab')?.addEventListener('click',()=>{if(isAdmin())E('staff-notifications-open')?.click();});
     document.addEventListener('click',event=>{
         const target=event.target.closest('[data-bs41-go]');if(target && isAdmin())goto(target.dataset.bs41Go);
     });
@@ -3710,12 +3664,10 @@ button.addEventListener('click',async()=>{
     const categories={roads:'🛣️ Yo‘llar',lights:'💡 Yoritish',waste:'🗑️ Chiqindi',pipes:'💧 Quvurlar',parks:'🌳 Obodonlashtirish',traffic:'🚦 Belgilar',cold_water:'🚰 Sovuq suv',hot_water:'♨️ Issiq suv',electricity:'⚡ Elektr',internet:'🌐 Internet',heating:'🔥 Isitish',lift:'🛗 Lift',building:'🏢 Bino',other:'➕ Boshqa'};
     for(const [value,label] of Object.entries(categories))E('bs41-map-category').append(new Option(label,value));
     const translatable = {
-        'admin-command-tab':['Boshqaruv markazi','Центр управления'],
+        'admin-command-tab':['Bosh sahifa','Главная'],
         'admin-map-tab':['Shahar xaritasi','Карта города'],
         'admin-control-tab':['Nazorat va kechikish','Контроль сроков'],
         'admin-brigades-tab':['Brigadalar','Бригады'],
-        'admin-reports-tab':['Hisobotni olish','Скачать отчёт'],
-        'admin-notice-tab':['Bildirishnomalar','Уведомления'],
         'admin-settings-tab':['Sozlamalar','Настройки']
     };
     window.binoAdminCenterOnLang=()=>{
@@ -3723,7 +3675,7 @@ button.addEventListener('click',async()=>{
             const target=E(id)?.querySelector('span');if(target)target.textContent=lang(...values);
         }
         const headings={
-            'bs41-home-title':['Shahar boshqaruv markazi','Центр управления городом'],
+            'bs41-home-title':['Bugungi holat','Обзор'],
             'bs41-map-title':['🗺️ Shahar muammolari xaritasi','🗺️ Карта городских проблем'],
             'bs41-control-title':['⏰ Nazorat markazi','⏰ Центр контроля'],
             'bs41-settings-title':['⚙️ Administrator sozlamalari','⚙️ Настройки администратора']
@@ -4499,7 +4451,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
   'use strict';
 
   function init() {
-    const menu = document.getElementById('worker-tabs');
+    const menu = document.getElementById('admin-tools');
 
     if (!menu || document.getElementById('bs-moderation-button')) {
       return;
@@ -6038,8 +5990,8 @@ document.addEventListener("visibilitychange", () => {
       .then(r=>r.ok?r.json():null).then(user=>{
         if(sessionStorage.getItem('bino_staff') !== token || !user || user.role!=='admin')return;
         link=document.createElement('a');link.href='/staff/ops';link.textContent=label();
-        link.style.cssText='position:fixed;right:16px;bottom:16px;z-index:10020;background:#1a1c23;color:#eed090;border:1px solid #927238;padding:12px 16px;border-radius:12px;font:600 14px system-ui;text-decoration:none;box-shadow:0 6px 26px #0009';
-        document.body.append(link);
+        link.className='sidebar-tab';
+        document.getElementById('admin-tools').append(link);
       }).catch(()=>{});
   }
   new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

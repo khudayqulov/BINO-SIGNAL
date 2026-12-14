@@ -87,7 +87,7 @@ function setRoleTexts(){
     $('#staff-subtitle').textContent=t(admin?'admin_sub':'worker_sub');
     $('#staff-greeting').textContent=t('greeting')+' '+(S.staff.display_name||S.staff.username)+'!';
     $('#label-current').textContent=admin?(language==='ru'?'Обращения':'Murojaatlar'):t('current_tasks');
-    $('#label-history').textContent=admin?(language==='ru'?'Закрытые':'Yakunlanganlar'):t('work_history');
+    $('#label-history').textContent=admin?(language==='ru'?'Закрытые':'Yopilgan'):t('work_history');
     updateStaffIdentityBadge();
 }
 // Match the sidebar identity sticker to the worker's chosen specialty.
@@ -182,7 +182,7 @@ function updateWorkerTabUI(){
     $('#worker-history-count').textContent=String(closed.length);
     $('#worker-current-count').textContent=String(S.staff.role==='admin'?S.staffIssues.length:S.staffIssues.length-closed.length);
     $$('#worker-tabs .worker-tab').forEach(b=>{
-        const active=b.dataset.workerTab===S.workerTab;
+        const active=b.dataset.workerTab===S.workerTab && (S.staff.role!=='admin' || !$('.staff-board').classList.contains('hidden'));
         b.classList.toggle('is-active',active);
         b.setAttribute('aria-pressed',String(active));
         if(active)$('#board-title').textContent= S.workerTab==='history' ? (S.staff.role==='admin'?(language==='ru'?'Закрытые обращения':'Yakunlangan murojaatlar'):t('work_history')) : (S.staff.role==='admin'?(language==='ru'?'Обращения':'Murojaatlar'):t('current_tasks'));

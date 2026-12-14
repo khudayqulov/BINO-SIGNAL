@@ -34,7 +34,7 @@
         } else if(name==='review'){
             E('directory-approval-tab').click();
         } else if(name==='archive'){
-            E('admin-archive-tab').click();
+            E('admin-archived-tab').click();
         } else if(['analytics','employees','dispatch'].includes(name)){
             E(({analytics:'admin-analytics-tab',employees:'admin-employees-tab',dispatch:'dispatch-tab'})[name]).click();
         } else {
@@ -77,10 +77,13 @@
             dashboard=data;
             const m=data.metrics;
             metrics(E('bs41-home-metrics'),[
+                ['◎',lang('Bugun tushgan','За сегодня'),m.today],['⌁',lang('Biriktirilmagan','Без исполнителя'),m.unassigned],
+                ['↗',lang('Jarayonda','В работе'),m.in_progress,'progress'],['!',lang('Nazoratda','На контроле'),m.aging,'attention']
+            ]);
+            metrics(E('bs41-more-metrics'),[
                 ['◈',lang('Jami murojaatlar','Всего обращений'),m.total],['◎',lang('Ochiq','Открыто'),m.open],
-                ['↗',lang('Jarayonda','В работе'),m.in_progress,'progress'],['✓',lang('Hal qilingan','Решено'),m.resolved,'resolved'],
-                ['!',lang('Nazoratga tushgan','Требуют внимания'),m.aging,'attention'],['✕',lang('Rad etilgan','Отклонено'),m.rejected,'rejected'],
-                ['⌁',lang('Biriktirilmagan','Без исполнителя'),m.unassigned],['♛',lang('Faol xodimlar','Сотрудники'),m.workers]
+                ['✓',lang('Hal qilingan','Решено'),m.resolved,'resolved'],['✕',lang('Rad etilgan','Отклонено'),m.rejected,'rejected'],
+                ['♛',lang('Faol xodimlar','Сотрудники'),m.workers]
             ]);
             fillFeed(E('bs41-home-aging'),data.aging_items,lang('Hozircha kechikish belgisi yo‘q.','Нет обращений, требующих внимания.'),true);
             fillFeed(E('bs41-home-recent'),data.recent_items,lang('Murojaatlar yo‘q.','Обращений пока нет.'));
@@ -94,7 +97,7 @@
             fillFeed(E('bs41-control-list'),data.aging_items,lang('Ushbu mezon bo‘yicha murojaat yo‘q.','По этому условию обращений нет.'),true);
             E('bs41-home-note').textContent=lang(`Yangilangan: ${time(data.generated_at)}. Ogohlantirish — murojaat ${hours} soatdan oshgan, bu rasmiy ijro muddati emas.`,`Обновлено: ${time(data.generated_at)}. Сигнал — с момента подачи прошло ${hours} ч; это не официальный срок.`);
         }catch(error){
-            for(const id of ['bs41-home-metrics','bs41-control-metrics']) E(id).textContent=error.message;
+            for(const id of ['bs41-home-metrics','bs41-more-metrics','bs41-control-metrics']) E(id).textContent=error.message;
         }
     }
     function loadSettings(){E('bs41-settings-warning').value=String(safeWarning());}
@@ -256,8 +259,6 @@
     const menu={ 'admin-command-tab':'command','admin-map-tab':'map','admin-control-tab':'control','admin-settings-tab':'settings' };
     for(const [id,destination] of Object.entries(menu))E(id)?.addEventListener('click',()=>goto(destination));
     E('admin-brigades-tab')?.addEventListener('click',()=>goto('brigades'));
-    E('admin-reports-tab')?.addEventListener('click',exportReport);
-    E('admin-notice-tab')?.addEventListener('click',()=>{if(isAdmin())E('staff-notifications-open')?.click();});
     document.addEventListener('click',event=>{
         const target=event.target.closest('[data-bs41-go]');if(target && isAdmin())goto(target.dataset.bs41Go);
     });
@@ -278,12 +279,10 @@
     const categories={roads:'🛣️ Yo‘llar',lights:'💡 Yoritish',waste:'🗑️ Chiqindi',pipes:'💧 Quvurlar',parks:'🌳 Obodonlashtirish',traffic:'🚦 Belgilar',cold_water:'🚰 Sovuq suv',hot_water:'♨️ Issiq suv',electricity:'⚡ Elektr',internet:'🌐 Internet',heating:'🔥 Isitish',lift:'🛗 Lift',building:'🏢 Bino',other:'➕ Boshqa'};
     for(const [value,label] of Object.entries(categories))E('bs41-map-category').append(new Option(label,value));
     const translatable = {
-        'admin-command-tab':['Boshqaruv markazi','Центр управления'],
+        'admin-command-tab':['Bosh sahifa','Главная'],
         'admin-map-tab':['Shahar xaritasi','Карта города'],
         'admin-control-tab':['Nazorat va kechikish','Контроль сроков'],
         'admin-brigades-tab':['Brigadalar','Бригады'],
-        'admin-reports-tab':['Hisobotni olish','Скачать отчёт'],
-        'admin-notice-tab':['Bildirishnomalar','Уведомления'],
         'admin-settings-tab':['Sozlamalar','Настройки']
     };
     window.binoAdminCenterOnLang=()=>{
@@ -291,7 +290,7 @@
             const target=E(id)?.querySelector('span');if(target)target.textContent=lang(...values);
         }
         const headings={
-            'bs41-home-title':['Shahar boshqaruv markazi','Центр управления городом'],
+            'bs41-home-title':['Bugungi holat','Обзор'],
             'bs41-map-title':['🗺️ Shahar muammolari xaritasi','🗺️ Карта городских проблем'],
             'bs41-control-title':['⏰ Nazorat markazi','⏰ Центр контроля'],
             'bs41-settings-title':['⚙️ Administrator sozlamalari','⚙️ Настройки администратора']

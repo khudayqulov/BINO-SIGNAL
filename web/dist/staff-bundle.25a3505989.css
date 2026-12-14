@@ -9151,3 +9151,40 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+/* Keep related actions beside the list they affect. */
+.staff-page .admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.staff-page .admin-actions h2 { margin: 0 auto 0 0; }
+.staff-page .admin-actions .btn { white-space: normal; min-height: 44px; }
+html body.staff-page.bs76-admin-active #workspace #worker-tabs > .worker-tab:not(.bs72-filter-hidden) {
+  display: flex !important;
+}
+html body.staff-page.bs76-admin-active #workspace #worker-tabs :is(.hidden, [hidden], .bs72-filter-hidden, .bs76-search-empty),
+html body.staff-page.bs76-admin-active #workspace #worker-tabs[hidden],
+html body.staff-page.bs76-admin-active #workspace #wp53[hidden] {
+  display: none !important;
+}
+@media (max-width: 800px) {
+  html body.staff-page.bs76-admin-active #workspace .staff-sidebar > #worker-tabs:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px !important;
+  }
+  html body.staff-page.bs76-admin-active #workspace #worker-tabs > .sidebar-tab {
+    width: 100% !important;
+    white-space: normal !important;
+    min-height: 44px;
+    padding: 8px !important;
+  }
+  #workspace #admin-more, #workspace #bs72-menu-empty { grid-column: 1 / -1; }
+}
+.admin-totals summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+@media (max-width: 800px) {
+  body.staff-page.bs76-admin-active #workspace .bs72-nav-finder:has(input:placeholder-shown) { display: none !important; }
+}
