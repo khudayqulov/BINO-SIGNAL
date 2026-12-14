@@ -155,6 +155,7 @@ async function logout(callServer=true){
     if(window.wp53Clear)window.wp53Clear();
     document.body.classList.remove('wp53-worker-mode');
     S.staff=null;S.staffIssues=[];S.members=[];S.selectedIssue=null;S.token='';S.workerTab='current';S.quick='all';
+    clearAccountSecurity();
     window.binoClearCitizenList?.();
     window.binoClearEmployees?.();
     $('#admin-queue')?.close();
@@ -545,8 +546,73 @@ $('#toggle-password').addEventListener('click',()=>{
     $('#toggle-password').title=$('#toggle-password').getAttribute('aria-label');
     input.focus();
 });
+let securityVersion = 0;
+function clearAccountSecurity(){
+    securityVersion++;
+    $('#admin-security').hidden = true;
+    $('#security-command').textContent = '';
+    $('#security-instructions').textContent = '';
+    $('#security-chat').disabled = true;
+}
+new MutationObserver(() => {
+    if ($('#profile-modal').classList.contains('hidden')) clearAccountSecurity();
+}).observe($('#profile-modal'), {attributes:true, attributeFilter:['class']});
+
+async function openAccountSecurity(){
+    clearAccountSecurity();
+    $('#staff-revoke').textContent = tr('Boshqa qurilmalardan chiqish','Выйти на других устройствах');
+    if (S.staff?.role !== 'admin') return;
+    $('#admin-security').hidden = false;
+    $('#audit-link').textContent = tr('Harakatlar tarixi','Журнал действий');
+    const version = securityVersion;
+    const button = $('#security-chat');
+    button.textContent = 'Telegram…';
+    try {
+        const state = await req('/staff/telegram',{staff:true});
+        if (version !== securityVersion) return;
+        button.textContent = state.linked ? tr('Telegramni uzish','Отключить Telegram') : tr('Telegramni ulash','Подключить Telegram');
+        button.dataset.linked = String(state.linked);
+        button.disabled = false;
+    } catch (error) {
+        if (version === securityVersion) $('#security-instructions').textContent = error.message;
+    }
+}
+$('#security-chat').addEventListener('click', async e => {
+    const button = e.currentTarget;
+    const version = securityVersion;
+    const linked = button.dataset.linked === 'true';
+    if (linked && !confirm(tr('Telegram xabarlari uzilsinmi?', 'Отключить сообщения Telegram?'))) return;
+    button.disabled = true;
+    try {
+        if (linked) {
+            await req('/staff/telegram',{staff:true,method:'DELETE'});
+            if (version === securityVersion) await openAccountSecurity();
+        } else {
+            const data = await req('/staff/telegram/code',{staff:true,method:'POST'});
+            if (version !== securityVersion) return;
+            $('#security-instructions').textContent = tr('10 daqiqa ichida BINO SIGNAL botiga shaxsiy chatda yuboring. Kodni boshqalarga bermang.','Отправьте боту BINO SIGNAL в личном чате в течение 10 минут. Не передавайте код другим.');
+            $('#security-command').textContent = data.command;
+        }
+    } catch (error) {
+        if (version === securityVersion) {
+            button.disabled = false;
+            $('#security-instructions').textContent = error.message;
+        }
+    }
+});
+$('#staff-revoke').addEventListener('click', async e => {
+    if (!confirm(tr('Boshqa qurilmalardagi sessiyalar yopilsinmi?', 'Завершить остальные сеансы?'))) return;
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+        const result = await req('/staff/sessions/revoke-others',{method:'POST',staff:true});
+        toast(tr('Yopilgan sessiyalar soni — ', 'Завершено сеансов — ') + result.revoked);
+    } catch (error) { toast(error.message); }
+    finally { button.disabled = false; }
+});
 $('#staff-profile-open').addEventListener('click',()=>{
     if(!S.staff)return;
+    openAccountSecurity();
     $('#profile-name').value=S.staff.display_name===S.staff.username?'':S.staff.display_name;
     $('#profile-message').textContent='';$('#profile-modal').classList.remove('hidden');$('#profile-name').focus();
 });

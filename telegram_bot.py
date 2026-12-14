@@ -9,12 +9,12 @@ only by an authenticated staff member on the website.
 from __future__ import annotations
 import hashlib
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 import httpx
 from app.main import (SessionLocal, StaffTelegramCode, StaffTelegramLink,
-                      StaffNotification, ProfileReviewAlert, CitizenNotification, CitizenPhone)
+                      StaffNotification, ProfileReviewAlert, CitizenNotification, CitizenPhone, Staff, SecurityAlert)
 
 
 def _now():
@@ -87,9 +87,13 @@ async def send_pending(client, limit=40):
     """Only send already-queued, intentionally minimal text (no private phone)."""
     sent=0
     with SessionLocal() as db:
-        for model in (StaffNotification, ProfileReviewAlert, CitizenNotification):
-            rows=db.scalars(select(model).where(model.delivered_at.is_(None))
-                            .order_by(model.created_at).limit(limit)).all()
+        for model in (SecurityAlert, StaffNotification, ProfileReviewAlert, CitizenNotification):
+            pending = select(model).where(model.delivered_at.is_(None))
+            if model is SecurityAlert:
+                pending = pending.join(Staff).join(StaffTelegramLink, StaffTelegramLink.staff_id == Staff.id).where(
+                    Staff.is_active.is_(True), Staff.role == 'admin', StaffTelegramLink.chat_id > 0,
+                    model.attempt_count < 5, model.created_at > _now() - timedelta(hours=1))
+            rows = db.scalars(pending.order_by(model.created_at).limit(limit)).all()
             for item in rows:
                 if model is CitizenNotification:
                     owner=db.get(CitizenPhone, item.telegram_id)

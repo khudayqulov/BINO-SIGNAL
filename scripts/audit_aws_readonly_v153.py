@@ -121,6 +121,19 @@ def age_hours(path: Path) -> float | None:
         return None
 
 
+def traffic_flags(config: str) -> dict[str, bool]:
+    """Only report directive presence. Scope and AWS edge policy require separate review."""
+    clean = re.sub(r'#.*', '', config)
+    def has(name: str, value: str = r'[^;{}]+') -> bool:
+        return bool(re.search(r'(?:^|[;{}])\s*' + name + r'\s+' + value + r'\s*;', clean))
+    return {
+        'request_rate': has('limit_req_zone') and has('limit_req') and not has('limit_req_dry_run', 'on'),
+        'connection_limit': has('limit_conn_zone') and has('limit_conn') and not has('limit_conn_dry_run', 'on'),
+        'body_size': has('client_max_body_size', r'[1-9]\d*[kKmMgG]?'),
+        'timeouts': has('client_body_timeout') and has('client_header_timeout'),
+    }
+
+
 def audit(root: Path, backup_dir: Path) -> dict:
     result: dict = {'checks': [], 'private_permissions': {}, 'settings_flags': {},
                     'backup': {}}
@@ -171,6 +184,10 @@ def audit(root: Path, backup_dir: Path) -> dict:
         record('service:' + service, 'PASS' if code == 0 and active == 'active' else 'WARN',
                'ACTIVE' if code == 0 and active == 'active' else 'not active/unknown')
 
+    code, config = command(['nginx', '-T'])
+    for key, present in traffic_flags(config if code == 0 else '').items():
+        record('nginx_' + key, 'INFO' if present else 'WARN',
+               'Directive present, confirm site scope' if present else 'Not confirmed or dry-run')
     code, _ = command(['nginx', '-t'])
     record('nginx_syntax', 'PASS' if code == 0 else 'WARN',
            'Nginx konfiguratsiyasi o‘qilib tekshirildi' if code == 0 else 'Nginx syntax/read tekshiruvi muvaffaqiyatsiz')
@@ -235,7 +252,7 @@ def main() -> int:
         for row in state['checks']:
             print('[' + row['status'] + '] ' + row['name'] + ': ' + row['detail'])
         print('TOTALS:', {name: sum(x['status'] == name for x in state['checks'])
-                          for name in ('PASS', 'WARN', 'FAIL')})
+                          for name in ('PASS', 'INFO', 'WARN', 'FAIL')})
         print('No configuration or data was changed. PASS != public launch clearance.')
     return 1 if any(row['status'] == 'FAIL' for row in state['checks']) else 0
 

@@ -1820,6 +1820,18 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
             code.value='';change();
         }catch(e){message(e.message);}finally{btn.disabled=false;}
     });
+    const revoke = $('#citizen-revoke');
+    revoke.textContent = t('Boshqa qurilmalardan chiqish','Выйти на других устройствах');
+    revoke.addEventListener('click', async () => {
+        if (!confirm(t('Boshqa qurilmalardagi sessiyalar yopilsinmi?', 'Завершить остальные сеансы?'))) return;
+        revoke.disabled = true;
+        try {
+            const result = await call('sessions/revoke-others','POST',{});
+            $('#citizen-revoke-status').textContent = t('Yopilgan sessiyalar soni — ', 'Завершено сеансов — ') + result.revoked;
+        } catch (error) {
+            $('#citizen-revoke-status').textContent = error.message;
+        } finally { revoke.disabled = false; }
+    });
     $('#citizen-v32-logout').addEventListener('click',async()=>{
         const btn=$('#citizen-v32-logout');btn.disabled=true;
         try{await call('logout','POST',{});

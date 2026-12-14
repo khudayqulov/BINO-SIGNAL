@@ -9263,3 +9263,10 @@ html body.staff-page.bs76-admin-active #workspace #wp53[hidden] {
     transition-duration: .01ms !important;
   }
 }
+
+#profile-modal .profile-card { max-height: 90dvh; overflow-y: auto; }
+#account-security { display: grid; gap: .6rem; margin: .8rem 0; }
+#admin-security:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; }
+#account-security .btn, #citizen-revoke { min-height: 44px; white-space: normal; }
+#security-command { overflow-wrap: anywhere; user-select: all; }
+#security-command:empty, #security-instructions:empty { display: none; }

@@ -243,6 +243,25 @@ class BrigadeIssueMember(Base):
     staff_id: Mapped[int] = mapped_column(ForeignKey('staff.id'), index=True)
     is_leader: Mapped[bool] = mapped_column(Boolean, default=False)
 
+class LoginGuard(Base):
+    """One persistent counter per staff account, including all of its login aliases."""
+    __tablename__ = 'staff_login_guard'
+    staff_id: Mapped[int] = mapped_column(ForeignKey('staff.id'), primary_key=True)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    started: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    blocked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SecurityAlert(Base):
+    __tablename__ = 'security_alerts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    staff_id: Mapped[int] = mapped_column(ForeignKey('staff.id'), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class StaffToken(Base):
     __tablename__ = 'staff_tokens'
     token_hash: Mapped[str] = mapped_column(String(128), primary_key=True)
@@ -2133,6 +2152,22 @@ def confirm_citizen_phone(data: ConfirmCitizenPhone, request: Request, response:
     return {'verified': True, 'phone': phone}
 
 
+@app.post('/api/citizen/sessions/revoke-others')
+def revoke_other_citizen_sessions(request: Request, db: Session = Depends(get_db)):
+    citizen = verified_citizen(request, None, db)
+    if not citizen:
+        raise HTTPException(401, 'Avval kabinetga kiring')
+    if isinstance(citizen, SmsCitizen):
+        model, owner, cookie = SmsCitizenSession, SmsCitizenSession.citizen_id == citizen.id, 'bino_sms_session'
+    else:
+        model, owner, cookie = CitizenSession, CitizenSession.telegram_id == citizen.telegram_id, 'bino_citizen'
+    digest = hashlib.sha256(request.cookies[cookie].encode()).hexdigest()
+    removed = db.execute(delete(model).where(owner, model.token_hash != digest,
+                                            model.expires_at > datetime.now(timezone.utc))).rowcount
+    db.commit()
+    return {'revoked': removed}
+
+
 @app.post('/api/citizen/logout')
 def citizen_logout(request: Request, response: Response, db: Session = Depends(get_db)):
     cookie = request.cookies.get('bino_citizen', '')
@@ -2389,6 +2424,46 @@ class Credentials(BaseModel):
     username: str
     password: str
 
+def check_staff_password(db: Session, staff: Staff | None, password: str) -> None:
+    invalid = HTTPException(401, 'Login yoki parol noto‘g‘ri')
+    if not staff or not staff.is_active or staff.role not in ('admin', 'worker'):
+        hash_password(password, '0' * 32)
+        raise invalid
+
+    # Serialize first use on SQLite and concurrent requests across PostgreSQL workers.
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+    insert = sqlite_insert if db.get_bind().dialect.name == 'sqlite' else pg_insert
+    db.execute(insert(LoginGuard).values(staff_id=staff.id, failures=0)
+               .on_conflict_do_nothing(index_elements=['staff_id']))
+    guard = db.scalar(select(LoginGuard).where(LoginGuard.staff_id == staff.id).with_for_update())
+    db.refresh(staff, with_for_update=True)
+    now = datetime.now(timezone.utc)
+    if not staff.is_active or staff.role not in ('admin', 'worker'):
+        raise invalid
+    if guard.blocked_until and as_utc(guard.blocked_until) > now:
+        wait = math.ceil((as_utc(guard.blocked_until) - now).total_seconds())
+        raise HTTPException(429, f'Kirish vaqtincha cheklangan. {math.ceil(wait / 60)} daqiqadan keyin urining.',
+                            headers={'Retry-After': str(wait)})
+    if hmac.compare_digest(hash_password(password, staff.salt), staff.password_hash):
+        guard.failures = 0
+        guard.started = guard.blocked_until = None
+        return
+    if guard.blocked_until or not guard.started or now - as_utc(guard.started) >= timedelta(minutes=10):
+        guard.started, guard.failures, guard.blocked_until = now, 0, None
+    guard.failures += 1
+    if guard.failures >= 5:
+        guard.blocked_until = now + timedelta(minutes=15)
+        message = (f'⚠️ BINO SIGNAL · Xodim #{staff.id} ({staff.role})\n'
+                   '10 daqiqada 5 marta noto‘g‘ri parol kiritildi. Kirish 15 daqiqaga cheklandi.')
+        recipients = select(Staff.id).join(StaffTelegramLink).where(
+            Staff.role == 'admin', Staff.is_active.is_(True), StaffTelegramLink.chat_id > 0)
+        for admin_id in db.scalars(recipients):
+            db.add(SecurityAlert(staff_id=admin_id, text=message))
+    db.commit()
+    raise invalid
+
+
 @app.post('/api/staff/login')
 def staff_login(credentials: Credentials, request: Request, db: Session = Depends(get_db)):
     check_rate(request, 'login_ip', 120, 300)
@@ -2404,13 +2479,9 @@ def staff_login(credentials: Credentials, request: Request, db: Session = Depend
         matches = db.scalars(select(Staff).where(
             func.lower(Staff.display_name) == login_name).limit(2)).all()
         staff = matches[0] if len(matches) == 1 else None
-    # Even unknown logins cost one PBKDF2 pass to reduce username enumeration.
-    test_salt = staff.salt if staff else '0' * 32
-    test_hash = staff.password_hash if staff else '0' * 64
-    # Staff and ADS Center have separate login policies despite shared token storage.
-    # Only these two roles may receive a staff-login session.
-    if not staff or not staff.is_active or staff.role not in ('admin', 'worker') or not hmac.compare_digest(hash_password(credentials.password, test_salt), test_hash):
-        raise HTTPException(401, 'Login yoki parol noto‘g‘ri')
+    check_staff_password(db, staff, credentials.password)
+    if staff.role == 'admin':
+        _audit_v135_admin(db, staff, 'ADMIN_LOGIN', 'staff', staff.id, {})
     token = secrets.token_urlsafe(32)
     db.add(StaffToken(token_hash=hashlib.sha256(token.encode()).hexdigest(), staff_id=staff.id,
                       expires_at=datetime.now(timezone.utc) + timedelta(hours=12)))
@@ -2452,6 +2523,20 @@ def current_staff(request: Request, authorization: Annotated[str | None, Header(
     db.info['bino_actor'] = (staff.id, staff.username, staff.role)
     return staff
 
+@app.post('/api/staff/sessions/revoke-others')
+def revoke_other_staff_sessions(request: Request, staff: Staff = Depends(current_staff),
+                                db: Session = Depends(get_db)):
+    token = staff_bearer_token(request.headers.get('authorization'), request.headers.get('x-bino-staff-token'))
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    removed = db.execute(delete(StaffToken).where(
+        StaffToken.staff_id == staff.id, StaffToken.token_hash != digest,
+        StaffToken.expires_at > datetime.now(timezone.utc))).rowcount
+    if staff.role == 'admin':
+        _audit_v135_admin(db, staff, 'SESSIONS_REVOKED', 'staff', staff.id, {'count': removed})
+    db.commit()
+    return {'revoked': removed}
+
+
 @app.post('/api/staff/logout')
 def staff_logout(authorization: Annotated[str | None, Header()] = None,
                  x_bino_staff_token: Annotated[str | None, Header()] = None,
@@ -2460,6 +2545,8 @@ def staff_logout(authorization: Annotated[str | None, Header()] = None,
     token = staff_bearer_token(authorization, x_bino_staff_token)
     session = db.get(StaffToken, hashlib.sha256(token.encode()).hexdigest())
     if session:
+        if staff.role == 'admin':
+            _audit_v135_admin(db, staff, 'ADMIN_LOGOUT', 'staff', staff.id, {})
         db.delete(session)
         db.commit()
     return {'ok': True}
@@ -2524,6 +2611,8 @@ def telegram_link_code(request: Request, staff: Staff = Depends(current_staff), 
 def telegram_unlink(staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
     link = db.get(StaffTelegramLink, staff.id)
     if link:
+        if staff.role == 'admin':
+            _audit_v135_admin(db, staff, 'TELEGRAM_UNLINK', 'staff', staff.id, {})
         db.delete(link)
     for row in db.scalars(select(StaffTelegramCode).where(StaffTelegramCode.staff_id == staff.id)).all():
         db.delete(row)
@@ -3455,6 +3544,7 @@ def admin_reset_worker_password(worker_id: int, request: Request,
     salt = secrets.token_hex(16)
     worker.salt = salt
     worker.password_hash = hash_password(temporary, salt)
+    _audit_v135_admin(db, staff, 'PASSWORD_RESET', 'staff', worker.id, {})
     worker.must_change_password = True
     db.execute(delete(StaffToken).where(StaffToken.staff_id == worker.id))
     db.commit()

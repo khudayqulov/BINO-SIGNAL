@@ -22,9 +22,25 @@
     const id=$('#issue').value.trim();
     const qs=new URLSearchParams({limit:'50'});
     if(lastId)qs.set('before_id',lastId);
+    if($('#actor').value)qs.set('actor_id',$('#actor').value);
     if(id)qs.set('issue_id',id);
     const d=await api('/api/staff/admin/internal/audit?'+qs);
-    for(const item of d.items){const tr=document.createElement('tr');cell(tr,item.at);cell(tr,item.actor+' (#'+item.actor_id+')');cell(tr,item.action);cell(tr,item.target_type+' #'+item.target_id);cell(tr,JSON.stringify(item.details));$('#audit-body').append(tr);}
+    const actions = {ADMIN_LOGIN:'Admin kirdi',ADMIN_LOGOUT:'Admin chiqdi',ISSUE_CHANGE:'Murojaat o‘zgardi',
+      STAFF_CHANGE:'Xodim ma’lumoti o‘zgardi',SESSIONS_REVOKED:'Boshqa sessiyalar yopildi',
+      WORKER_CREATED:'Xodim qo‘shildi', PASSWORD_RESET:'Vaqtinchalik parol berildi',
+      DISPATCH_WORKER_ASSIGNED:'Ijrochi tayinlandi',TELEGRAM_UNLINK:'Telegram uzildi'};
+    const date = new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'medium'});
+    for(const item of d.items){
+      const tr=document.createElement('tr');
+      cell(tr,date.format(new Date(item.at)));
+      cell(tr,item.actor+' (#'+item.actor_id+')');
+      cell(tr,actions[item.action] || item.action);
+      cell(tr,item.target_type+' #'+item.target_id);
+      cell(tr,Object.entries(item.details).map(([key,value]) =>
+        value && typeof value==='object' && 'before' in value ? key+' '+(value.before??'—')+' → '+(value.after??'—') :
+        key+' '+JSON.stringify(value)).join(' · ') || '—');
+      $('#audit-body').append(tr);
+    }
     if(d.items.length)lastId=d.items.at(-1).id;else notice('Audit tarixida boshqa yozuv yo‘q');
   }
   async function load(){try{notice('Yangilanmoqda…');const me=await api('/api/staff/me');if(me.role!=='admin'){notice('Bu bo‘lim faqat administrator uchun');return;}await Promise.all([health(),audit(true)]);notice('Ma’lumotlar yangilandi. Maxfiy token sahifada ko‘rsatilmaydi.');}catch(e){notice('Kirish/so‘rov xatosi: '+e.message);}}

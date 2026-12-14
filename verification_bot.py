@@ -21,6 +21,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from app.main import Base, CitizenPhone, CitizenPhoneCode, CitizenSession, SmsCitizen, SmsCitizenSession, SessionLocal, engine
+from app.availability import monitor
 import telegram_bot as LEGACY
 
 ROOT = Path(__file__).resolve().parent
@@ -366,6 +367,13 @@ def _release_instance_lock(handle):
     # The OS lock itself is released on process exit, so cleanup is unnecessary.
 
 
+def monitor_recipients() -> set[int]:
+    from app.main import StaffTelegramLink, Staff
+    with SessionLocal() as db:
+        return set(db.scalars(select(StaffTelegramLink.chat_id).join(Staff).where(
+            Staff.is_active.is_(True), Staff.role == 'admin', StaffTelegramLink.chat_id > 0)))
+
+
 async def main():
     if not os.getenv('BOT_TOKEN'):
         raise SystemExit('.env faylida BOT_TOKEN ni sozlang.')
@@ -376,6 +384,9 @@ async def main():
         raise SystemExit('Bot allaqachon ishlayapti: boshqa jarayon lockni ushlab turibdi.')
     offset = _read_offset()
     last_outbox_poll = 0.0
+    watcher = None
+    if os.getenv('PUBLIC_URL', '').startswith('https://') and os.getenv('BINO_MONITOR', '1') != '0':
+        watcher = asyncio.create_task(monitor(monitor_recipients))
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(40, connect=10)) as client:
             print('BINO SIGNAL ORIGINAL DB Telegram boti ishga tushdi.')
@@ -413,6 +424,9 @@ async def main():
                     print('Telegramga ulanishda muammo:', type(exc).__name__)
                     await asyncio.sleep(5)
     finally:
+        if watcher:
+            watcher.cancel()
+            await asyncio.gather(watcher, return_exceptions=True)
         _release_instance_lock(lock_handle)
 
 

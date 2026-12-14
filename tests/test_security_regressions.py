@@ -938,3 +938,95 @@ def test_after_photo_requires_review_owner_and_exact_file(client, tokens, tmp_pa
         assert client.delete(revoke, headers=tokens['worker']).status_code == 403
         assert client.delete(revoke, headers=tokens['admin']).status_code == 200
         assert owner_client.get(path).status_code == 404
+
+
+def test_guard_aliases_expiry_and_private_telegram(client, monkeypatch):
+    import asyncio
+    import telegram_bot as bot
+    password = secrets.token_urlsafe(24)
+    salt = secrets.token_hex(16)
+    with m.SessionLocal() as db:
+        worker = m.Staff(username='guard-test', display_name='Guard Alias', role='worker',
+                         salt=salt, password_hash=m.hash_password(password, salt))
+        admin = m.Staff(username='guard-admin', role='admin', salt=salt,
+                        password_hash=m.hash_password(password, salt))
+        db.add_all([worker, admin])
+        db.flush()
+        db.add_all([m.StaffTelegramLink(staff_id=admin.id, chat_id=998111),
+                    m.StaffTelegramLink(staff_id=worker.id, chat_id=998112)])
+        db.commit()
+
+    def login(name, value):
+        return client.post('/api/staff/login', json={'username': name, 'password': value})
+
+    assert login('guard-test', 'wrong').status_code == 401
+    assert login('Guard Alias', password).status_code == 200
+    for name in ['guard-test', 'Guard Alias'] * 2 + ['guard-test']:
+        assert login(name, 'wrong').status_code == 401
+    with m._rate_lock:
+        m._rate_hits.clear()
+    blocked = login('Guard Alias', password)
+    assert blocked.status_code == 429 and 0 < int(blocked.headers['retry-after']) <= 900
+    with m.SessionLocal() as db:
+        alerts = db.scalars(select(m.SecurityAlert).where(m.SecurityAlert.staff_id == admin.id)).all()
+        assert len(alerts) == 1 and password not in alerts[0].text and 'Guard Alias' not in alerts[0].text
+        db.get(m.LoginGuard, worker.id).blocked_until = datetime.now(UTC) - timedelta(seconds=1)
+        db.commit()
+    assert login('guard-test', password).status_code == 200
+    sent = []
+
+    async def fake_method(client, name, **params):
+        if '15 daqiqaga' in params['text']:
+            sent.append(params['chat_id'])
+
+    monkeypatch.setattr(bot, 'method', fake_method)
+    asyncio.run(bot.send_pending(None))
+    asyncio.run(bot.send_pending(None))
+    assert sent == [998111]
+
+
+def test_staff_revoke_others_and_filtered_audit(client):
+    name = 'guard-history'
+    password = secrets.token_urlsafe(24)
+    salt = secrets.token_hex(16)
+    with m.SessionLocal() as db:
+        admin = m.Staff(username=name, role='admin', salt=salt, password_hash=m.hash_password(password, salt))
+        db.add(admin)
+        db.commit()
+
+    def login():
+        response = client.post('/api/staff/login', json={'username': name, 'password': password})
+        return {'X-Bino-Staff-Token': response.json()['token']}
+
+    old, current = login(), login()
+    path = '/api/staff/sessions/revoke-others'
+    assert client.post(path).status_code == 401
+    assert client.post(path, headers=current).json() == {'revoked': 1}
+    assert client.get('/api/staff/me', headers=old).status_code == 401
+    assert client.get('/api/staff/me', headers=current).status_code == 200
+    rows = client.get(f'/api/staff/admin/internal/audit?actor_id={admin.id}', headers=current).json()['items']
+    assert [row['action'] for row in rows] == ['SESSIONS_REVOKED', 'ADMIN_LOGIN', 'ADMIN_LOGIN']
+    assert password not in str(rows) and current['X-Bino-Staff-Token'] not in str(rows)
+
+
+def test_citizen_revoke_others_keeps_current_and_other_people(client):
+    path = '/api/citizen/sessions/revoke-others'
+    client.cookies.clear()
+    assert client.post(path).status_code == 401
+    tokens = [secrets.token_urlsafe(20) for _ in range(3)]
+    hashes = [hashlib.sha256(token.encode()).hexdigest() for token in tokens]
+    with m.SessionLocal() as db:
+        for i in range(3):
+            person = m.SmsCitizen(phone='+99899000200' + str(i))
+            db.add(person)
+            db.flush()
+            if i == 0:
+                owner = person.id
+            db.add(m.SmsCitizenSession(token_hash=hashes[i], citizen_id=owner if i < 2 else person.id,
+                                       expires_at=datetime.now(UTC) + timedelta(days=1)))
+        db.commit()
+    client.cookies.set('bino_sms_session', tokens[0])
+    assert client.post(path).json() == {'revoked': 1}
+    client.cookies.clear()
+    with m.SessionLocal() as db:
+        assert [bool(db.get(m.SmsCitizenSession, key)) for key in hashes] == [True, False, True]
