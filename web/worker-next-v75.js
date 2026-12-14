@@ -97,7 +97,13 @@
         badge.dataset.priority=priority;
         title.textContent=String(recommended.title||t('Nomsiz vazifa','Без названия'));
         place.textContent='⌖ '+(issueLabel(recommended)||t('Manzil belgilanmagan','Адрес не указан'));
-        chips.append(chip('◷ '+timeLabel(recommended.due_at)));
+        const due = safeDate(recommended.due_at);
+        const overdue = due !== null && due <= Date.now();
+        const soon = due !== null && !overdue && due - Date.now() <= 7200000;
+        const warning = overdue ? t('Muddati o‘tgan','Просрочено') : t('2 soatdan kam qoldi','Осталось до 2 часов');
+        const deadline = chip((overdue || soon ? '⚠ '+warning+' · ' : '◷ ')+timeLabel(recommended.due_at));
+        if (overdue) deadline.classList.add('deadline-alert');
+        chips.append(deadline);
         if(recommended.planned_on) chips.append(chip(t('Reja: ','План: ')+recommended.planned_on.split('-').reverse().join('.')));
         const stages={ASSIGNED:['Biriktirilgan','Назначено'],ON_ROUTE:['Yo‘lda','В пути'],ON_SITE:['Manzilda','На месте']};
         if(stages[recommended.stage]) chips.append(chip(t(...stages[recommended.stage])));

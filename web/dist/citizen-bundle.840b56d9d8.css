@@ -5725,13 +5725,24 @@ body {
     min-height: 44px !important;
   }
 
+  html body.bs93-gold-public > .topnav {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    z-index: 1005;
+    background: #14181f !important;
+    border-top: 1px solid #645339;
+    box-shadow: 0 -6px 18px #0003;
+  }
+  body.bs93-gold-public .footer { margin-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+  body.bs93-gold-public .bsl-top { bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+  html:has(body.bs93-gold-public) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   html body.bs93-gold-public .topnav {
     grid-column: 1 / -1;
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px !important;
     overflow: visible !important;
-    padding: 2px !important;
+    padding: 2px 2px max(4px, env(safe-area-inset-bottom)) !important;
   }
 
   html body.bs93-gold-public .topnav .navbtn {
@@ -5840,4 +5851,68 @@ html body.staff-page.bs76-admin-active #workspace #wp53[hidden] {
 .admin-totals summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
 @media (max-width: 800px) {
   body.staff-page.bs76-admin-active #workspace .bs72-nav-finder:has(input:placeholder-shown) { display: none !important; }
+}
+
+/* Compact actions and accessible status indicators. */
+.report-jumps, .proof-pair, #wp53-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.report-jumps { display: none; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 10px 0; }
+.proof-pair figure { margin: 0; min-width: 0; }
+.proof-pair img { width: 100%; height: 180px; object-fit: contain; }
+#report-form .photo-opt { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+#report-form .photo-opt input { width: 21px; min-width: 21px; height: 21px; }
+.owner-progress { display: flex; flex-wrap: wrap; padding: 0; gap: 6px 14px; list-style: none; font-size: .9rem; }
+.owner-progress [aria-current] { font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+#admin-queue {
+  width: min(92vw, 580px);
+  max-height: 80dvh;
+  padding: 18px;
+  background: #161b22;
+  color: #fff5d7;
+  border: 1px solid #83704d;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+#admin-queue::backdrop { background: #060910b8; }
+#admin-queue:not([open]), #queue-next[hidden], .worker-sync-state[hidden] { display: none !important; }
+#citizen-search label { flex: 1 1 220px; min-width: 0; }
+#citizen-search input { width: 100%; min-height: 44px; }
+#workspace button:is(.bs41-metric,.bs41-entry), .report-jumps button {
+  text-align: start;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#workspace button:is(.bs41-metric,.bs41-entry):is(:focus-visible,:hover) { outline: 2px solid #eac477; }
+#queue-rows .bs41-entry { margin-bottom: 8px; border-radius: 10px; background: #252c36; }
+#workspace .deadline-alert, #workspace button.bs41-metric[data-tone="attention"] strong {
+  color: #ff9595 !important;
+}
+.worker-sync-state { display: block; padding: 12px; color: #ffd081; }
+@media (max-width: 760px) {
+  .report-jumps { display: grid; gap: 5px; }
+  .report-jumps button {
+    font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #af9057;
+    background: #181c23; color: #ffe7ae; border-radius: 12px; min-height: 46px;
+  }
+  #wp74-console button, #wp53 button, #staff-detail button, #citizen-search button, #smart63-similar button {
+    min-height: 46px; white-space: normal; overflow-wrap: anywhere;
+  }
+  #workspace .admin-actions button, #admin-queue button { min-height: 44px; }
+  #workspace .admin-actions, #workspace .bs41-entry-copy { min-width: 0; overflow-wrap: anywhere; }
+  html body :is(.topnav, .staff-sidebar, .bs41-metric, .form-card, .btn, .issue-card, .my-report, .wp53-pane) {
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition-duration: .12s !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::after, html body *::before {
+    scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }

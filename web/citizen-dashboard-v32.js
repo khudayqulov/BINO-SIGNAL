@@ -78,7 +78,21 @@
     });
     $('#citizen-v32-logout').addEventListener('click',async()=>{
         const btn=$('#citizen-v32-logout');btn.disabled=true;
-        try{await call('logout','POST',{});showLogin();code.value='';
+        try{await call('logout','POST',{});
+            document.getElementById('report-phone').value = '';
+            document.getElementById('phone-code-input').value = '';
+            $('#citizen-v32-verified-phone').textContent = '';
+            $('#citizen-v32-edit-name').value = '';
+            $('#citizen-v32-greeting').textContent = '';
+            name.value = '';
+            document.getElementById('keep-photo').checked = false;
+            document.getElementById('report-draft-discard').click();
+            document.getElementById('track-form').reset();
+            document.getElementById('track-result').replaceChildren();
+            document.getElementById('success-card').replaceChildren();
+            document.getElementById('success-card').classList.add('hidden');
+            clearTrackedPhoto();
+            showLogin();code.value='';
             message(t('Akkauntdan chiqdingiz.','Вы вышли из аккаунта.'));change();}
         catch(e){message(e.message);}finally{btn.disabled=false;}
     });

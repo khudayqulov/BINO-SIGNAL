@@ -45,19 +45,74 @@
             if(name==='settings')loadSettings();
         }
     };
+    const queue = E('admin-queue');
+    const rows = E('queue-rows');
+    const more = E('queue-next');
+    let queueRequest;
+    queue.addEventListener('close', () => {
+        queueRequest?.abort();
+        rows.replaceChildren();
+    });
+    E('staff-logout').addEventListener('click', () => queue.close());
+
+    async function showQueue(kind, label, page = 1) {
+        if (!isAdmin()) return;
+        if (kind === 'citizens') return E('admin-citizens-tab').click();
+        if (kind === 'workers') return E('admin-employees-tab').click();
+        queueRequest?.abort();
+        const request = queueRequest = new AbortController();
+        E('queue-title').textContent = label;
+        if (page === 1) {
+            rows.replaceChildren();
+            queue.showModal();
+        }
+        more.hidden = true;
+        const note = textEl('p', '', lang('Yuklanmoqda…','Загрузка…'));
+        rows.append(note);
+        try {
+            const params = new URLSearchParams({kind, page, warning_hours:safeWarning()});
+            const data = await req('/staff/admin/queue?' + params, {staff:true, signal:request.signal});
+            if (request.signal.aborted || !isAdmin()) return;
+            note.remove();
+            for (const item of data.items) rows.append(issueEntry(item));
+            if (!rows.childElementCount) rows.textContent = lang('Murojaatlar yo‘q','Нет обращений');
+            more.hidden = !data.has_more;
+            more.onclick = () => showQueue(kind, label, page+1);
+        } catch (error) {
+            if (!request.signal.aborted) note.textContent = error.message;
+        }
+    }
+
+    async function openIssue(id) {
+        const token = S.token;
+        try {
+            const [item] = await req('/staff/issues?issue_id='+Number(id), {staff:true});
+            if (!isAdmin() || token !== S.token) return;
+            if (!item) throw Error(lang('Murojaat topilmadi','Обращение не найдено'));
+            queue.close();
+            S.staffIssues = [item, ...S.staffIssues.filter(row => row.id !== item.id)];
+            E('staff-search').value = item.code;
+            E('staff-priority-filter').value = 'all';
+            goto('tasks');
+            selectStaffIssue(item.id);
+            E('staff-detail').scrollIntoView({block:'start'});
+        } catch (error) { toast(error.message); }
+    }
+
     const metrics = (container, values) => {
         container.replaceChildren();
-        for(const [icon,label,num,tone] of values){
-            const card=textEl('div','bs41-metric');if(tone)card.dataset.tone=tone;
+        for(const [icon,label,num,tone,kind] of values){
+            const card = kind ? button('bs41-metric', '', () => showQueue(kind,label)) : textEl('div','bs41-metric');
+            if(tone)card.dataset.tone=tone;
             card.append(textEl('span','bs41-metric-icon',icon),textEl('strong','',num),textEl('small','',label));
             container.append(card);
         }
     };
     function issueEntry(issue, includeAge=false){
-        const row=textEl('div','bs41-entry');
+        const row=button('bs41-entry','',()=>openIssue(issue.id));
         const copy=textEl('div','bs41-entry-copy');
         const main=textEl('strong','',issue.title || issue.code);
-        const sub=textEl('small','',`${locationLabel(issue)} · ${includeAge?prettyAge(issue.created_at):time(issue.created_at)}`);
+        const sub=textEl('small','',`${issue.address ? locationLabel(issue) : issue.code} · ${includeAge?prettyAge(issue.created_at):time(issue.created_at)}`);
         copy.append(main,sub);
         const badge=textEl('span','bs41-status',status(issue.status));badge.dataset.status=issue.status;
         row.append(copy,badge);
@@ -73,17 +128,26 @@
         const hours=safeWarning();
         E('bs41-warning-hours').value=String(hours);
         try{
+            const token = S.token;
             const data=await req(`/staff/admin/command-center?warning_hours=${hours}`,{staff:true});
+            if (token !== S.token || !isAdmin()) return;
             dashboard=data;
             const m=data.metrics;
             metrics(E('bs41-home-metrics'),[
-                ['◎',lang('Bugun tushgan','За сегодня'),m.today],['⌁',lang('Biriktirilmagan','Без исполнителя'),m.unassigned],
-                ['↗',lang('Jarayonda','В работе'),m.in_progress,'progress'],['!',lang('Nazoratda','На контроле'),m.aging,'attention']
+                ['◎',lang('Bugun tushgan','За сегодня'),m.today,null,'today'],
+                ['⌁',lang('Biriktirilmagan','Без исполнителя'),m.unassigned,null,'unassigned'],
+                ['↗',lang('Jarayonda','В работе'),m.in_progress,'progress','in_progress'],
+                ['!',lang('Muddati o‘tgan','Просрочено'),m.overdue,'attention','overdue']
             ]);
             metrics(E('bs41-more-metrics'),[
-                ['◈',lang('Jami murojaatlar','Всего обращений'),m.total],['◎',lang('Ochiq','Открыто'),m.open],
-                ['✓',lang('Hal qilingan','Решено'),m.resolved,'resolved'],['✕',lang('Rad etilgan','Отклонено'),m.rejected,'rejected'],
-                ['♛',lang('Faol xodimlar','Сотрудники'),m.workers]
+                ['◈',lang('Jami murojaatlar','Всего обращений'),m.total,null,'total'],
+                ['◎',lang('Ochiq','Открыто'),m.open,null,'open'],
+                ['✓',lang('Hal qilingan','Решено'),m.resolved,'resolved','resolved'],
+                ['✕',lang('Rad etilgan','Отклонено'),m.rejected,'rejected','rejected'],
+                ['♛',lang('Faol xodimlar','Сотрудники'),m.workers,null,'workers'],
+                ['♙',lang('Fuqarolar','Граждане'),m.citizens,null,'citizens'],
+                ['+',lang('Bugun ro‘yxatdan o‘tganlar','Новые граждане за сегодня'),m.joined_today],
+                ['★',lang('O‘rtacha baho','Средняя оценка'),m.rating ?? '—',null,'rated']
             ]);
             fillFeed(E('bs41-home-aging'),data.aging_items,lang('Hozircha kechikish belgisi yo‘q.','Нет обращений, требующих внимания.'),true);
             fillFeed(E('bs41-home-recent'),data.recent_items,lang('Murojaatlar yo‘q.','Обращений пока нет.'));
@@ -305,5 +369,6 @@
         if(!isAdmin())return;
         window.binoAdminCenterOnLang();
         goto('command');
+        window.bino57OpsRefresh?.();
     };
 })();

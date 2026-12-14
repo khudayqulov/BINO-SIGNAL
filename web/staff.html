@@ -8,8 +8,8 @@
 <link href="/static/manifest.webmanifest" rel="manifest"/>
 <link href="/static/icons/icon-192.png" rel="icon" type="image/png"/>
 <title>BINO SIGNAL · Xodimlar portali</title>
-<link rel="stylesheet" href="/static/dist/staff-bundle.25a3505989.css">
-<script defer src="/static/dist/staff-bundle.b9fd756377.js"></script>
+<link rel="stylesheet" href="/static/dist/staff-bundle.07db963c67.css">
+<script defer src="/static/dist/staff-bundle.172b611fca.js"></script>
 
 <!-- Old static asset version (no longer loaded): /static/staff.js?v=28 -->
 
@@ -230,7 +230,7 @@
 <p class="wp70-guidance" id="wp70-photo-hint">Avval vazifani tanlang. Rasmlar mas’ul xodim va adminga ko‘rinadi.</p>
 <form class="wp53-stack" id="wp53-photo-form">
 <label class="wp53-label">Rasm turi<select id="wp53-photo-phase" name="phase"><option value="before">OLDIN — muammo holati</option><option value="after">KEYIN — bajarilgan ish</option></select></label>
-<label class="wp53-label">Rasm (JPEG/PNG/WebP, 6 MB gacha)<input accept="image/jpeg,image/png,image/webp" id="wp53-photo-file" name="photo" required="" type="file"/></label>
+<label class="wp53-label">Rasm (JPEG/PNG/WebP, 32 MB gacha)<input accept="image/jpeg,image/png,image/webp" id="wp53-photo-file" name="photo" required="" type="file"/></label>
 <button class="wp53-btn" type="submit">Rasmni yuklash ↗</button>
 </form>
 <p aria-live="polite" class="wp70-inline-status" id="wp70-photo-status" role="status"></p>
@@ -313,6 +313,11 @@
 <button class="btn" id="bs41-home-refresh" type="button" data-uz="↻ Yangilash" data-ru="↻ Обновить">↻ Yangilash</button>
 </div>
 <div aria-live="polite" class="bs41-metrics" id="bs41-home-metrics"></div>
+<dialog id="admin-queue" aria-labelledby="queue-title">
+<div class="admin-actions"><h2 id="queue-title"></h2><form method="dialog"><button class="btn" data-uz="Yopish" data-ru="Закрыть">Yopish</button></form></div>
+<div id="queue-rows" aria-live="polite"></div>
+<button class="btn" id="queue-next" type="button" data-uz="Yana ko‘rsatish" data-ru="Показать ещё">Yana ko‘rsatish</button>
+</dialog>
 <div class="bs41-columns"><article class="bs41-card"><div class="bs41-cardhead"><div><h3>⏰ E’tibor talab qilmoqda</h3></div><button class="bs41-text-button" data-bs41-go="control" type="button">Barchasini ko‘rish →</button></div><div class="bs41-feed" id="bs41-home-aging"></div></article>
 <article class="bs41-card"><div class="bs41-cardhead"><div><h3>📋 Yangi murojaatlar</h3></div><button class="bs41-text-button" data-bs41-go="tasks" type="button">Murojaatlar →</button></div><div class="bs41-feed" id="bs41-home-recent"></div></article></div>
 <!-- v56 Operations sync. Visible only inside the server-guarded admin center. -->
@@ -352,7 +357,7 @@
 <div class="v39-analytics-layout"><article class="v39-analytics-card"><h3>📅 Kunlik murojaatlar</h3><div aria-label="Kunlik murojaatlar grafikasi" class="v39-chart" id="v39-trend" role="img"></div><p class="v39-legend">🟡 Kelib tushgan   🟢 Yakunlangan (joriy holat)</p></article><article class="v39-analytics-card"><h3>📋 Holatlar</h3><div id="v39-statuses"></div></article><article class="v39-analytics-card"><h3>🏙️ Muammo turlari</h3><div id="v39-categories"></div></article><article class="v39-analytics-card"><h3>👷 Ijrochilar</h3><div id="v39-workers"></div></article></div>
 <div class="v86-shell" id="v86-shell">
 <header class="v86-head"><div><h3>Shahar xizmatlari tahlili</h3><p>Murojaatlar, ish sifati, muddatlar va mikrorayonlar — bir joyda.</p></div><div class="v86-actions"><button id="v86-reload" type="button">↻ Yangilash</button><button id="v86-pdf" type="button">↓ PDF</button><button id="v86-xlsx" type="button">↓ Excel</button></div></header>
-<div class="v86-filters"><label>Davr <select id="v86-days"><option value="7">7 kun</option><option selected="" value="30">30 kun</option><option value="90">90 kun</option><option value="365">1 yil</option><option value="custom">Sanalarni tanlash</option></select></label><label>Boshlanish <input disabled="" id="v86-start" type="date"/></label><label>Tugash <input disabled="" id="v86-end" type="date"/></label><label>Muammo turi <select id="v86-category"><option value="">Barchasi</option></select></label><label>Xodim <input id="v86-worker-search" placeholder="Ism bilan qidirish" type="search"/></label></div>
+<div class="v86-filters"><label>Davr <select id="v86-days"><option value="1" data-uz="Bugun" data-ru="Сегодня">Bugun</option><option value="7">7 kun</option><option selected="" value="30">30 kun</option><option value="90">90 kun</option><option value="365">1 yil</option><option value="custom">Sanalarni tanlash</option></select></label><label>Boshlanish <input disabled="" id="v86-start" type="date"/></label><label>Tugash <input disabled="" id="v86-end" type="date"/></label><label>Muammo turi <select id="v86-category"><option value="">Barchasi</option></select></label><label>Xodim <input id="v86-worker-search" placeholder="Ism bilan qidirish" type="search"/></label></div>
 <p aria-live="polite" class="v86-feedback" id="v86-feedback" role="status">Statistikani ochish uchun «Statistika» bo‘limiga kiring.</p>
 <div aria-live="polite" class="v86-kpis" id="v86-kpis"></div>
 <div class="v86-grid">
@@ -383,6 +388,12 @@
 <div class="directory-heading">
 <h2 id="admin-citizens-title" data-uz="Ro‘yxatdan o‘tgan fuqarolar" data-ru="Зарегистрированные граждане">Ro‘yxatdan o‘tgan fuqarolar</h2>
 </div>
+<form id="citizen-search" class="admin-actions" autocomplete="off">
+<label><span data-uz="Ism yoki telefon" data-ru="Имя или телефон">Ism yoki telefon</span>
+<input id="citizen-search-term" type="search" maxlength="100" autocomplete="off"></label>
+<button class="btn btn-gold" type="submit" data-uz="Qidirish" data-ru="Найти">Qidirish</button>
+<button class="btn" type="reset" data-uz="Tozalash" data-ru="Очистить">Tozalash</button>
+</form>
 <div class="v86-card">
 <div class="v86-scroll">
 <table aria-labelledby="admin-citizens-title">

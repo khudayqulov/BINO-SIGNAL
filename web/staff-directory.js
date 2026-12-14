@@ -7,6 +7,16 @@
     const sections=[document.querySelector('.staff-intro'),E('staff-stats'),document.querySelector('.staff-board')];
     let display='tasks', lastProfile=null, employees=[], selectedEmployee=null;
     let citizenPage = 1;
+    let searchTerm = '';
+    E('citizen-search').addEventListener('submit', event => {
+        event.preventDefault();
+        searchTerm = E('citizen-search-term').value.trim();
+        loadCitizens();
+    });
+    E('citizen-search').addEventListener('reset', () => {
+        searchTerm = '';
+        loadCitizens();
+    });
     let citizenRequest;
     const citizenDate = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Tashkent', dateStyle: 'short', timeStyle: 'short',
@@ -16,6 +26,8 @@
         citizenRequest?.abort();
         citizenRequest = undefined;
         citizenPage = 1;
+        searchTerm = '';
+        E('citizen-search-term').value = '';
         E('admin-citizens-rows').replaceChildren();
         E('admin-citizens-status').textContent = '';
         E('admin-citizens-prev').disabled = true;
@@ -35,7 +47,8 @@
         rows.replaceChildren();
         status.textContent = txt('Yuklanmoqda…', 'Загрузка…');
         try {
-            const result = await req('/staff/admin/citizens?page=' + page, {
+            const result = await req('/staff/admin/citizens/search', {
+                method: 'POST', body: JSON.stringify({query:searchTerm, page}),
                 staff: true, cache: 'no-store', signal: request.signal,
             });
             if (request.signal.aborted || S.staff?.role !== 'admin') return;
@@ -63,6 +76,11 @@
     }
 
     window.binoClearCitizenList = clearCitizenList;
+    window.binoClearEmployees = () => {
+        employees = [];
+        selectedEmployee = null;
+        E('admin-employees-search').value = '';
+    };
     function setMessage(message,error=false){const box=E('directory-feedback');box.textContent=message;box.classList.toggle('error',error);}
     const headings = {
         create: ['Xodim qo‘shish','Добавить сотрудника'],
@@ -253,19 +271,27 @@
     }
     async function loadEmployees(){
         E('admin-employees-list').textContent=txt('Yuklanmoqda…','Загрузка…');
-        try{employees=await req('/staff/admin/employees?view='+(display==='archive'?'archive':'active'),{staff:true});
+        const token = S.token;
+        const view = display;
+        try{
+            const result = await req('/staff/admin/employees?view='+(view==='archive'?'archive':'active'),{staff:true});
+            if (token !== S.token || view !== display) return;
+            employees = result;
             if(selectedEmployee&&!employees.some(p=>p.id===selectedEmployee)){selectedEmployee=null;E('admin-employee-details').innerHTML='<div class="directory-empty">'+txt('Xodimni tanlang.','Выберите сотрудника.')+'</div>';}
             renderEmployees();if(selectedEmployee)await openEmployee(selectedEmployee);}
         catch(err){E('admin-employees-list').textContent=err.message;}
     }
     async function openEmployee(id){
         selectedEmployee=id;renderEmployees();const box=E('admin-employee-details');box.textContent=txt('Yuklanmoqda…','Загрузка…');
+        const token = S.token;
         try{const p=await req('/staff/admin/employees/'+id,{staff:true});
+          if (token !== S.token || id !== selectedEmployee) return;
           box.innerHTML=`<div class="admin-employee-header"><span>👷</span><div><h3>${safe(p.name)}</h3><small>@${safe(p.username)} · ${safe(p.organization||'—')}</small></div><b class="directory-status" data-status="${safe(p.status)}">${status(p.status)}</b></div>
           <p class="admin-employee-position">${safe(p.position||'—')} · ${safe(p.organization||'—')}</p>
           <div class="work-direction v23-direction-large">${safe(p.direction_badge?.icon||'🛠️')} ${safe(p.specialization||txt('Yo‘nalish belgilanmagan','Специализация не указана'))}</div>
           ${p.is_active?`<button type="button" class="btn v23-offboard-danger" data-offboard-id="${Number(p.id)}">${txt('⛔ Akkauntni o‘chirish','⛔ Удалить учётную запись')}</button>`:`<p class="v23-archived">🔒 ${txt('Akkaunt o‘chirilgan; hisobot tarixi saqlangan.','Учётная запись отключена; история сохранена.')} ${safe(p.deactivated_reason||'')}</p>`}
           <div class="admin-employee-stats"><div><b>${p.total_tasks}</b><small>${txt('Vazifalar','Задач')}</small></div><div><b>${p.resolved}</b><small>${txt('Yakunlangan','Завершено')}</small></div><div><b>${p.active}</b><small>${txt('Faol','Активных')}</small></div><div><b>${score(p.average_stars)}</b><small>${txt('Murojaatlar bahosi','Оценки заявок')} (${p.ratings_count})</small></div></div>
+          <p>${txt('Yakunlangan vazifalar ulushi','Доля выполненных задач')} · ${p.total_tasks ? Math.round(100*p.resolved/p.total_tasks)+'%' : '—'}</p>
           ${ratingProfile(p)}
           <p class="admin-employee-clarification">${txt('⭐ Baholar xodimga shaxsan emas, u ishlagan murojaatlarga berilgan. Brigada ishlari ham hisobga olinadi.','⭐ Это оценки заявок, в которых участвовал сотрудник, включая бригадные работы.')}</p>
           <div class="admin-employee-block"><h4>${txt('📋 Bajargan va joriy vazifalari','📋 Задачи и выполненные работы')}</h4>${!p.tasks.length?`<p>${txt('Vazifalar hali mavjud emas.','Задач пока нет.')}</p>`:p.tasks.map(i=>`<article class="admin-task"><div><strong>${safe(i.code)}</strong> <span class="directory-status">${safe(i.status)}</span> <small>${fmtDate(i.updated_at)}</small></div><b>${safe(i.title)}</b><small>📍 ${safe(i.address)} · ${i.assigned_as==='brigade'?txt('Brigada','Бригада'):txt('Yakka','Индивидуально')} · 📸 ${i.proofs_submitted}</small>${i.rating?`<p class="admin-task-rating">${'★'.repeat(i.rating)}${'☆'.repeat(5-i.rating)} · ${safe(i.comment||'—')}</p>`:''}</article>`).join('')}</div>

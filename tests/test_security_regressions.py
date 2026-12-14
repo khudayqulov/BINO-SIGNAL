@@ -787,3 +787,154 @@ def test_verification_bot_issues_5_char_code_accepted_by_api(client):
     r = client.post('/api/citizen/phone/confirm', json={'code': code.lower()})
     assert r.status_code == 200, r.text
     assert r.json()['verified'] is True
+
+
+def test_staff_pages_deny_embedding_and_cache(client):
+    page = client.get('/xodim')
+    assert page.status_code == 200
+    assert "frame-ancestors 'none'" in page.headers['content-security-policy']
+    assert page.headers['cache-control'] == 'no-store'
+    assert 'page-panel' not in client.get('/').text
+
+
+def test_private_search_authorization_and_literal_matching(client, tokens):
+    path = '/api/staff/admin/citizens/search'
+    with m.SessionLocal() as db:
+        db.add(m.SmsCitizen(full_name='Name_41%', phone='+998000000491'))
+        db.commit()
+    query = {'query': 'name_41%'}
+    assert client.post(path, json=query).status_code == 401
+    assert client.post(path, headers=tokens['worker'], json=query).status_code == 403
+    for value in ['name_41%', '+998 (00) 000-04-91', '41%']:
+        response = client.post(path, headers=tokens['admin'], json={'query': value})
+        assert response.headers['cache-control'] == 'no-store'
+        assert [item['phone'] for item in response.json()['items']] == ['+998000000491']
+    assert client.post(path, headers=tokens['admin'], json={'query': 'x'*101}).status_code == 422
+
+
+def test_suggestions_obey_publication_and_review(client, monkeypatch):
+    path = '/api/similar-issues'
+    data = {'category': 'lights', 'title': 'Streetlamps'}
+    with m.SessionLocal() as db:
+        item = m.Issue(code='BINO-SYNTHETIC-21', title='Streetlamps private original', category='lights',
+                       description='Private description', address='Private address', status='NEW',
+                       identity='citizen:test', phone='+998000000012', tracking_secret_hash='0'*64,
+                       moderation_status='PUBLISHED', public_title='Streetlamps repaired',
+                       public_description='Public text', public_area='Public area')
+        db.add(item)
+        db.flush()
+        item.public_text_approved_hash = m._bino_public_text_digest(item)
+        db.commit()
+    assert client.post(path, json=data).json()['similar'] == []
+    monkeypatch.setattr(m, 'public_issue_publication_enabled', lambda: True)
+    for response in [client.post(path, json=data), client.get(path, params=data)]:
+        assert response.headers['cache-control'] == 'no-store'
+        assert response.json()['similar'][0]['address'] == 'Public area'
+        assert 'private' not in response.text.lower()
+        assert 'lat' not in response.json()['similar'][0]
+    with m.SessionLocal() as db:
+        db.scalar(select(m.Issue).where(m.Issue.code == 'BINO-SYNTHETIC-21')).moderation_status = 'PENDING'
+        db.commit()
+    assert client.post(path, json=data).json()['similar'] == []
+
+
+def test_recheck_is_owner_only_idempotent_and_preserves_resolution(client):
+    key = secrets.token_urlsafe(30)
+    with m.SessionLocal() as db:
+        issue = m.Issue(code='BINO-SYNTHETIC-22', title='Synthetic lamp', category='lights',
+                        description='Example', address='Example', status='RESOLVED',
+                        identity='citizen:test', phone='+998000000012',
+                        tracking_secret_hash=hashlib.sha256(key.encode()).hexdigest())
+        db.add(issue)
+        db.commit()
+        issue_id = issue.id
+    path = f'/api/issues/{issue_id}/recheck'
+    assert client.post(path, json={}).status_code == 403
+    for _ in range(2):
+        assert client.post(path, json={'tracking_secret': key}).status_code == 200
+    with m.SessionLocal() as db:
+        assert db.get(m.Issue, issue_id).status == 'RESOLVED'
+        assert len(db.scalars(select(m.IssueEvent).where(m.IssueEvent.issue_id == issue_id)).all()) == 1
+        assert db.scalar(select(m.StaffNotification).where(m.StaffNotification.issue_id == issue_id))
+
+
+def test_admin_queue_deadlines_and_worker_scope(client, tokens):
+    from app.smart_features import SmartIssuePolicy
+    with m.SessionLocal() as db:
+        issue = m.Issue(code='BINO-SYNTHETIC-23', title='Synthetic lamp', category='lights',
+                        description='Example', address='Example', status='NEW', identity='citizen:test',
+                        phone='+998000000012', tracking_secret_hash='0'*64)
+        db.add(issue)
+        db.flush()
+        issue_id = issue.id
+        db.add(SmartIssuePolicy(issue_id=issue.id, due_at=datetime.now(UTC)-timedelta(hours=1)))
+        db.commit()
+    path = '/api/staff/admin/queue?kind=overdue'
+    assert client.get(path, headers=tokens['worker']).status_code == 403
+    assert client.get('/api/staff/issues', params={'issue_id': issue_id}, headers=tokens['worker']).json() == []
+    rows = client.get(path, headers=tokens['admin']).json()['items']
+    assert any(row['id'] == issue_id for row in rows)
+    assert all('phone' not in row and 'identity' not in row for row in rows)
+    data = client.get('/api/staff/admin/command-center', headers=tokens['admin']).json()['metrics']
+    assert data['overdue'] >= 1 and data['citizens'] >= data['joined_today']
+    for days in [1, 7, 30]:
+        result = client.get('/api/staff/admin/analytics-pro', params={'days': days}, headers=tokens['admin'])
+        assert result.json()['period']['days'] == days
+
+
+def test_after_photo_requires_review_owner_and_exact_file(client, tokens, tmp_path, monkeypatch):
+    from PIL import Image
+
+    monkeypatch.setattr(m, 'PROOF_UPLOAD', tmp_path)
+    photo = tmp_path / ('e'*32 + '.jpg')
+    Image.new('RGB', (30, 20), 'blue').save(photo, 'JPEG')
+    content = photo.read_bytes()
+    owner_token = secrets.token_urlsafe(42)
+    other_token = secrets.token_urlsafe(42)
+    with m.SessionLocal() as db:
+        owner = m.SmsCitizen(phone='+998000000332')
+        db.add(owner)
+        db.flush()
+        db.add(m.SmsCitizenSession(token_hash=hashlib.sha256(owner_token.encode()).hexdigest(),
+                                  citizen_id=owner.id, expires_at=datetime.now(UTC)+timedelta(days=1)))
+        other = m.SmsCitizen(phone='+998000000333')
+        db.add(other)
+        db.flush()
+        db.add(m.SmsCitizenSession(token_hash=hashlib.sha256(other_token.encode()).hexdigest(),
+                                  citizen_id=other.id, expires_at=datetime.now(UTC)+timedelta(days=1)))
+        worker = db.scalar(select(m.Staff).where(m.Staff.username == 'security-test-worker'))
+        task = m.Issue(code='BINO-SYNTHETIC-24', title='Test repair', category='lights',
+                       description='Example', address='Example', status='PENDING_REVIEW',
+                       assigned_to=worker.id, identity=f'sms:{owner.id}', phone=owner.phone,
+                       tracking_secret_hash='0'*64)
+        db.add(task)
+        db.flush()
+        proof = m.WorkerEvidence(issue_id=task.id, staff_id=worker.id, phase='after', filename=photo.name)
+        db.add(proof)
+        db.flush()
+        issue_id, photo_id = task.id, proof.id
+        db.commit()
+    path = f'/api/my/issues/{issue_id}/after-photo'
+    review = f'/api/staff/worker-pro/issues/{issue_id}/review'
+    revoke = f'/api/staff/admin/issues/{issue_id}/after-photo'
+    body = {'decision': 'approve', 'note': 'Checked repair', 'owner_photo': {
+        'photo_id': photo_id, 'legacy': False, 'digest': '0'*64}}
+    with TestClient(client.app, cookies={'bino_sms_session': owner_token}) as owner_client:
+        assert owner_client.get(path).status_code == 404
+        assert client.post(review, headers=tokens['worker'], json=body).status_code == 403
+        assert client.post(review, headers=tokens['admin'], json=body).status_code == 409
+        body['owner_photo']['digest'] = hashlib.sha256(content).hexdigest()
+        assert client.post(review, headers=tokens['admin'], json=body).status_code == 200
+        with TestClient(client.app) as stranger:
+            assert stranger.get(path).status_code == 401
+            stranger.cookies.set('bino_sms_session', other_token)
+            assert stranger.get(path).status_code == 404
+        assert owner_client.get('/api/my/issues').json()[0]['has_after_photo']
+        result = owner_client.get(path)
+        assert result.headers['cache-control'] == 'no-store'
+        assert result.content == content
+        photo.write_bytes(b'changed')
+        assert owner_client.get(path).status_code == 409
+        assert client.delete(revoke, headers=tokens['worker']).status_code == 403
+        assert client.delete(revoke, headers=tokens['admin']).status_code == 200
+        assert owner_client.get(path).status_code == 404

@@ -321,27 +321,37 @@ def distance_m(a,b,c,d):
     return 6371000*math.hypot(dx,dy)
 
 
-def find_similar(db,category:str,address:str,building_id:int|None,lat:float|None,lng:float|None,title:str,limit=5):
-    if category not in CATEGORY_IDS:return []
-    recent=now_utc()-timedelta(days=30)
-    q=select(Issue).where(Issue.category==category,Issue.status.not_in(CLOSED_STATUSES),
-                   Issue.created_at>=recent).order_by(Issue.created_at.desc()).limit(350)
-    candidates=[]
-    title_words=set(w for w in norm_address(title).split() if len(w)>3)
-    for i in db.scalars(q):
-        strong=bool(building_id and i.building_id==building_id)
-        dist=distance_m(lat,lng,i.lat,i.lng) if None not in (lat,lng,i.lat,i.lng) else None
-        same=norm_address(address)==norm_address(i.address) and len(norm_address(address))>=7
-        close=dist is not None and dist<=250
-        if not (strong or close or same):continue
-        common=title_words & set(norm_address(i.title).split())
-        if not (strong or len(common)>=1 or (same and not title_words)):
+def find_similar(db: Session, category: str, title: str, limit: int = 5) -> list[dict]:
+    from .main import issue_public_safe, public_issue_publication_enabled
+    if not public_issue_publication_enabled() or category not in CATEGORY_IDS:
+        return []
+    # Match only reviewed public text. Do not infer private coordinates or building IDs.
+    q = select(Issue).where(Issue.category == category, Issue.moderation_status == 'PUBLISHED',
+                            Issue.status.not_in(CLOSED_STATUSES), Issue.created_at >= now_utc()-timedelta(days=30)
+                            ).order_by(Issue.created_at.desc()).limit(350)
+    words = {w for w in norm_address(title).split() if len(w) > 3}
+    candidates = []
+    for issue in db.scalars(q):
+        safe = issue_public_safe(issue, db, votes=0)
+        if not words.intersection(norm_address(safe['title']).split()):
             continue
-        candidates.append({'id':i.id,'code':i.code,'address':i.address,'title':i.title[:150],
-            'status':i.status,'votes':vote_count(db,i.id),
-            'approx_distance_m':round(dist) if dist is not None else None})
-        if len(candidates)>=limit:break
+        item = {key: safe[key] for key in ('id', 'code', 'title', 'address', 'status')}
+        item['votes'] = vote_count(db, issue.id)
+        candidates.append(item)
+        if len(candidates) >= limit:
+            break
     return candidates
+
+
+class SimilarQuery(BaseModel):
+    category: str = Field(max_length=40)
+    title: str = Field(max_length=150)
+
+
+@app.post('/api/similar-issues')
+def suggest_reports(request: Request, data: SimilarQuery, db: Session = Depends(get_db)):
+    check_rate(request, 'duplicate_suggestions', 50, 60)
+    return {'similar': find_similar(db, data.category, data.title)}
 
 
 @app.get('/api/similar-issues')
@@ -352,10 +362,7 @@ def similar_issues(request:Request,category:str=Query(max_length=40),
         lat:float|None=None,lng:float|None=None,
         db:Session=Depends(get_db)):
     check_rate(request,'duplicate_suggestions',50,60)
-    if (lat is None)!=(lng is None) or (lat is not None and not in_pilot_bounds(lat, lng)):
-        raise HTTPException(422,'Koordinata xato')
-    if building_id and not db.get(Building,building_id):raise HTTPException(422,'Bino mavjud emas')
-    return {'similar':find_similar(db,category,address,building_id,lat,lng,title),
+    return {'similar':find_similar(db, category, title),
             'note':'Mavjud murojaatni tasdiqlashingiz mumkin; yangi muammo yuborish ham mumkin.'}
 
 
