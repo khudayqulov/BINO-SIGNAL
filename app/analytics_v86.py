@@ -47,8 +47,8 @@ def resolve_range(days:int, start:str|None, end:str|None):
         except (TypeError,ValueError):
             raise HTTPException(422, 'Sana YYYY-MM-DD formatida bo\u2018lishi kerak')
     else:
-        if days not in (7,30,90,365):
-            raise HTTPException(422, 'Davr: 7, 30, 90 yoki 365 kun')
+        if days not in (1,7,30,90,365):
+            raise HTTPException(422, 'Davr: 1, 7, 30, 90 yoki 365 kun')
         first,last = local_today-timedelta(days=days-1),local_today
     if last < first or (last-first).days >= MAX_DAYS or last > local_today:
         raise HTTPException(422, 'Davr noto\u2018g\u2018ri yoki 366 kundan oshgan')

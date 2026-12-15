@@ -243,6 +243,25 @@ class BrigadeIssueMember(Base):
     staff_id: Mapped[int] = mapped_column(ForeignKey('staff.id'), index=True)
     is_leader: Mapped[bool] = mapped_column(Boolean, default=False)
 
+class LoginGuard(Base):
+    """One persistent counter per staff account, including all of its login aliases."""
+    __tablename__ = 'staff_login_guard'
+    staff_id: Mapped[int] = mapped_column(ForeignKey('staff.id'), primary_key=True)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    started: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    blocked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SecurityAlert(Base):
+    __tablename__ = 'security_alerts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    staff_id: Mapped[int] = mapped_column(ForeignKey('staff.id'), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class StaffToken(Base):
     __tablename__ = 'staff_tokens'
     token_hash: Mapped[str] = mapped_column(String(128), primary_key=True)
@@ -417,6 +436,16 @@ class IssueProof(Base):
     photo_name: Mapped[str] = mapped_column(String(120))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
+class OwnerPhotoApproval(Base):
+    """A revocable grant for one reviewed after-photo, never a public URL."""
+    __tablename__ = 'owner_photo_approvals'
+    issue_id: Mapped[int] = mapped_column(ForeignKey('issues.id'), primary_key=True)
+    admin_id: Mapped[int] = mapped_column(ForeignKey('staff.id'))
+    filename: Mapped[str] = mapped_column(String(120))
+    digest: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
 class IssueFeedback(Base):
     """One owner rating/comment per resolved issue; visible to owner and staff only."""
     __tablename__ = 'issue_feedback'
@@ -564,15 +593,17 @@ async def security_headers(request: Request, call_next):
     response.headers['X-Permitted-Cross-Domain-Policies'] = 'none'
     response.headers['X-Frame-Options'] = 'DENY' if request.url.path.startswith('/xodim') or request.url.path.startswith('/staff') else 'SAMEORIGIN'
     response.headers['Permissions-Policy'] = 'geolocation=(self), camera=(self), microphone=(), payment=()'
-    response.headers['Content-Security-Policy'] = ("default-src 'self'; base-uri 'self'; object-src 'none'; "
+    staff_page = request.url.path.startswith(('/xodim', '/staff'))
+    ancestors = "'none'" if staff_page else "'self'"
+    response.headers['Content-Security-Policy'] = (f"frame-ancestors {ancestors}; default-src 'self'; base-uri 'self'; object-src 'none'; "
         "script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; "
         "style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; "
         "img-src 'self' data: blob: https:; font-src 'self' data:; "
         "connect-src 'self' https:; form-action 'self'")
     if os.getenv('APP_ENV') in ('production', 'staging') and request.url.scheme == 'https':
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
-    if request.url.path in {'/xodim', '/staff'} or request.url.path.startswith(
-            ('/api/staff/', '/api/my/', '/api/citizen/', '/api/track', '/api/issues/')) or request.url.path == '/api/issues':
+    if staff_page or request.url.path.startswith(
+            ('/api/similar-issues', '/api/staff/', '/api/my/', '/api/citizen/', '/api/track', '/api/issues/')) or request.url.path == '/api/issues':
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -1000,7 +1031,7 @@ def healthz(db: Session = Depends(get_db)):
 
 @app.get('/api/meta')
 def meta():
-    return {'city': 'Zarafshon', 'categories': [{'id': k, 'name': label, 'scope': scope} for k, label, scope in CATEGORIES], 'thresholds': [5, 10], 'bot_username': '', 'login_bot_username': os.getenv('BOT_USERNAME', '').lstrip('@'), 'phone_verification_required': os.getenv('REQUIRE_VERIFIED_PHONE', '1') != '0', 'phone_verification_available': bool(os.getenv('BOT_TOKEN', '').strip()) or sms_enabled()}
+    return {'city': 'Zarafshon', 'public_suggestions': public_issue_publication_enabled(), 'categories': [{'id': k, 'name': label, 'scope': scope} for k, label, scope in CATEGORIES], 'thresholds': [5, 10], 'bot_username': '', 'login_bot_username': os.getenv('BOT_USERNAME', '').lstrip('@'), 'phone_verification_required': os.getenv('REQUIRE_VERIFIED_PHONE', '1') != '0', 'phone_verification_available': bool(os.getenv('BOT_TOKEN', '').strip()) or sms_enabled()}
 
 @app.get('/api/buildings')
 def buildings(q: str = '', db: Session = Depends(get_db)):
@@ -1479,10 +1510,13 @@ def my_issues(request: Request, response: Response,
     rows = list(db.scalars(select(Issue).where(Issue.identity == identity)
                           .order_by(Issue.created_at.desc()).limit(100)))
     votes, buildings = public_issue_context(db, rows)
+    approved = set(db.scalars(select(OwnerPhotoApproval.issue_id).where(
+        OwnerPhotoApproval.issue_id.in_([i.id for i in rows])))) if rows else set()
     plans = citizen_issue_plan_dates(db, rows)
     return [{**issue_public(i, db, votes=votes.get(i.id, 0), building=buildings.get(i.building_id)),
              'history': issue_history(i, db),
              'planned_on': plans.get(i.id),
+             'has_after_photo': i.status == 'RESOLVED' and i.id in approved,
              'resolution_note': i.resolution_note,
              'responsible': public_responsible(i, db), 'feedback': feedback_public(i.id, db)} for i in rows]
 
@@ -1537,6 +1571,40 @@ def feedback_public(issue_id: int, db: Session):
             'created_at': record.created_at.isoformat()} if record else None
 
 
+class ReviewRequest(BaseModel):
+    tracking_secret: str | None = Field(default=None, max_length=150)
+
+
+def require_issue_owner(issue: Issue, identity: str | None, secret: str | None) -> None:
+    if identity and identity == issue.identity:
+        return
+    if secret and hmac.compare_digest(issue.tracking_secret_hash, hashlib.sha256(secret.encode()).hexdigest()):
+        return
+    raise HTTPException(403, 'Faqat murojaat muallifiga ruxsat etilgan')
+
+
+@app.post('/api/issues/{issue_id}/recheck')
+def request_recheck(issue_id: int, form: ReviewRequest, request: Request,
+                    x_telegram_init_data: Annotated[str | None, Header()] = None,
+                    db: Session = Depends(get_db)):
+    check_rate(request, 'issue_recheck', 15, 3600)
+    identity = citizen_identity(request, x_telegram_init_data, db, required=False)
+    issue = db.scalar(select(Issue).where(Issue.id == issue_id).with_for_update())
+    if not issue:
+        raise HTTPException(404, 'Murojaat topilmadi')
+    require_issue_owner(issue, identity, form.tracking_secret)
+    if issue.status != 'RESOLVED':
+        raise HTTPException(409, 'Faqat hal qilingan murojaatni qayta tekshirish mumkin')
+    if db.scalar(select(IssueEvent.id).where(IssueEvent.issue_id == issue_id, IssueEvent.actor == 'recheck')):
+        return {'ok': True}
+    message = 'Fuqaro muammo hal bo‘lmaganini bildirdi. Qayta tekshirish so‘raldi.'
+    db.add(IssueEvent(issue_id=issue_id, status=issue.status, actor='recheck', message=message))
+    for admin_id in db.scalars(select(Staff.id).where(Staff.role == 'admin', Staff.is_active.is_(True))):
+        db.add(StaffNotification(staff_id=admin_id, issue_id=issue_id, text=f'{issue.code} · {message}'))
+    db.commit()
+    return {'ok': True}
+
+
 class FeedbackForm(BaseModel):
     stars: int = Field(ge=1, le=5)
     comment: str = Field(default='', max_length=700)
@@ -1551,15 +1619,10 @@ def submit_issue_feedback(issue_id: int, form: FeedbackForm, request: Request, r
     issue = db.get(Issue, issue_id)
     if not issue:
         raise HTTPException(404, 'Murojaat topilmadi')
+    identity = citizen_identity(request, x_telegram_init_data, db, required=False)
+    require_issue_owner(issue, identity, form.tracking_secret)
     if issue.status != 'RESOLVED':
         raise HTTPException(409, 'Faqat hal qilingan murojaat baholanadi')
-    identity = citizen_identity(request, x_telegram_init_data, db, required=False)
-    owner = issue.identity == identity if identity else False
-    # Existing browser-only owners still have an ID + one-time tracking secret.
-    secret_good = bool(form.tracking_secret and hmac.compare_digest(
-        issue.tracking_secret_hash, hashlib.sha256(form.tracking_secret.encode()).hexdigest()))
-    if not owner and not secret_good:
-        raise HTTPException(403, 'Baholash faqat murojaat muallifiga ruxsat etilgan')
     if db.get(IssueFeedback, issue_id):
         raise HTTPException(409, 'Bu murojaat allaqachon baholangan')
     comment = ' '.join(form.comment.strip().split())
@@ -2089,6 +2152,22 @@ def confirm_citizen_phone(data: ConfirmCitizenPhone, request: Request, response:
     return {'verified': True, 'phone': phone}
 
 
+@app.post('/api/citizen/sessions/revoke-others')
+def revoke_other_citizen_sessions(request: Request, db: Session = Depends(get_db)):
+    citizen = verified_citizen(request, None, db)
+    if not citizen:
+        raise HTTPException(401, 'Avval kabinetga kiring')
+    if isinstance(citizen, SmsCitizen):
+        model, owner, cookie = SmsCitizenSession, SmsCitizenSession.citizen_id == citizen.id, 'bino_sms_session'
+    else:
+        model, owner, cookie = CitizenSession, CitizenSession.telegram_id == citizen.telegram_id, 'bino_citizen'
+    digest = hashlib.sha256(request.cookies[cookie].encode()).hexdigest()
+    removed = db.execute(delete(model).where(owner, model.token_hash != digest,
+                                            model.expires_at > datetime.now(timezone.utc))).rowcount
+    db.commit()
+    return {'revoked': removed}
+
+
 @app.post('/api/citizen/logout')
 def citizen_logout(request: Request, response: Response, db: Session = Depends(get_db)):
     cookie = request.cookies.get('bino_citizen', '')
@@ -2117,7 +2196,7 @@ def save_image(photo: UploadFile | None, target_dir: Path = UPLOAD) -> str | Non
     if len(content) > 6 * 1024 * 1024:
         raise HTTPException(400, 'Rasm hajmi 6 MB dan oshmasin')
     try:
-        with Image.open(io.BytesIO(content)) as img:
+        with Image.open(io.BytesIO(content), formats=('JPEG', 'PNG', 'WEBP', 'GIF', 'BMP')) as img:
             if img.width * img.height > 25_000_000:
                 raise HTTPException(400, 'Rasm o‘lchami juda katta')
             img = img.convert('RGB')
@@ -2264,6 +2343,7 @@ def track(data: TrackRequest, request: Request, db: Session = Depends(get_db)):
     out = issue_public(issue, db)
     out['resolution_note'] = issue.resolution_note
     out['history'] = issue_history(issue, db)
+    out['feedback'] = feedback_public(issue.id, db)
     out['responsible'] = public_responsible(issue, db)
     out['planned_on'] = citizen_issue_plan_dates(db, [issue]).get(issue.id)
     return out
@@ -2344,6 +2424,46 @@ class Credentials(BaseModel):
     username: str
     password: str
 
+def check_staff_password(db: Session, staff: Staff | None, password: str) -> None:
+    invalid = HTTPException(401, 'Login yoki parol noto‘g‘ri')
+    if not staff or not staff.is_active or staff.role not in ('admin', 'worker'):
+        hash_password(password, '0' * 32)
+        raise invalid
+
+    # Serialize first use on SQLite and concurrent requests across PostgreSQL workers.
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+    insert = sqlite_insert if db.get_bind().dialect.name == 'sqlite' else pg_insert
+    db.execute(insert(LoginGuard).values(staff_id=staff.id, failures=0)
+               .on_conflict_do_nothing(index_elements=['staff_id']))
+    guard = db.scalar(select(LoginGuard).where(LoginGuard.staff_id == staff.id).with_for_update())
+    db.refresh(staff, with_for_update=True)
+    now = datetime.now(timezone.utc)
+    if not staff.is_active or staff.role not in ('admin', 'worker'):
+        raise invalid
+    if guard.blocked_until and as_utc(guard.blocked_until) > now:
+        wait = math.ceil((as_utc(guard.blocked_until) - now).total_seconds())
+        raise HTTPException(429, f'Kirish vaqtincha cheklangan. {math.ceil(wait / 60)} daqiqadan keyin urining.',
+                            headers={'Retry-After': str(wait)})
+    if hmac.compare_digest(hash_password(password, staff.salt), staff.password_hash):
+        guard.failures = 0
+        guard.started = guard.blocked_until = None
+        return
+    if guard.blocked_until or not guard.started or now - as_utc(guard.started) >= timedelta(minutes=10):
+        guard.started, guard.failures, guard.blocked_until = now, 0, None
+    guard.failures += 1
+    if guard.failures >= 5:
+        guard.blocked_until = now + timedelta(minutes=15)
+        message = (f'⚠️ BINO SIGNAL · Xodim #{staff.id} ({staff.role})\n'
+                   '10 daqiqada 5 marta noto‘g‘ri parol kiritildi. Kirish 15 daqiqaga cheklandi.')
+        recipients = select(Staff.id).join(StaffTelegramLink).where(
+            Staff.role == 'admin', Staff.is_active.is_(True), StaffTelegramLink.chat_id > 0)
+        for admin_id in db.scalars(recipients):
+            db.add(SecurityAlert(staff_id=admin_id, text=message))
+    db.commit()
+    raise invalid
+
+
 @app.post('/api/staff/login')
 def staff_login(credentials: Credentials, request: Request, db: Session = Depends(get_db)):
     check_rate(request, 'login_ip', 120, 300)
@@ -2359,13 +2479,9 @@ def staff_login(credentials: Credentials, request: Request, db: Session = Depend
         matches = db.scalars(select(Staff).where(
             func.lower(Staff.display_name) == login_name).limit(2)).all()
         staff = matches[0] if len(matches) == 1 else None
-    # Even unknown logins cost one PBKDF2 pass to reduce username enumeration.
-    test_salt = staff.salt if staff else '0' * 32
-    test_hash = staff.password_hash if staff else '0' * 64
-    # Staff and ADS Center have separate login policies despite shared token storage.
-    # Only these two roles may receive a staff-login session.
-    if not staff or not staff.is_active or staff.role not in ('admin', 'worker') or not hmac.compare_digest(hash_password(credentials.password, test_salt), test_hash):
-        raise HTTPException(401, 'Login yoki parol noto‘g‘ri')
+    check_staff_password(db, staff, credentials.password)
+    if staff.role == 'admin':
+        _audit_v135_admin(db, staff, 'ADMIN_LOGIN', 'staff', staff.id, {})
     token = secrets.token_urlsafe(32)
     db.add(StaffToken(token_hash=hashlib.sha256(token.encode()).hexdigest(), staff_id=staff.id,
                       expires_at=datetime.now(timezone.utc) + timedelta(hours=12)))
@@ -2407,6 +2523,20 @@ def current_staff(request: Request, authorization: Annotated[str | None, Header(
     db.info['bino_actor'] = (staff.id, staff.username, staff.role)
     return staff
 
+@app.post('/api/staff/sessions/revoke-others')
+def revoke_other_staff_sessions(request: Request, staff: Staff = Depends(current_staff),
+                                db: Session = Depends(get_db)):
+    token = staff_bearer_token(request.headers.get('authorization'), request.headers.get('x-bino-staff-token'))
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    removed = db.execute(delete(StaffToken).where(
+        StaffToken.staff_id == staff.id, StaffToken.token_hash != digest,
+        StaffToken.expires_at > datetime.now(timezone.utc))).rowcount
+    if staff.role == 'admin':
+        _audit_v135_admin(db, staff, 'SESSIONS_REVOKED', 'staff', staff.id, {'count': removed})
+    db.commit()
+    return {'revoked': removed}
+
+
 @app.post('/api/staff/logout')
 def staff_logout(authorization: Annotated[str | None, Header()] = None,
                  x_bino_staff_token: Annotated[str | None, Header()] = None,
@@ -2415,6 +2545,8 @@ def staff_logout(authorization: Annotated[str | None, Header()] = None,
     token = staff_bearer_token(authorization, x_bino_staff_token)
     session = db.get(StaffToken, hashlib.sha256(token.encode()).hexdigest())
     if session:
+        if staff.role == 'admin':
+            _audit_v135_admin(db, staff, 'ADMIN_LOGOUT', 'staff', staff.id, {})
         db.delete(session)
         db.commit()
     return {'ok': True}
@@ -2479,6 +2611,8 @@ def telegram_link_code(request: Request, staff: Staff = Depends(current_staff), 
 def telegram_unlink(staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
     link = db.get(StaffTelegramLink, staff.id)
     if link:
+        if staff.role == 'admin':
+            _audit_v135_admin(db, staff, 'TELEGRAM_UNLINK', 'staff', staff.id, {})
         db.delete(link)
     for row in db.scalars(select(StaffTelegramCode).where(StaffTelegramCode.staff_id == staff.id)).all():
         db.delete(row)
@@ -2941,9 +3075,34 @@ def admin_employees(view: Literal['active', 'archive'] = 'active',
 def admin_citizens(page: Annotated[int, Query(ge=1, le=10000)] = 1,
                    staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
     dispatch_admin(staff)
+    return citizen_page(db, page)
+
+
+class CitizenSearch(BaseModel):
+    query: str = Field(max_length=100)
+    page: int = Field(default=1, ge=1, le=10000)
+
+
+@app.post('/api/staff/admin/citizens/search')
+def search_citizens(data: CitizenSearch, request: Request,
+                    staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
+    dispatch_admin(staff)
+    check_rate(request, 'citizen_search', 90, 60)
+    # Keep names and phone numbers out of access logs and browser history.
+    return citizen_page(db, data.page, data.query.strip())
+
+
+def citizen_page(db: Session, page: int, term: str = '') -> dict:
+    query = select(SmsCitizen.full_name, SmsCitizen.phone, SmsCitizen.created_at)
+    if term:
+        digits = re.sub(r'[+()\s-]', '', term)
+        if digits.isdecimal():
+            query = query.where(SmsCitizen.phone.contains(digits, autoescape=True))
+        else:
+            query = query.where(SmsCitizen.full_name.icontains(term, autoescape=True))
     page_size = 50
     rows = db.execute(
-        select(SmsCitizen.full_name, SmsCitizen.phone, SmsCitizen.created_at)
+        query
         .order_by(SmsCitizen.created_at.desc(), SmsCitizen.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size + 1)
@@ -3385,6 +3544,7 @@ def admin_reset_worker_password(worker_id: int, request: Request,
     salt = secrets.token_hex(16)
     worker.salt = salt
     worker.password_hash = hash_password(temporary, salt)
+    _audit_v135_admin(db, staff, 'PASSWORD_RESET', 'staff', worker.id, {})
     worker.must_change_password = True
     db.execute(delete(StaffToken).where(StaffToken.staff_id == worker.id))
     db.commit()
@@ -3523,7 +3683,8 @@ def wp_summary(staff: Staff = Depends(current_staff), db: Session = Depends(get_
     feedbacks = list(feedback_by_issue.values())
     dispatch = db.get(StaffDispatchProfile, staff.id) if staff.role == 'worker' else None
     directory = db.get(StaffDirectoryProfile, staff.id) if staff.role == 'worker' else None
-    return {'tasks': plans, 'total':len(issues), 'active': active,
+    plans.sort(key=lambda task: (task['status'] in CLOSED_STATUSES, task['planned_on'] != now.isoformat()))
+    return {'tasks': plans, 'today_date': now.isoformat(), 'total':len(issues), 'active': active,
             'open':open_count, 'done':done, 'today':sum(p['planned_on']==now.isoformat() for p in scheduled),
             'week':scheduled, 'rating':round(sum(feedbacks)/len(feedbacks),1) if feedbacks else None,
             'rating_count':len(feedbacks),
@@ -3698,7 +3859,67 @@ def wp_operations(staff: Staff = Depends(current_staff), db: Session = Depends(g
                           created_at=m.created_at.isoformat()) for m in messages],
     }
 
+class SelectedPhoto(BaseModel):
+    photo_id: int = Field(gt=0)
+    legacy: bool
+    digest: str = Field(pattern=r'^[a-f0-9]{64}$')
+
+
+def checked_proof_bytes(filename: str, digest: str) -> bytes:
+    if not re.fullmatch(r'[0-9a-f]{32}\.jpg', filename):
+        raise HTTPException(404, 'Rasm topilmadi')
+    path = PROOF_UPLOAD / filename
+    if path.is_symlink() or not path.is_file():
+        raise HTTPException(404, 'Rasm topilmadi')
+    with path.open('rb') as source:
+        data = source.read(8_000_001)
+    if len(data) > 8_000_000 or not hmac.compare_digest(hashlib.sha256(data).hexdigest(), digest):
+        raise HTTPException(409, 'Rasm o‘zgargan')
+    return data
+
+
+def approve_owner_photo(db: Session, issue: Issue, admin: Staff, selected: SelectedPhoto) -> None:
+    evidence = db.get(IssueProof if selected.legacy else WorkerEvidence, selected.photo_id)
+    if not evidence or evidence.issue_id != issue.id or (not selected.legacy and evidence.phase != 'after'):
+        raise HTTPException(422, 'Joriy ishning yakuniy rasmini tanlang')
+    returned = db.scalar(select(func.max(IssueEvent.created_at)).where(
+        IssueEvent.issue_id == issue.id, IssueEvent.actor == 'admin', IssueEvent.status == 'IN_PROGRESS'))
+    if returned and as_utc(evidence.created_at) <= as_utc(returned):
+        raise HTTPException(409, 'Oldingi hisobot rasmini ulashib bo‘lmaydi')
+    filename = evidence.photo_name if selected.legacy else evidence.filename
+    checked_proof_bytes(filename, selected.digest)
+    db.add(OwnerPhotoApproval(issue_id=issue.id, admin_id=admin.id, filename=filename, digest=selected.digest))
+    db.add(StaffAction(staff_id=admin.id, issue_id=issue.id, action='OWNER_PHOTO_APPROVE', note=selected.digest))
+
+
+@app.get('/api/my/issues/{issue_id}/after-photo')
+def owner_after_photo(issue_id: int, request: Request,
+                      x_telegram_init_data: Annotated[str | None, Header()] = None,
+                      db: Session = Depends(get_db)):
+    identity = citizen_identity(request, x_telegram_init_data, db, required=False)
+    if not identity:
+        raise HTTPException(401, 'Kabinetga kiring')
+    grant = db.scalar(select(OwnerPhotoApproval).join(Issue).where(
+        Issue.id == issue_id, Issue.identity == identity, Issue.status == 'RESOLVED'))
+    if not grant:
+        raise HTTPException(404, 'Rasm topilmadi')
+    return Response(checked_proof_bytes(grant.filename, grant.digest), media_type='image/jpeg',
+                    headers={'Cache-Control': 'private, no-store'})
+
+
+@app.delete('/api/staff/admin/issues/{issue_id}/after-photo')
+def revoke_owner_photo(issue_id: int, staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
+    dispatch_admin(staff)
+    grant = db.get(OwnerPhotoApproval, issue_id)
+    if grant:
+        db.add(StaffAction(staff_id=staff.id, issue_id=issue_id, action='OWNER_PHOTO_REVOKE', note=grant.digest))
+        db.delete(grant)
+        db.commit()
+    return {'ok': True}
+
+
 class WorkerReviewForm(BaseModel):
+    owner_photo: SelectedPhoto | None = None
     decision: Literal['approve', 'return_to_work']
     note: str = Field(min_length=5, max_length=600)
 
@@ -3719,6 +3940,8 @@ def wp_review(issue_id: int, data: WorkerReviewForm, staff: Staff = Depends(curr
         # v110: proof must exist on disk and belong to the CURRENT review attempt.
         if not _v110_evidence_for_current_review(db, issue.id):
             raise HTTPException(409, 'Joriy hisobot uchun KEYIN fotosurati kerak')
+        if data.owner_photo:
+            approve_owner_photo(db, issue, staff, data.owner_photo)
         issue.status = 'RESOLVED'
     else:
         issue.status = 'IN_PROGRESS'
@@ -3841,14 +4064,16 @@ def wp_read_photo(photo_id: int, staff: Staff = Depends(current_staff), db: Sess
 def staff_issues(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=250, ge=1, le=250),
+    issue_id: int | None = Query(None, ge=1),
     scope: Literal['all', 'current', 'history'] = Query(default='all'),
     staff: Staff = Depends(current_staff),
     db: Session = Depends(get_db),
 ):
     if staff.role not in ('admin', 'worker'):
         raise HTTPException(403, 'Ruxsat berilmagan xodim roli')
-    # v111: Pagination and database-level filtering.
     query = select(Issue)
+    if issue_id is not None:
+        query = query.where(Issue.id == issue_id)
 
     if staff.role == 'worker':
         query = query.where(accessible_worker_issues(db, staff.id))
@@ -3863,7 +4088,18 @@ def staff_issues(
         Issue.id.desc()
     ).offset(offset).limit(limit)
 
-    return [staff_issue(i, db) for i in db.scalars(query)]
+    from .smart_features import SmartIssuePolicy
+    rows = [staff_issue(i, db) for i in db.scalars(query)]
+    approved = set(db.scalars(select(OwnerPhotoApproval.issue_id).where(
+        OwnerPhotoApproval.issue_id.in_([row['id'] for row in rows])))) if staff.role == 'admin' else set()
+    deadlines = dict(db.execute(select(SmartIssuePolicy.issue_id, SmartIssuePolicy.due_at).where(
+        SmartIssuePolicy.issue_id.in_([row['id'] for row in rows]), SmartIssuePolicy.due_at.is_not(None))).all())
+    for row in rows:
+        if row['id'] in approved:
+            row['has_after_photo'] = True
+        if row['id'] in deadlines:
+            row['due_at'] = as_utc(deadlines[row['id']]).isoformat()
+    return rows
 
 @app.get('/api/staff/members')
 def staff_members(staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
@@ -4227,7 +4463,7 @@ def approve_public_photo(
     try:
         # Re-encode again without carrying image metadata.
         # This does not remove visible personal information.
-        with Image.open(io.BytesIO(content)) as img:
+        with Image.open(io.BytesIO(content), formats=('JPEG', 'PNG', 'WEBP', 'GIF', 'BMP')) as img:
             if (
                 img.format != 'JPEG'
                 or img.width * img.height > 25_000_000
@@ -5138,22 +5374,61 @@ def _command_issue_summary(issue: Issue, votes: int = 0) -> dict:
             'updated_at': issue.updated_at.isoformat() if issue.updated_at else None}
 
 
+def dashboard_conditions(now: datetime, hours: int) -> dict:
+    from .smart_features import SmartIssuePolicy
+    local = timezone(timedelta(hours=5))
+    start = now.astimezone(local).replace(hour=0, minute=0, second=0, microsecond=0)
+    active = Issue.status.not_in(CLOSED_STATUSES)
+    return {
+        'total': (), 'open': (active,), 'today': (Issue.created_at >= start, Issue.created_at <= now),
+        'unassigned': (active, Issue.assigned_to.is_(None)),
+        'in_progress': (Issue.status == 'IN_PROGRESS',),
+        'resolved': (Issue.status == 'RESOLVED',), 'rejected': (Issue.status == 'REJECTED',),
+        'aging': (active, Issue.created_at < now - timedelta(hours=hours)),
+        'overdue': (active, Issue.id.in_(select(SmartIssuePolicy.issue_id).where(SmartIssuePolicy.due_at <= now))),
+        'rated': (Issue.id.in_(select(IssueFeedback.issue_id)),),
+    }
+
+
+@app.get('/api/staff/admin/queue')
+def admin_queue(request: Request, kind: str = Query(max_length=20),
+                page: int = Query(1, ge=1, le=10000), warning_hours: int = Query(48, ge=12, le=168),
+                staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
+    _admin_command_access(staff)
+    check_rate(request, 'admin_queue', 90, 60)
+    filters = dashboard_conditions(datetime.now(timezone.utc), warning_hours)
+    if kind not in filters:
+        raise HTTPException(422, 'Noma’lum filtr')
+    rows = db.execute(select(Issue.id, Issue.code, Issue.title, Issue.status, Issue.created_at)
+                      .where(*filters[kind]).order_by(Issue.created_at.desc(), Issue.id.desc())
+                      .offset((page-1)*25).limit(26)).mappings().all()
+    return {'items': [dict(row) for row in rows[:25]], 'has_more': len(rows) > 25}
+
+
 @app.get('/api/staff/admin/command-center')
 def admin_command_center(request: Request, warning_hours: int = Query(default=48, ge=12, le=168),
                          staff: Staff = Depends(current_staff), db: Session = Depends(get_db)):
     _admin_command_access(staff)
     check_rate(request, 'admin_command_center', 30, 60)
     now = datetime.now(timezone.utc)
-    # Age-based attention flag, NOT an official contractual deadline.
-    threshold = now - timedelta(hours=warning_hours)
-    def count(*conditions):
-        return db.scalar(select(func.count(Issue.id)).where(*conditions)) or 0
+    today_start = now.astimezone(timezone(timedelta(hours=5))).replace(hour=0, minute=0, second=0, microsecond=0)
+    citizens, joined = db.execute(select(
+        func.count(SmsCitizen.id),
+        func.count(SmsCitizen.id).filter(SmsCitizen.created_at.between(today_start, now)),
+    )).one()
+    rating = db.scalar(select(func.avg(IssueFeedback.stars)))
+    # Use the same predicates for cards and drill-down lists in one aggregate query.
+    conditions = dashboard_conditions(now, warning_hours)
+    counts = db.execute(select(*(
+        func.count(Issue.id).filter(*predicate).label(key)
+        for key, predicate in conditions.items() if key != 'rated'
+    ))).mappings().one()
     active = Issue.status.not_in(CLOSED_STATUSES)
     vote_counts = (select(Vote.issue_id.label('issue_id'), func.count(Vote.id).label('n'))
                    .group_by(Vote.issue_id).subquery())
     high_priority = (db.scalar(select(func.count(Issue.id)).outerjoin(
         vote_counts, vote_counts.c.issue_id == Issue.id).where(active, vote_counts.c.n >= 10)) or 0)
-    age_query = (select(Issue).where(active, Issue.created_at < threshold)
+    age_query = (select(Issue).where(*conditions['aging'])
                  .order_by(Issue.created_at.asc(), Issue.id.asc()).limit(12))
     recent = db.scalars(select(Issue).order_by(Issue.created_at.desc(), Issue.id.desc()).limit(10)).all()
     ageing = db.scalars(age_query).all()
@@ -5166,12 +5441,10 @@ def admin_command_center(request: Request, warning_hours: int = Query(default=48
         StaffDirectoryProfile.status == 'PENDING')) or 0
     return {
         'generated_at': now.isoformat(), 'warning_hours': warning_hours,
-        'metrics': {'total': count(), 'open': count(active), 'resolved': count(Issue.status == 'RESOLVED'),
-                    'rejected': count(Issue.status == 'REJECTED'), 'in_progress': count(Issue.status == 'IN_PROGRESS'),
-                    'unassigned': count(active, Issue.assigned_to.is_(None)),
-                    'aging': count(active, Issue.created_at < threshold),
+        'metrics': {**counts,
                     'high_priority': high_priority,
-                    'today': count(Issue.created_at >= datetime.combine(now.date(), datetime.min.time(), tzinfo=timezone.utc)),
+                    'citizens': citizens, 'joined_today': joined,
+                    'rating': round(float(rating), 2) if rating is not None else None,
                     'workers': staff_active, 'profile_reviews': review_count},
         'aging_items': [_command_issue_summary(i, vote_by_id.get(i.id, 0)) for i in ageing],
         'recent_items': [_command_issue_summary(i, vote_by_id.get(i.id, 0)) for i in recent],

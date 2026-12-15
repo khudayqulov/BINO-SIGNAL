@@ -13,8 +13,8 @@
       .then(r=>r.ok?r.json():null).then(user=>{
         if(sessionStorage.getItem('bino_staff') !== token || !user || user.role!=='admin')return;
         link=document.createElement('a');link.href='/staff/ops';link.textContent=label();
-        link.style.cssText='position:fixed;right:16px;bottom:16px;z-index:10020;background:#1a1c23;color:#eed090;border:1px solid #927238;padding:12px 16px;border-radius:12px;font:600 14px system-ui;text-decoration:none;box-shadow:0 6px 26px #0009';
-        document.body.append(link);
+        link.className='sidebar-tab';
+        document.getElementById('admin-tools').append(link);
       }).catch(()=>{});
   }
   new MutationObserver(()=>{if(link)link.textContent=label();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

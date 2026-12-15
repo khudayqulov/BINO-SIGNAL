@@ -90,23 +90,30 @@
     const select=el('wp53-task-select'), previous=state.issueId;
     clear(select);
     select.appendChild(new Option('— Vazifani tanlang —',''));
-    d.tasks.forEach(t=>select.appendChild(new Option(window.BinoIssueLocation.label(t)+' · '+t.title,t.issue_id)));
+    for (const task of d.tasks) {
+      const active = !closed.has(task.status);
+      const late = active && task.due_at && Date.parse(task.due_at) <= Date.now();
+      const today = active && task.planned_on && task.planned_on === d.today_date;
+      const prefix = late ? (isRu()?'⚠ Просрочено · ':'⚠ Muddati o‘tgan · ') :
+        today ? (isRu()?'Сегодня · ':'Bugun · ') : '';
+      select.appendChild(new Option(prefix+window.BinoIssueLocation.label(task)+' · '+task.title,task.issue_id));
+    }
     const chosen=d.tasks.find(t=>t.issue_id===previous) || d.tasks.find(t=>!closed.has(t.status)) || d.tasks[0];
     state.issueId=chosen?.issue_id||null;
     if(chosen)select.value=String(chosen.issue_id);
-    renderWeek(d.week);
+    renderWeek(d.week,d.today_date);
     if(!chosen) {state.detail=null;el('wp53-task-data').textContent='Hozircha biriktirilgan vazifa yo‘q.';disableControls();return;}
     loadDetail(chosen.issue_id);
   }
-  function renderWeek(plans) {
+  function renderWeek(plans,todayDate) {
     const box=el('wp53-week');clear(box);
-    const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    const formatter=new Intl.DateTimeFormat('uz-UZ',{weekday:'short',day:'numeric',month:'short'});
+    const today = todayDate ? new Date(todayDate+'T12:00:00') : new Date();
+    const formatter=new Intl.DateTimeFormat(isRu()?'ru-RU':'uz-UZ',{weekday:'short',day:'numeric',month:'short'});
     for(let i=0;i<7;i++){
       const day=new Date(today);day.setDate(today.getDate()+i);
       const dayId=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
       const row=node('div','wp53-day');
-      const date=node('div','wp53-day-name',i===0?'BUGUN · '+formatter.format(day):formatter.format(day)); row.append(date);
+      const date=node('div','wp53-day-name',i===0?(isRu()?'СЕГОДНЯ · ':'BUGUN · ')+formatter.format(day):formatter.format(day)); row.append(date);
       const items=plans.filter(x=>x.planned_on===dayId);
       if(!items.length) row.append(node('span','wp53-empty','Reja belgilanmagan'));
       items.forEach(x=>{
@@ -134,7 +141,8 @@
       const card=node('div','wp53-photo');card.append(node('strong','',photo.phase==='before'?'OLDIN':'KEYIN'));
       const img=node('img');img.alt=photo.phase==='before'?'Muammo oldidan foto':'Ishdan keyingi foto';img.loading='lazy';card.append(img);box.append(card);
       try {
-        const res=await fetch('/api/staff/worker-pro/photos/'+photo.id,{headers:{'X-Bino-Staff-Token':sessionStorage.getItem('bino_staff')},cache:'no-store'});
+        const path = photo.legacy ? '/api/staff/proofs/' : '/api/staff/worker-pro/photos/';
+        const res=await fetch(path+photo.id,{headers:{'X-Bino-Staff-Token':sessionStorage.getItem('bino_staff')},cache:'no-store'});
         if(!res.ok)throw Error('Foto yuklanmadi');
         const blob=await res.blob();if(!blob.type.startsWith('image/'))throw Error('Foto turi xato');
         if(!state.staff||state.issueId!==id||!el('wp70-photo-details').open)break;
@@ -194,12 +202,13 @@
     // Worker uchun mo‘ljallangan UI va takroriy inbox yuklanmaydi.
   }
   async function save(url, method, data, success) {
-    if(!state.issueId||state.busy)return;
+    if(!state.issueId||state.busy)return false;
     state.busy=true;flash('Saqlanmoqda…');
     const statusId=url==='/photo'?'wp70-photo-status':((url==='/chat'||url==='/help')?'wp70-chat-status':null);
     try {await call('/issues/'+state.issueId+url,{method,body:data instanceof FormData?data:JSON.stringify(data)});
       await loadSummary();flash(success);
       if(statusId)el(statusId).textContent=success;
+      return true;
     } catch(e){flash(e.message,true);if(statusId)el(statusId).textContent=e.message;} finally{state.busy=false;}
   }
   async function nearest(){
@@ -227,7 +236,10 @@
   function initEvents(){
     el('wp53-task-select').addEventListener('change',e=>loadDetail(e.target.value));
     el('wp53-reload').addEventListener('click',loadSummary);
-    el('wp53-jump').addEventListener('click',()=>el('staff-issues').scrollIntoView({behavior:'smooth'}));
+    el('wp53-jump').addEventListener('click',()=>{
+      if (state.staff?.role === 'admin') document.querySelector('[data-worker-tab=current]')?.click();
+      el('staff-issues').scrollIntoView({behavior:'smooth'});
+    });
     el('wp53-save-stage').addEventListener('click',()=>save('/stage','PATCH',{stage:el('wp53-stage').value},'Bosqich saqlandi.'));
     el('wp53-save-plan').addEventListener('click',()=>save('/plan','PUT',{planned_on:el('wp53-plan').value||null},'Reja yangilandi.'));
     el('wp53-map').addEventListener('click',openMap);
@@ -276,9 +288,19 @@
     el('wp53-photo-form').addEventListener('submit',async e=>{
       e.preventDefault();const fd=new FormData(e.currentTarget),photo=fd.get('photo');
       if(!(photo instanceof File)||!photo.size){flash('Rasm tanlang.',true);return;}
-      if(photo.size>6*1024*1024){flash('Rasm 6 MB dan oshmasin.',true);return;}
-      await save('/photo','POST',fd,'Rasm yuklandi.');
-      if(!el('wp53-flash').classList.contains('wp53-error'))e.currentTarget.reset();
+      const form = e.currentTarget, submit = form.querySelector('button');
+      const issueId = state.issueId, staff = state.staff;
+      submit.disabled = true;
+      try {
+        fd.set('photo',await compressReportPhoto(photo));
+        if (issueId !== state.issueId || staff !== state.staff || !form.isConnected) return;
+        const saved = await save('/photo','POST',fd,'Rasm yuklandi.');
+        if (saved && issueId === state.issueId && staff === state.staff) form.reset();
+      } catch {
+        flash(isRu()?'Выберите фото до 32 МБ':'32 MB gacha rasm tanlang.',true);
+      } finally {
+        if (issueId === state.issueId && staff === state.staff) disableControls();
+      }
     });
   }
   function applyLanguage() {
@@ -328,7 +350,7 @@
     label('wp53-stage','Ijro bosqichi','Этап выполнения');
     label('wp53-plan','Reja sanasi','Дата работ');
     label('wp53-photo-phase','Rasm turi','Тип фото');
-    label('wp53-photo-file','Rasm (JPEG/PNG/WebP, 6 MB gacha)','Фото (JPEG/PNG/WebP, до 6 МБ)');
+    label('wp53-photo-file','Rasm (JPEG/PNG/WebP, 32 MB gacha)','Фото (JPEG/PNG/WebP, до 32 МБ)');
     const kind = el('wp53-chat-input');
     kind.placeholder = ru ? 'Напишите сообщение…' : 'Xabar yozing…';
     el('wp53-stage').options[0].textContent = ru ? '01 — Назначено' : '01 — Biriktirilgan';
@@ -342,12 +364,12 @@
     if (opsName) opsName.textContent = adminMode ? (ru ? 'ЦЕНТР УПРАВЛЕНИЯ' : 'ADMIN COMMAND') : 'FIELD OPERATIONS 53';
     const heroDesc = root.querySelector('.wp53-hero p');
     if (adminMode && heroDesc) heroDesc.textContent = ru
-      ? 'Задачи, работа сотрудников и результаты — в едином пространстве.'
-      : 'Vazifalar, xodimlar faoliyati va natijalar — bitta boshqaruv panelida.';
+      ? 'Выберите задачу и обновите план или этап работы.'
+      : 'Vazifani tanlang, ish sanasi yoki bosqichini yangilang.';
     const sideLabel = root.querySelector('.wp53-hero-deco small');
     if (sideLabel) sideLabel.textContent = adminMode ? (ru ? 'ЦЕНТР КОНТРОЛЯ' : 'COMMAND CENTER') : 'FIELD CONTROL';
     el('wp53-title').innerHTML = (state.staff?.role==='admin'
-      ? (ru?'Контроль команды':'Jamoa nazorati')
+      ? (ru?'Мои задачи':'Mening vazifalarim')
       : (ru?'Мой рабочий день':'Mening ish kunim')) + '<span>.</span>';
     // v73: shorter worker-only wording, preserving the admin console's original labels.
     if (state.staff?.role === 'worker') {

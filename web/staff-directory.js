@@ -7,6 +7,16 @@
     const sections=[document.querySelector('.staff-intro'),E('staff-stats'),document.querySelector('.staff-board')];
     let display='tasks', lastProfile=null, employees=[], selectedEmployee=null;
     let citizenPage = 1;
+    let searchTerm = '';
+    E('citizen-search').addEventListener('submit', event => {
+        event.preventDefault();
+        searchTerm = E('citizen-search-term').value.trim();
+        loadCitizens();
+    });
+    E('citizen-search').addEventListener('reset', () => {
+        searchTerm = '';
+        loadCitizens();
+    });
     let citizenRequest;
     const citizenDate = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Tashkent', dateStyle: 'short', timeStyle: 'short',
@@ -16,6 +26,8 @@
         citizenRequest?.abort();
         citizenRequest = undefined;
         citizenPage = 1;
+        searchTerm = '';
+        E('citizen-search-term').value = '';
         E('admin-citizens-rows').replaceChildren();
         E('admin-citizens-status').textContent = '';
         E('admin-citizens-prev').disabled = true;
@@ -35,7 +47,8 @@
         rows.replaceChildren();
         status.textContent = txt('Yuklanmoqda…', 'Загрузка…');
         try {
-            const result = await req('/staff/admin/citizens?page=' + page, {
+            const result = await req('/staff/admin/citizens/search', {
+                method: 'POST', body: JSON.stringify({query:searchTerm, page}),
                 staff: true, cache: 'no-store', signal: request.signal,
             });
             if (request.signal.aborted || S.staff?.role !== 'admin') return;
@@ -63,11 +76,38 @@
     }
 
     window.binoClearCitizenList = clearCitizenList;
+    window.binoClearEmployees = () => {
+        employees = [];
+        selectedEmployee = null;
+        E('admin-employees-search').value = '';
+    };
     function setMessage(message,error=false){const box=E('directory-feedback');box.textContent=message;box.classList.toggle('error',error);}
+    const headings = {
+        create: ['Xodim qo‘shish','Добавить сотрудника'],
+        dispatch: ['Vazifa berish','Назначить задачу'],
+        profile: ['Mening ommaviy profilim','Мой публичный профиль'],
+        employees: ['Xodimlar','Сотрудники'],
+        archive: ['Arxiv','Архив'],
+        analytics: ['Statistika','Статистика'],
+        personal: ['Mening vazifalarim','Мои задачи'],
+        command: ['Bosh sahifa','Главная'],
+        map: ['Shahar xaritasi','Карта города'],
+        control: ['Nazorat markazi','Контроль'],
+        settings: ['Sozlamalar','Настройки'],
+        citizens: ['Fuqarolar','Граждане'],
+        review: ['Xodim profillarini tekshirish','Проверка профилей']
+    };
+    function updateHeading() {
+        if (headings[display]) E('page-heading').textContent = txt(...headings[display]);
+    }
     function mode(next){
-        if (next === 'citizens' && S.staff?.role !== 'admin') return;
+        if (['citizens','personal'].includes(next) && S.staff?.role !== 'admin') return;
         if (display === 'citizens' && next !== 'citizens') clearCitizenList();
         display=next;
+        const personal = next === 'personal';
+        E('wp53').hidden = S.staff?.role === 'admin' && !personal;
+        E('admin-personal-tab').classList.toggle('is-active', personal);
+        E('admin-personal-tab').setAttribute('aria-pressed', String(personal));
         sections.forEach(n=>n?.classList.toggle('hidden',next!=='tasks'));
         E('directory-workspace').classList.toggle('hidden',next!=='profile');
         E('directory-review-workspace').classList.toggle('hidden',next!=='review');
@@ -82,13 +122,12 @@
         for(const [id,name] of [['admin-command-tab','command'],['admin-map-tab','map'],['admin-control-tab','control'],['admin-settings-tab','settings'],['admin-brigades-tab','brigades']]) {const tab=E(id);tab?.classList.toggle('is-active',name===next);tab?.setAttribute('aria-pressed',String(name===next));}
         E('admin-analytics-tab')?.classList.toggle('is-active',next==='analytics');
         E('admin-analytics-tab')?.setAttribute('aria-pressed',String(next==='analytics'));
-        E('admin-employees-tab')?.classList.toggle('is-active',next==='employees');
-        E('admin-archive-tab')?.classList.toggle('is-active',next==='archive');
+        const staffSection = ['employees','archive','create','review'].includes(next);
+        E('admin-employees-tab').classList.toggle('is-active',staffSection);
         E('admin-active-tab')?.classList.toggle('is-active',next==='employees');
         E('admin-archived-tab')?.classList.toggle('is-active',next==='archive');
-        E('admin-employees-title').textContent=next==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):txt('👥 Xodimlarim','👥 Мои сотрудники');
-        E('admin-employees-tab')?.setAttribute('aria-pressed',String(next==='employees'));
-        E('admin-archive-tab')?.setAttribute('aria-pressed',String(next==='archive'));
+        E('admin-employees-title').textContent=next==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):txt('👥 Xodimlar','👥 Сотрудники');
+        E('admin-employees-tab')?.setAttribute('aria-pressed',String(staffSection));
         E('staff-add-tab')?.classList.toggle('is-active',next==='create');
         E('staff-add-tab')?.setAttribute('aria-pressed',String(next==='create'));
         if(window.binoOnboardOnMode)window.binoOnboardOnMode(next);
@@ -99,8 +138,7 @@
         }
         if(next!=='tasks'){
             document.querySelectorAll('#worker-tabs [data-worker-tab]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-pressed','false');});
-            E('page-heading').textContent=next==='create'?txt('Xodim qo‘shish','Добавить сотрудника'):next==='dispatch'?txt('Taqsimlash markazi','Центр распределения'):next==='profile'?txt('Mening ommaviy profilim','Мой публичный профиль'):next==='employees'?txt('Xodimlarim','Мои сотрудники'):next==='archive'?txt('Arxiv','Архив'):next==='analytics'?txt('Statistika','Статистика'):next==='command'?txt('Boshqaruv markazi','Центр управления'):next==='map'?txt('Shahar xaritasi','Карта города'):next==='control'?txt('Nazorat markazi','Контроль'):next==='settings'?txt('Sozlamalar','Настройки'):txt('Xodim profillarini tekshirish','Проверка профилей');
-            if(next==='citizens') E('page-heading').textContent=txt('Fuqarolar','Граждане');
+            updateHeading();
         }else{
             setRoleTexts();
             updateWorkerTabUI();
@@ -233,19 +271,27 @@
     }
     async function loadEmployees(){
         E('admin-employees-list').textContent=txt('Yuklanmoqda…','Загрузка…');
-        try{employees=await req('/staff/admin/employees?view='+(display==='archive'?'archive':'active'),{staff:true});
+        const token = S.token;
+        const view = display;
+        try{
+            const result = await req('/staff/admin/employees?view='+(view==='archive'?'archive':'active'),{staff:true});
+            if (token !== S.token || view !== display) return;
+            employees = result;
             if(selectedEmployee&&!employees.some(p=>p.id===selectedEmployee)){selectedEmployee=null;E('admin-employee-details').innerHTML='<div class="directory-empty">'+txt('Xodimni tanlang.','Выберите сотрудника.')+'</div>';}
             renderEmployees();if(selectedEmployee)await openEmployee(selectedEmployee);}
         catch(err){E('admin-employees-list').textContent=err.message;}
     }
     async function openEmployee(id){
         selectedEmployee=id;renderEmployees();const box=E('admin-employee-details');box.textContent=txt('Yuklanmoqda…','Загрузка…');
+        const token = S.token;
         try{const p=await req('/staff/admin/employees/'+id,{staff:true});
+          if (token !== S.token || id !== selectedEmployee) return;
           box.innerHTML=`<div class="admin-employee-header"><span>👷</span><div><h3>${safe(p.name)}</h3><small>@${safe(p.username)} · ${safe(p.organization||'—')}</small></div><b class="directory-status" data-status="${safe(p.status)}">${status(p.status)}</b></div>
           <p class="admin-employee-position">${safe(p.position||'—')} · ${safe(p.organization||'—')}</p>
           <div class="work-direction v23-direction-large">${safe(p.direction_badge?.icon||'🛠️')} ${safe(p.specialization||txt('Yo‘nalish belgilanmagan','Специализация не указана'))}</div>
           ${p.is_active?`<button type="button" class="btn v23-offboard-danger" data-offboard-id="${Number(p.id)}">${txt('⛔ Akkauntni o‘chirish','⛔ Удалить учётную запись')}</button>`:`<p class="v23-archived">🔒 ${txt('Akkaunt o‘chirilgan; hisobot tarixi saqlangan.','Учётная запись отключена; история сохранена.')} ${safe(p.deactivated_reason||'')}</p>`}
           <div class="admin-employee-stats"><div><b>${p.total_tasks}</b><small>${txt('Vazifalar','Задач')}</small></div><div><b>${p.resolved}</b><small>${txt('Yakunlangan','Завершено')}</small></div><div><b>${p.active}</b><small>${txt('Faol','Активных')}</small></div><div><b>${score(p.average_stars)}</b><small>${txt('Murojaatlar bahosi','Оценки заявок')} (${p.ratings_count})</small></div></div>
+          <p>${txt('Yakunlangan vazifalar ulushi','Доля выполненных задач')} · ${p.total_tasks ? Math.round(100*p.resolved/p.total_tasks)+'%' : '—'}</p>
           ${ratingProfile(p)}
           <p class="admin-employee-clarification">${txt('⭐ Baholar xodimga shaxsan emas, u ishlagan murojaatlarga berilgan. Brigada ishlari ham hisobga olinadi.','⭐ Это оценки заявок, в которых участвовал сотрудник, включая бригадные работы.')}</p>
           <div class="admin-employee-block"><h4>${txt('📋 Bajargan va joriy vazifalari','📋 Задачи и выполненные работы')}</h4>${!p.tasks.length?`<p>${txt('Vazifalar hali mavjud emas.','Задач пока нет.')}</p>`:p.tasks.map(i=>`<article class="admin-task"><div><strong>${safe(i.code)}</strong> <span class="directory-status">${safe(i.status)}</span> <small>${fmtDate(i.updated_at)}</small></div><b>${safe(i.title)}</b><small>📍 ${safe(i.address)} · ${i.assigned_as==='brigade'?txt('Brigada','Бригада'):txt('Yakka','Индивидуально')} · 📸 ${i.proofs_submitted}</small>${i.rating?`<p class="admin-task-rating">${'★'.repeat(i.rating)}${'☆'.repeat(5-i.rating)} · ${safe(i.comment||'—')}</p>`:''}</article>`).join('')}</div>
@@ -291,7 +337,6 @@
         E('my-directory-tab').classList.toggle('hidden',role!=='worker');
         E('directory-approval-tab').classList.toggle('hidden',role!=='admin');
         E('admin-employees-tab').classList.toggle('hidden',role!=='admin');
-        E('admin-archive-tab').classList.toggle('hidden',role!=='admin');
         if(display!=='tasks')mode('tasks');
     };
     window.binoDirectoryOnLang=function(){
@@ -301,9 +346,8 @@
             E('directory-total-label').textContent=txt('📋 Jami vazifalar','📋 Всего задач');
             E('directory-rating-label').textContent=txt('⭐ Murojaatlar bahosi','⭐ Оценка обращений');
         }
-        E('admin-employees-nav').textContent=txt('Xodimlarim','Мои сотрудники');
-        E('admin-employees-title').textContent=display==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):'👥 '+txt('Xodimlarim','Мои сотрудники');
-        E('admin-archive-nav').textContent=txt('Arxiv','Архив');
+        E('admin-employees-nav').textContent=txt('Xodimlar','Сотрудники');
+        E('admin-employees-title').textContent=display==='archive'?txt('🗄️ Xodimlar arxivi','🗄️ Архив сотрудников'):'👥 '+txt('Xodimlar','Сотрудники');
         E('admin-active-tab').textContent=txt('👥 Faol xodimlar','👥 Действующие');
         E('admin-archived-tab').textContent=txt('🗄️ Arxiv','🗄️ Архив');
         E('admin-employees-desc').textContent=txt('Xodimlarning vazifalari, natijalari va murojaatlar baholari.','Сотрудники, выполненные работы и оценки обращений.');
@@ -312,16 +356,16 @@
         E('directory-reason-hint').textContent=txt('Tasdiqlangan profilni o‘zgartirsangiz, sabab majburiy. Uni faqat administrator ko‘radi.','При изменении утвержденного профиля причина обязательна и видна только администратору.');
         E('directory-reason').placeholder=txt('Masalan: lavozimim yoki tashkilotim o‘zgardi...','Например: изменились должность или организация...');
         if(['employees','archive'].includes(display)){renderEmployees();if(selectedEmployee)openEmployee(selectedEmployee);}
-        if(display!=='tasks')E('page-heading').textContent=display==='create'?txt('Xodim qo‘shish','Добавить сотрудника'):display==='dispatch'?txt('Taqsimlash markazi','Центр распределения'):display==='profile'?txt('Mening ommaviy profilim','Мой публичный профиль'):display==='employees'?txt('Xodimlarim','Мои сотрудники'):display==='archive'?txt('Arxiv','Архив'):display==='analytics'?txt('Statistika','Статистика'):display==='command'?txt('Boshqaruv markazi','Центр управления'):display==='map'?txt('Shahar xaritasi','Карта города'):display==='control'?txt('Nazorat markazi','Контроль'):display==='settings'?txt('Sozlamalar','Настройки'):txt('Xodim profillarini tekshirish','Проверка профилей');
+        updateHeading();
         if(['dispatch','create'].includes(display)&&window.binoDispatchOnLang)window.binoDispatchOnLang();
         if(window.binoOnboardOnLang)window.binoOnboardOnLang();
         if(window.binoAdminCenterOnLang)window.binoAdminCenterOnLang();
         if(display==='review')loadReview();
         if(display==='citizens'){
-            E('page-heading').textContent=txt('Fuqarolar','Граждане');
             loadCitizens(citizenPage);
         }
     };
+    E('admin-personal-tab').addEventListener('click',()=>mode('personal'));
     window.binoDirectoryMode=mode;
     E('my-directory-tab').addEventListener('click',()=>{if(S.staff?.role!=='worker')return;mode('profile');loadMine();});
     E('directory-approval-tab').addEventListener('click',()=>{if(S.staff?.role!=='admin')return;mode('review');loadReview();});
@@ -335,7 +379,6 @@
     E('admin-citizens-next').addEventListener('click',()=>loadCitizens(citizenPage+1));
     E('admin-citizens-refresh').addEventListener('click',()=>loadCitizens(citizenPage));
     function showArchiveView(archived){if(S.staff?.role!=='admin')return;selectedEmployee=null;mode(archived?'archive':'employees');E('admin-employee-details').innerHTML='<div class="directory-empty">'+txt('Ko‘rish uchun xodimni tanlang.','Выберите сотрудника.')+'</div>';loadEmployees();}
-    E('admin-archive-tab').addEventListener('click',()=>showArchiveView(true));
     E('admin-active-tab').addEventListener('click',()=>showArchiveView(false));
     E('admin-archived-tab').addEventListener('click',()=>showArchiveView(true));
     E('admin-employees-search').addEventListener('input',renderEmployees);

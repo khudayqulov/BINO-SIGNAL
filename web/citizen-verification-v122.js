@@ -13,9 +13,12 @@
     let confirmed = '';
     function T(uz, ru) { return document.documentElement.lang === 'ru' ? ru : uz; }
 
+    let revision = 0;
     async function refresh() {
+        const current = ++revision;
         try {
             const result = await req('/citizen/phone/status');
+            if (current !== revision) return;
             if (result.verified) {
                 confirmed = result.phone || '';
                 input.value = confirmed;
@@ -25,6 +28,7 @@
                 verifyForm.classList.add('hidden');
                 if (help) help.classList.add('hidden');
             } else {
+                if (confirmed) input.value = '';
                 confirmed = '';
                 input.readOnly = false;
                 input.removeAttribute('title');
@@ -86,14 +90,6 @@
             }, 0);
         }
     });
-
-    req('/meta').then(data => {
-        const username = data.login_bot_username || data.bot_username || '';
-        if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) return;
-        document.querySelectorAll('[data-bino-login-bot]').forEach(a => {
-            a.href = 'https://t.me/' + username;
-        });
-    }).catch(() => {});
 
     window.addEventListener('bino:citizen-changed', refresh);
     window.addEventListener('pageshow', refresh);

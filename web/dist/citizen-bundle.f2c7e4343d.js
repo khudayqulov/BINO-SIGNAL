@@ -94,6 +94,45 @@
     });
 })(window);
 
+// Both submission forms use the same pixel and upload limits.
+const uploadPhotoLimit = 6 * 1024 * 1024;
+function resizeReportPhoto(source, width, height) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1800 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d', {alpha: false});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+            if (blob?.type === 'image/jpeg' && blob.size <= uploadPhotoLimit) resolve(blob);
+            else reject(new Error('JPEG conversion failed'));
+        }, 'image/jpeg', 0.82);
+    });
+}
+
+async function compressReportPhoto(file) {
+    if (!file.type.startsWith('image/') || file.size > 32 * 1024 * 1024) throw Error('Invalid image');
+    const image = new Image();
+    const source = URL.createObjectURL(file);
+    const canUploadOriginal = file.size <= uploadPhotoLimit && !/^image\/hei[cf]/i.test(file.type);
+    try {
+        image.src = source;
+        await image.decode();
+        const {naturalWidth: width, naturalHeight: height} = image;
+        const jpeg = await resizeReportPhoto(image, width, height);
+        if (canUploadOriginal && Math.max(width, height) <= 1800 && jpeg.size >= file.size) return file;
+        return new File([jpeg], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+    } catch (error) {
+        if (canUploadOriginal && image.naturalWidth && image.naturalWidth * image.naturalHeight <= 25_000_000) return file;
+        throw error;
+    } finally {
+        URL.revokeObjectURL(source);
+    }
+}
+
 ;
 /* === app.js === */
 /* BINO SIGNAL Gold — website / Android PWA */
@@ -101,7 +140,7 @@
 const API = '/api';
 const $ = window.BinoShared.select;
 const $$ = window.BinoShared.selectAll;
-const S = { workerTab:'current', page:'home', categories:[], issues:[], staffIssues:[], staff:null, token:sessionStorage.getItem('bino_staff')||'', members:[], selectedIssue:null, map:null, mapIssue:null, marker:null, markers:[] };
+const S = { page:'home', categories:[], issues:[], map:null, mapIssue:null, marker:null, markers:[] };
 const initialCoords = [41.5716,64.2053];
 const citizenPages = new Set(['home', 'new', 'issues', 'track', 'employees']);
 const locationPicker = $('#report-map-picker');
@@ -125,7 +164,6 @@ function timeOf(iso){return iso?new Date(iso).toLocaleDateString('ru-RU',{day:'2
 
 async function req(path,opts={}){
     const headers={...(opts.headers||{})};
-    if(S.token && opts.staff) headers['X-Bino-Staff-Token']=S.token;
     if(!(opts.body instanceof FormData) && opts.body && !headers['Content-Type']) headers['Content-Type']='application/json';
     const r=await fetch(API+path,{...opts,headers,credentials:'same-origin'});
     const ct=r.headers.get('content-type')||'';
@@ -173,11 +211,13 @@ function syncCitizenPage(){
 }
 async function boot(){
     // Staff works on a completely separate URL with no citizen menus.
-    if(S.token){window.location.replace('/xodim');return;}
+    if(sessionStorage.getItem('bino_staff')){window.location.replace('/xodim');return;}
     reportDraft.restore();
+    draftPhoto.restore();
     if(!syncCitizenPage())return;
     try{
         const meta=await req('/meta'); S.categories=meta.categories;
+        S.publicSuggestions = meta.public_suggestions === true;
         // Use the configured login bot, not an outdated hardcoded username.
         if(/^[a-zA-Z0-9_]{5,32}$/.test(meta.login_bot_username||'')){
             document.querySelectorAll('[data-bino-login-bot]').forEach(a=>{
@@ -190,7 +230,6 @@ async function boot(){
         reportDraft.restoreCategory();
         if(S.page==='issues')renderIssues();
         else await loadIssues(false);
-        if(S.token){try{S.staff=await req('/staff/me',{staff:true});showStaff();}catch{sessionStorage.removeItem('bino_staff');S.token='';}}
     }catch(e){toast('Server ulanmagan: '+e.message);}
 }
 async function loadIssues(render=true){
@@ -217,7 +256,7 @@ function renderIssues(){
         box.append(card);
     });
 }
-async function support(id){try{const issue=await req(`/issues/${id}/support`,{method:'POST'});toast(`Tasdiq qabul qilindi! Jami: ${issue.votes} ta`);await loadIssues();}catch(e){toast(e.message);}}
+async function support(id){try{const issue=await req(`/issues/${id}/support`,{method:'POST'});toast(`Tasdiq qabul qilindi! Jami: ${issue.votes} ta`);await loadIssues();return true;}catch(e){toast(e.message);return false;}}
 /* Leaflet is loaded from a CDN. If the first CDN is unavailable, retry with a second.
    Both map tabs initialize only when visible; resizing is observed after display changes. */
 let leafletPromise=null;
@@ -695,6 +734,9 @@ async function trackIssue(e) {
             renderOwnerReport(i, key) +
             `</article>`;
 
+        for (const control of box.querySelectorAll('[data-recheck],.owner-feedback-form')) {
+            recoveryKeys.set(control, key);
+        }
         await loadTrackedPhoto(i, code, key, box, epoch);
 
     } catch (error) {
@@ -704,179 +746,19 @@ async function trackIssue(e) {
     }
 }
 
-function showStaff(){
-    if(!S.staff)return;
-    $('#role-pill').textContent=S.staff.role==='admin'?'🛡️ Administrator':'🛠️ Ijrochi';
-    $('#login-nav').classList.add('hidden');$('#logout-nav').classList.remove('hidden');
-    $$('.admin-only').forEach(x=>x.classList.toggle('hidden',S.staff.role!=='admin'));
-    $('#panel-kicker').textContent=S.staff.role==='admin'?'ADMINISTRATOR':'ISH BAJARUVCHI';
-    $('#panel-title').textContent=S.staff.role==='admin'?'Administrator paneli':'Mening vazifalarim';
-    $('#panel-subtitle').textContent=S.staff.role==='admin'?'Murojaatlarni ko‘rib chiqing, vazifa biriktiring, hisobotni tasdiqlang.':'Sizga biriktirilgan ishlarni bajaring va hisobot yuboring.';
-    $('#worker-welcome').classList.toggle('hidden',S.staff.role!=='worker');
-    $('#worker-tabs').classList.toggle('hidden',S.staff.role!=='worker');
-    if(!$('#panel-nav')){const bt=document.createElement('button');bt.id='panel-nav';bt.type='button';bt.className='navbtn';bt.dataset.page='panel';bt.textContent='⚙ Boshqaruv';$('.topnav').append(bt);}
-}
-async function login(e){e.preventDefault();const form=e.currentTarget,fd=new FormData(form);const box=$('#login-message');box.textContent='Tekshirilmoqda…';
-    try{const r=await req('/staff/login',{method:'POST',body:JSON.stringify({username:fd.get('username'),password:fd.get('password')})});
-        S.token=r.token;sessionStorage.setItem('bino_staff',S.token);S.staff=await req('/staff/me',{staff:true});box.textContent='';form.reset();window.location.assign('/xodim');
-    }catch(err){box.textContent=err.message;}
-}
-function logout(){if(workerProofUrl){URL.revokeObjectURL(workerProofUrl);workerProofUrl=null;} $('#worker-welcome').classList.add('hidden'); S.selectedIssue=null;S.staffIssues=[];S.workerTab='current'; S.staff=null;S.token='';sessionStorage.removeItem('bino_staff');$('#login-nav').classList.remove('hidden');$('#logout-nav').classList.add('hidden');$('#role-pill').textContent='👤 Fuqaro';$('#panel-nav')?.remove();page('home');}
-async function loadPanel(){
-    if(!S.staff)return;
-    try{const [items,stats]=await Promise.all([req('/staff/issues',{staff:true}),req('/staff/stats',{staff:true})]);
-        S.staffIssues=items;
-        updateWorkerTabUI();
-        const n=[stats.total,stats.new,stats.in_progress,stats.done];$$('#staff-stats .stat strong').forEach((node,i)=>node.textContent=n[i]);
-        if(S.staff.role==='admin')S.members=await req('/staff/members',{staff:true});
-        renderStaffList();
-        if(S.selectedIssue && filteredStaffIssues().some(x=>x.id===S.selectedIssue))selectStaffIssue(S.selectedIssue);
-        else if(filteredStaffIssues().length){
-            selectStaffIssue(filteredStaffIssues()[0].id);
-        } else $('#staff-detail').innerHTML='<div class="placeholder">Hozircha vazifa mavjud emas.</div>';
-    }catch(e){toast(e.message); if(e.message.includes('Sessiya'))logout();}
-}
-// v9 Worker work-history view. Only tasks assigned to the signed-in worker
-// are returned by /api/staff/issues, so these counts are not public.
-function updateWorkerTabUI(){
-    if(S.staff?.role!=='worker')return;
-    const closed=S.staffIssues.filter(i=>['RESOLVED','REJECTED'].includes(i.status));
-    $('#worker-history-count').textContent=String(closed.length);
-    $$('#worker-tabs .worker-tab').forEach(b=>{
-        const active=b.dataset.workerTab===S.workerTab;
-        b.classList.toggle('is-active',active);
-        b.setAttribute('aria-pressed',String(active));
-    });
-}
-function changeWorkerTab(tab){
-    if(S.staff?.role!=='worker'||!['current','history'].includes(tab))return;
-    S.workerTab=tab;
-    // Keep the explicit search text while resetting incompatible status filter.
-    $('#staff-status-filter').value='all';
-    updateWorkerTabUI();
-    updateStaffFilters();
-}
-// v8 Employee workspace. Permission checks always happen again on the server.
-let workerProofUrl=null;
-function workerSort(a,b){
-    const p={HIGH:0,MEDIUM:1,LOW:2};
-    const group=x=>['RESOLVED','REJECTED'].includes(x.status)?3:x.status==='PENDING_REVIEW'?2:x.status==='IN_PROGRESS'?0:1;
-    return group(a)-group(b) || (p[a.priority]??3)-(p[b.priority]??3) || new Date(a.created_at)-new Date(b.created_at);
-}
-function filteredStaffIssues(){
-    const q=($('#staff-search')?.value||'').trim().toLocaleLowerCase();
-    const st=$('#staff-status-filter')?.value||'all', pr=$('#staff-priority-filter')?.value||'all';
-    return [...S.staffIssues].filter(i=>{
-        if(S.staff?.role==='worker'){
-            const closed=['RESOLVED','REJECTED'].includes(i.status);
-            if(S.workerTab==='history'?!closed:closed)return false;
-        }
-        const match=!q||[i.code,i.title,i.address,catName(i.category)].some(v=>String(v||'').toLocaleLowerCase().includes(q));
-        const state=st==='all'||(st==='active'&&['NEW','REVIEWING','FORWARDED'].includes(i.status))||
-            (st==='closed'&&['RESOLVED','REJECTED'].includes(i.status))||i.status===st;
-        return match&&state&&(pr==='all'||i.priority===pr);
-    }).sort(S.staff?.role==='worker'?workerSort:(a,b)=>new Date(b.created_at)-new Date(a.created_at));
-}
-function updateStaffFilters(){
-    renderStaffList();
-    const visible=filteredStaffIssues();
-    if(!visible.some(i=>i.id===S.selectedIssue)){
-        if(visible.length)selectStaffIssue(visible[0].id);
-        else {S.selectedIssue=null;$('#staff-detail').innerHTML='<div class="placeholder">Filtr bo‘yicha vazifa topilmadi.</div>';}
-    }
-}
-function renderStaffList(){
-    const box=$('#staff-issues');box.innerHTML='';
-    const filtered=filteredStaffIssues();
-    const totalInTab=S.staff?.role==='worker'?S.staffIssues.filter(i=>S.workerTab==='history'?['RESOLVED','REJECTED'].includes(i.status):!['RESOLVED','REJECTED'].includes(i.status)).length:S.staffIssues.length;
-    $('#staff-filter-count').textContent=`${filtered.length} ta / ${totalInTab} ta vazifa`;
-    if(!filtered.length){box.innerHTML='<div class="empty">🔎 '+(S.workerTab==='history'?'Yakunlangan ishlar topilmadi.':'Mos vazifa topilmadi. Filtrlarni o‘zgartiring.')+'</div>';return;}
-    filtered.forEach(i=>{
-        const bt=el('div',`<button type="button" data-issue-id="${i.id}" data-status="${esc(i.status)}" class="task worker-task ${S.selectedIssue===i.id?'selected':''}" aria-pressed="${S.selectedIssue===i.id}"><div class="row between"><small title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</small>${priorityBadge(i.priority)}</div><strong>${esc(i.title)}</strong><small class="staff-address">📍 ${esc(i.address||'Xaritadagi nuqta')}</small><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(statusUz[i.status]||i.status)}</span><small>👥 ${i.votes} · ${esc(timeOf(i.created_at))}</small></div></button>`).firstElementChild;
-        bt.addEventListener('click',()=>{selectStaffIssue(i.id);if(window.matchMedia('(max-width:870px)').matches){$('#staff-detail').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}});box.append(bt);
-    });
-}
-function selectStaffIssue(id){
-    const i=S.staffIssues.find(x=>x.id===id);if(!i){S.selectedIssue=null;return;}
-    if(workerProofUrl){URL.revokeObjectURL(workerProofUrl);workerProofUrl=null;}
-    S.selectedIssue=id;
-    $$('#staff-issues .task').forEach(n=>{
-        const isSelected=Number(n.dataset.issueId)===id;
-        n.classList.toggle('selected',isSelected);n.setAttribute('aria-pressed',String(isSelected));
-    });
-    const isAdmin=S.staff.role==='admin';const canEdit=!['RESOLVED','REJECTED'].includes(i.status);
-    const staffList=isAdmin?`<label>Ijrochi biriktirish<select name="assigned_to"><option value="">O‘zgartirilmasin</option>${S.members.filter(x=>x.role==='worker').map(x=>`<option value="${x.id}" ${i.assigned_to===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:'';
-    const safeCoords=i.lat!==null&&i.lat!==undefined&&i.lng!==null&&i.lng!==undefined&&Number.isFinite(Number(i.lat))&&Number.isFinite(Number(i.lng));
-    const mapHref=safeCoords?`https://www.openstreetmap.org/?mlat=${encodeURIComponent(i.lat)}&mlon=${encodeURIComponent(i.lng)}#map=17/${encodeURIComponent(i.lat)}/${encodeURIComponent(i.lng)}`:null;
-    const phone=String(i.phone||'');const dial=/^\+?[0-9 ()\-]{9,30}$/.test(phone)?phone.replace(/[^+0-9]/g,''):null;
-    const history=(i.history||[]).slice().reverse().map(h=>`<li><strong>${esc(statusUz[h.status]||h.status)}</strong><small>${esc(timeOf(h.created_at))}</small>${h.message?`<p class="user-content">${esc(h.message)}</p>`:''}</li>`).join('');
-    const proofs=(i.proofs||[]).map(p=>`<div class="proof-entry"><button type="button" class="btn btn-light proof-open" data-proof-id="${Number(p.id)}">📷 ${esc(timeOf(p.created_at))} — Suratni ko‘rish</button></div>`).join('');
-    const actions=isAdmin?`<form id="update-form">${staffList}<label>Holat<select name="status"><option value="">O‘zgartirilmasin</option>${['NEW','REVIEWING','FORWARDED','IN_PROGRESS','PENDING_REVIEW','RESOLVED','REJECTED'].map(x=>`<option value="${x}">${esc(statusUz[x])}</option>`).join('')}</select></label><label>Izoh / bajarilgan ish hisoboti<textarea name="note" rows="3" maxlength="1000" placeholder="Nima ish bajarildi?"></textarea></label><button type="submit" class="btn btn-gold btn-wide">Saqlash →</button><p id="update-status" class="message" role="status"></p></form>`:
-        (['NEW','REVIEWING','FORWARDED'].includes(i.status)?`<div class="work-action"><h3>Vazifani boshlash</h3><p>Barcha ma’lumotlarni ko‘rib chiqing va ishni boshlang.</p><button type="button" class="btn btn-gold btn-wide" id="worker-start">▶ Ishni boshlash</button><p id="worker-action-status" class="message" role="status"></p></div>`:
-        i.status==='IN_PROGRESS'?`<form id="worker-finish-form" class="work-action" enctype="multipart/form-data"><h3>📋 Bajarilgan ish hisoboti</h3><label>Nima ish bajarildi? <span class="required">*</span><textarea name="note" minlength="10" maxlength="1000" required rows="4" placeholder="Masalan: nosoz kabel almashtirildi va ta’minot tiklandi…"></textarea></label><label>📸 Bajarilgan ish fotosurati <small>(ixtiyoriy, 6 MB gacha)</small><input name="photo" type="file" accept="image/*" capture="environment" id="worker-photo"></label><p class="helper">Telefoningizda «Suratga olish» imkoniyati paydo bo‘ladi. Foto administrator tekshiruvi uchun maxfiy saqlanadi.</p><div id="worker-photo-preview" class="worker-photo-preview hidden"></div><button type="submit" class="btn btn-gold btn-wide" id="worker-submit-report">✓ Tekshiruvga yuborish</button><p id="worker-action-status" class="message" role="status"></p></form>`:
-        `<div class="detail-note">${i.status==='PENDING_REVIEW'?'⏳ Hisobotingiz administrator tekshiruvida.':'✅ Bu vazifa yakunlangan yoki yopilgan.'}</div>`);
-    $('#staff-detail').innerHTML=`<div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h2 class="detail-title">${esc(i.title)}</h2><div class="worker-meta-row"><span class="badge" data-status="${esc(i.status)}">${esc(statusUz[i.status]||i.status)}</span><span>👥 ${i.votes} ta tasdiq</span><span>🕒 ${esc(timeOf(i.created_at))}</span></div><div class="worker-address"><b>📍 ${esc(i.address||'Koordinatalar orqali')}</b>${mapHref?`<a class="btn btn-light" href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">🧭 Xaritada ko‘rish ↗</a>`:''}</div><div class="worker-detail-body"><div><h3>Muammo tavsifi</h3><p class="user-content">${esc(i.description)}</p></div><div class="worker-side-data"><div><small>Muammo turi</small><strong>${esc(catName(i.category))}</strong></div><div><small>Fuqaro bilan bog‘lanish</small><strong>${dial?`<a href="tel:${esc(dial)}">☎ ${esc(phone)}</a>`:esc(phone||'—')}</strong></div></div></div>${i.photo_url?`<figure class="worker-figure"><img data-bino-private-photo="${Number(i.id)}" alt="Murojaat rasmi" loading="lazy"><figcaption>Fuqaro biriktirgan foto</figcaption></figure>`:''}${i.resolution_note?`<div class="detail-note user-content"><b>So‘nggi hisobot:</b><br>${esc(i.resolution_note)}</div>`:''}<div class="worker-section">${actions}</div>${proofs?`<div class="worker-section"><h3>📷 Ish bo‘yicha fotosuratlar</h3>${proofs}<div id="proof-view" aria-live="polite"></div></div>`:''}<div class="worker-section"><h3>🕒 Jarayon tarixi</h3><ol class="timeline">${history||'<li>Hozircha tarix yo‘q.</li>'}</ol></div>`;
-    if($('#update-form'))$('#update-form').addEventListener('submit',e=>updateStaffIssue(e,i.id));
-    if($('#worker-start'))$('#worker-start').addEventListener('click',()=>workerStart(i.id));
-    if($('#worker-finish-form')){
-        $('#worker-finish-form').addEventListener('submit',e=>workerFinish(e,i.id));
-        $('#worker-photo').addEventListener('change',e=>{
-            const file=e.target.files?.[0];const box=$('#worker-photo-preview');
-            if(!file){box.classList.add('hidden');return;}
-            box.classList.remove('hidden');box.textContent=`📎 ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
-        });
-    }
-    $$('.proof-open').forEach(b=>b.addEventListener('click',()=>openProof(Number(b.dataset.proofId),i.id)));
-    // Select card even if sorted or filtered (index would be incorrect).
-    $$('#staff-issues .task').forEach(n=>{const selected=n.dataset.issueId===String(id);n.classList.toggle('selected',selected);n.setAttribute('aria-pressed',String(selected));});
-}
-async function workerStart(id){
-    const btn=$('#worker-start'),box=$('#worker-action-status');btn.disabled=true;box.textContent='Saqlanmoqda…';
-    try{await req('/staff/issues/'+id,{method:'PATCH',staff:true,body:JSON.stringify({status:'IN_PROGRESS'})});toast('Ish boshlandi');await loadPanel();}
-    catch(err){btn.disabled=false;box.textContent=err.message;}
-}
-async function workerFinish(e,id){
-    e.preventDefault();const form=e.currentTarget,box=$('#worker-action-status'),btn=$('#worker-submit-report');
-    const fd=new FormData(form);const note=String(fd.get('note')||'').trim();
-    const photo=fd.get('photo');
-    if(note.length<10){box.textContent='Bajarilgan ish haqida kamida 10 belgi yozing.';return;}
-    if(photo instanceof File&&photo.size>6*1024*1024){box.textContent='Rasm hajmi 6 MB dan oshmasin.';return;}
-    if(photo instanceof File && photo.size===0)fd.delete('photo');
-    btn.disabled=true;box.textContent='Hisobot yuborilmoqda…';
-    try{await req('/staff/issues/'+id+'/finish',{method:'POST',staff:true,body:fd});toast('Hisobot administrator tekshiruviga yuborildi');await loadPanel();}
-    catch(err){btn.disabled=false;box.textContent=err.message;}
-}
-async function openProof(proofId,issueId){
-    const box=$('#proof-view');if(!box)return;
-    box.textContent='Rasm yuklanmoqda…';
-    try{
-        const r=await fetch(API+'/staff/proofs/'+proofId,{headers:{'X-Bino-Staff-Token':S.token}});
-        if(!r.ok)throw Error('Rasmni ochib bo‘lmadi ('+r.status+')');
-        const blob=await r.blob();if(blob.type!=='image/jpeg')throw Error('Fayl rasm emas');
-        if(S.selectedIssue!==issueId)return;
-        if(workerProofUrl)URL.revokeObjectURL(workerProofUrl);
-        workerProofUrl=URL.createObjectURL(blob);
-        box.innerHTML=`<img class="worker-proof-img" alt="Xodimning bajarilgan ish fotosurati">`;
-        box.querySelector('img').src=workerProofUrl;
-    }catch(e){box.textContent=e.message;}
-}
-async function updateStaffIssue(e,id){e.preventDefault();const fd=new FormData(e.currentTarget),status=fd.get('status'),assigned=fd.get('assigned_to'),note=fd.get('note');
-    if(!status&&!assigned&&!note){toast('O‘zgarish tanlanmagan');return;}
-    const data={note};if(status)data.status=status;if(assigned)data.assigned_to=Number(assigned);
-    try{await req('/staff/issues/'+id,{method:'PATCH',staff:true,body:JSON.stringify(data)});toast('O‘zgarish saqlandi');await loadPanel();}catch(err){$('#update-status').textContent=err.message;}
-}
-async function addBuilding(e){e.preventDefault();const form=e.currentTarget,data=Object.fromEntries(new FormData(form));for(const k of ['lat','lng']){if(data[k]==='')data[k]=null;else data[k]=Number(data[k]);}
-    try{const r=await req('/staff/buildings',{method:'POST',staff:true,body:JSON.stringify(data)});$('#building-status').textContent=`✅ ${r.name} qo‘shildi`;form.reset();toast('Bino bazaga qo‘shildi');}catch(err){$('#building-status').textContent=err.message;}
-}
-async function exportCsv(){try{
-    const response=await fetch(API+'/staff/export.csv',{headers:{'X-Bino-Staff-Token':S.token}});
-    if(!response.ok)throw Error('Hisobot olinmadi');const blob=await response.blob();const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download='bino_reports.csv';a.click();URL.revokeObjectURL(url);
-}catch(err){toast(err.message);}}
-
 $$('[data-page]').filter(button=>!button.closest('.topnav')).forEach(button=>button.addEventListener('click',()=>page(button.dataset.page)));
 $('.topnav').addEventListener('click',e=>{const btn=e.target.closest('[data-page]');if(btn)page(btn.dataset.page);});
 window.addEventListener('hashchange',syncCitizenPage);
 window.addEventListener('popstate',syncCitizenPage);
+// Reuse the same controls and listeners outside the desktop sidebar on phones.
+const citizenNav = $('.topnav');
+const accountTools = $('.top .account');
+function placeNavigation() {
+    if (compactCitizenLayout.matches) document.body.append(citizenNav);
+    else accountTools.before(citizenNav);
+}
+placeNavigation();
+compactCitizenLayout.addEventListener('change', placeNavigation);
 function syncLocationPicker(){
     locationPicker.open=!compactCitizenLayout.matches;
 }
@@ -884,7 +766,6 @@ syncLocationPicker();
 compactCitizenLayout.addEventListener('change',syncLocationPicker);
 locationPicker.addEventListener('toggle',initLocationMap);
 $('#login-nav').addEventListener('click',()=>window.location.assign('/xodim'));
-$('#logout-nav').addEventListener('click',logout);
 $('#geo-button').addEventListener('click',()=>{
     const btn=$('#geo-button'),msg=$('#gps-accuracy');
     if(!window.isSecureContext){msg.textContent=ruAddress()?'🔒 Для GPS нужен HTTPS или localhost.':'🔒 GPS uchun HTTPS yoki localhost kerak.';return;}
@@ -943,6 +824,11 @@ $('#map-clear').addEventListener('click',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGpsTracking();});
 window.addEventListener('pagehide',stopGpsTracking);
+$('.report-jumps').addEventListener('click', event => {
+    const field = document.getElementById(event.target.closest('button')?.dataset.focus);
+    field?.focus({preventScroll:true});
+    field?.scrollIntoView({block:'center'});
+});
 $('#report-form').addEventListener('submit',createReport);
 $('#track-form').addEventListener('submit',trackIssue);
 $('#filter-category').addEventListener('change',()=>loadIssues());
@@ -952,14 +838,6 @@ $('#issues-map-toggle').addEventListener('click',()=>{$('#issues-map').classList
 $('#issues-list-toggle').addEventListener('click',()=>{$('#issues-list').classList.toggle('hidden');$('#issues-list-toggle').setAttribute('aria-pressed',String(!$('#issues-list').classList.contains('hidden')));});
 $('#reload-issues').addEventListener('click',()=>loadIssues());
 $$('.map-retry').forEach(b=>b.addEventListener('click',()=>retryMap(b.dataset.target)));
-$('#login-form').addEventListener('submit',login);
-$('#refresh-panel').addEventListener('click',loadPanel);
-$$('#worker-tabs [data-worker-tab]').forEach(b=>b.addEventListener('click',()=>changeWorkerTab(b.dataset.workerTab)));
-['staff-search','staff-status-filter','staff-priority-filter'].forEach(id=>{const node=$('#'+id);node.addEventListener(id==='staff-search'?'input':'change',updateStaffFilters);});
-$('#add-building-btn').addEventListener('click',()=>$('#add-building-modal').classList.remove('hidden'));
-$('#cancel-building').addEventListener('click',()=>$('#add-building-modal').classList.add('hidden'));
-$('#building-form').addEventListener('submit',addBuilding);
-$('#export-btn').addEventListener('click',exportCsv);
 document.addEventListener('DOMContentLoaded',boot,{once:true});
 
 ;
@@ -971,7 +849,7 @@ let cameraStream = null;
 let photoObjectUrl = null;
 let photoRevision = 0;
 let photoProcessing = false;
-const uploadPhotoLimit = 6 * 1024 * 1024;
+
 const photoStatus = document.getElementById('photo-status');
 const cameraVideo = document.getElementById('camera-video');
 
@@ -983,6 +861,7 @@ function stopCamera() {
 }
 function clearPhoto() {
     photoRevision++;
+    draftPhoto.remove();
     photoProcessing = false;
     photoStatus.textContent = '';
     capturedPhoto = null;
@@ -996,6 +875,7 @@ function clearPhoto() {
 function showReportPhoto(file) {
     clearPhoto();
     capturedPhoto = file;
+    draftPhoto.save();
     photoObjectUrl = URL.createObjectURL(file);
     document.getElementById('preview-img').src = photoObjectUrl;
     document.getElementById('photo-info').textContent = `${file.name} · ${(file.size/1024/1024).toFixed(2)} MB`;
@@ -1003,41 +883,59 @@ function showReportPhoto(file) {
     stopCamera();
 }
 
-function resizeReportPhoto(source, width, height) {
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1800 / Math.max(width, height));
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
-    const ctx = canvas.getContext('2d', {alpha: false});
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-    return new Promise((resolve, reject) => {
-        canvas.toBlob(blob => {
-            if (blob?.type === 'image/jpeg' && blob.size <= uploadPhotoLimit) resolve(blob);
-            else reject(new Error('JPEG conversion failed'));
-        }, 'image/jpeg', 0.82);
-    });
-}
-
-async function compressReportPhoto(file) {
-    const image = new Image();
-    const source = URL.createObjectURL(file);
-    const canUploadOriginal = file.size <= uploadPhotoLimit && !/^image\/hei[cf]/i.test(file.type);
-    try {
-        image.src = source;
-        await image.decode();
-        const {naturalWidth: width, naturalHeight: height} = image;
-        const jpeg = await resizeReportPhoto(image, width, height);
-        if (canUploadOriginal && Math.max(width, height) <= 1800 && jpeg.size >= file.size) return file;
-        return new File([jpeg], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
-    } catch (error) {
-        if (canUploadOriginal && image.naturalWidth * image.naturalHeight <= 25_000_000) return file;
-        throw error;
-    } finally {
-        URL.revokeObjectURL(source);
+// Store only a re-encoded JPEG in the current tab, with explicit opt-in.
+const draftPhoto = (() => {
+    const key = 'bino:tab-photo';
+    const option = document.getElementById('keep-photo');
+    let expiry, revision = 0;
+    function remove() {
+        revision++;
+        clearTimeout(expiry);
+        try { sessionStorage.removeItem(key); } catch { /* Storage disabled. */ }
     }
-}
+    async function save() {
+        remove();
+        if (!option.checked || !capturedPhoto) return;
+        const current = revision;
+        try {
+            const image = document.getElementById('preview-img');
+            await image.decode();
+            if (current !== revision) return;
+            const blob = await resizeReportPhoto(image, image.naturalWidth, image.naturalHeight);
+            const reader = new FileReader();
+            const data = await new Promise((resolve,reject) => {
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+            if (current !== revision) return;
+            const ttl = 30 * 60 * 1000;
+            sessionStorage.setItem(key, JSON.stringify({data, end:Date.now()+ttl}));
+            expiry = setTimeout(remove, ttl);
+            photoStatus.textContent = ownerTr('Rasm qoralamada saqlandi.', 'Фото сохранено в черновике.');
+        } catch {
+            if (current === revision) photoStatus.textContent = ownerTr('Rasmni saqlab bo‘lmadi.', 'Не удалось сохранить фото.');
+        }
+    }
+    function restore() {
+        try {
+            const value = sessionStorage.getItem(key);
+            if (!value) return;
+            const {data, end} = JSON.parse(value);
+            const remaining = end-Date.now();
+            if (!(remaining > 0 && remaining <= 1800000) || !data.startsWith('data:image/jpeg;base64,')) return remove();
+            const bytes = Uint8Array.from(atob(data.split(',')[1]), ch => ch.charCodeAt(0));
+            option.checked = false;
+            showReportPhoto(new File([bytes],'draft.jpg',{type:'image/jpeg'}));
+            option.checked = true;
+            sessionStorage.setItem(key,value);
+            expiry = setTimeout(remove,remaining);
+            photoStatus.textContent = ownerTr('Qoralama rasmi tiklandi.', 'Фото восстановлено.');
+        } catch { remove(); }
+    }
+    option.addEventListener('change',save);
+    return {save,remove,restore};
+})();
 
 async function prepareReportPhoto(makePhoto) {
     const revision = ++photoRevision;
@@ -1124,6 +1022,39 @@ function ownerStatus(status){
     const ru={NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Передано',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'};
     return document.documentElement.lang==='ru'?(ru[status]||status):(statusUz[status]||status);
 }
+const recoveryKeys = new WeakMap();
+function ownerProgress(issue) {
+    if (issue.status === 'REJECTED') return '';
+    const steps = [
+        ['NEW',ownerTr('Qabul qilindi','Принято')],
+        ['FORWARDED',ownerTr('Biriktirildi','Назначено')],
+        ['IN_PROGRESS',ownerTr('Ish jarayoni','В работе')],
+        ['PENDING_REVIEW',ownerTr('Tekshiruv','Проверка')],
+        ['RESOLVED',ownerTr('Hal qilindi','Решено')]
+    ];
+    if (issue.status === 'REVIEWING') steps.splice(1,0,['REVIEWING',ownerTr('Ko‘rib chiqilmoqda','На рассмотрении')]);
+    const current = steps.findIndex(([status]) => status === issue.status);
+    const seen = new Set((issue.history || []).map(entry => entry.status));
+    return '<ol class="owner-progress">'+steps.map(([status,label],index) => {
+        const active = index === current;
+        const mark = active ? '●' : seen.has(status) && index < current ? '✓' : '○';
+        return `<li ${active?'aria-current="step"':''}>${mark} ${label}</li>`;
+    }).join('')+'</ol>';
+}
+
+document.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-recheck]');
+    if (!button || !confirm(ownerTr('Adminga qayta tekshirish so‘rovi yuborilsinmi?', 'Отправить запрос на повторную проверку?'))) return;
+    button.disabled = true;
+    try {
+        await req('/issues/'+Number(button.dataset.recheck)+'/recheck', {
+            method:'POST',body:JSON.stringify({tracking_secret:recoveryKeys.get(button) || null})
+        });
+        recoveryKeys.delete(button);
+        button.textContent = ownerTr('So‘rov yuborildi','Запрос отправлен');
+    } catch (error) { button.disabled=false; toast(error.message); }
+});
+
 function renderOwnerReport(i, recoveryKey=''){
     const responsible=i.responsible;
     let assignee='';
@@ -1143,7 +1074,7 @@ function renderOwnerReport(i, recoveryKey=''){
     const timeline=entries.map(e=>{
         const progress=e.kind==='PROGRESS';
         const time=e.created_at?new Date(e.created_at).toLocaleString(document.documentElement.lang==='ru'?'ru-RU':'uz-UZ'):'—';
-        const title=progress?ownerTr('📣 Ish jarayonidan yangilik','📣 Новости о ходе работ'):ownerStatus(e.status);
+        const title=e.actor==='recheck'?ownerTr('Qayta tekshirish','Повторная проверка'):progress?ownerTr('📣 Ish jarayonidan yangilik','📣 Новости о ходе работ'):ownerStatus(e.status);
         return `<li class="${progress?'owner-progress-item':''}"><div class="owner-timeline-head"><strong>${esc(title)}</strong><time>${esc(time)}</time></div>${e.message?`<p class="user-content">${esc(e.message)}</p>`:''}</li>`;
     }).join('');
     const news=entries.find(x=>x.kind==='PROGRESS');
@@ -1153,7 +1084,13 @@ function renderOwnerReport(i, recoveryKey=''){
         ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate)}</time></p>`
         : '';
     const feedback=i.feedback;
-    const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}" data-recovery="${esc(recoveryKey)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
+    const requested = entries.some(event => event.actor === 'recheck');
+    const recheck = i.status !== 'RESOLVED' ? '' : requested
+        ? '<p>'+ownerTr('Qayta tekshirish so‘ralgan','Запрошена повторная проверка')+'</p>'
+        : `<button type="button" class="btn btn-light" data-recheck="${Number(i.id)}" >${ownerTr('Muammo qolgan · qayta tekshirishni so‘rash','Проблема осталась · запросить проверку')}</button>`;
+    const progress = ownerProgress(i);
+
+    const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
 
     // BINO_OWNER_PRIVATE_PHOTO_V3345
     // Recovered tracking reports use a different authorization flow.
@@ -1176,13 +1113,26 @@ function renderOwnerReport(i, recoveryKey=''){
            </figure>`
         : '';
 
-    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}</div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
+    const afterPhoto = !recoveryKey && i.has_after_photo
+        ? `<figure class="worker-figure"><img loading="lazy" src="/api/my/issues/${Number(i.id)}/after-photo" alt="${ownerTr('Ishdan keyin','После работ')}"><figcaption>${ownerTr('Ishdan keyin','После работ')}</figcaption></figure>`
+        : '';
+    const photos = afterPhoto ? `<div class="proof-pair">${ownerPhoto}${afterPhoto}</div>` : ownerPhoto;
+    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}${progress}</div>${photos}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}${recheck}`;
 }
+let ownerEpoch = 0;
+window.addEventListener('bino:citizen-changed', () => {
+    ownerEpoch++;
+    const box = document.getElementById('my-issues');
+    box.replaceChildren();
+    delete box._v29Snapshot;
+});
 async function loadMyIssues(){
+    const epoch = ++ownerEpoch;
     const box=document.getElementById('my-issues');
     if(!box || S.page!=='track')return;
     try {
         const items=await req('/my/issues');
+        if (epoch !== ownerEpoch) return;
         // Skip rebuilding while nothing changed: preserves open forms and their focus.
         const snapshot=JSON.stringify(items)+'|'+document.documentElement.lang;
         if(box._v29Snapshot===snapshot)return;
@@ -1198,7 +1148,7 @@ async function loadMyIssues(){
             box.append(elem);
         }
         box.querySelectorAll('[data-owner-employee]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();page('employees');}));
-    } catch(e){box.innerHTML=`<div class="empty">${esc(e.message)} <button type="button" id="my-retry" class="btn btn-light">${ownerTr('Qayta urinish','Повторить')}</button></div>`;
+    } catch(e){if(epoch !== ownerEpoch)return; box.innerHTML=`<div class="empty">${esc(e.message)} <button type="button" id="my-retry" class="btn btn-light">${ownerTr('Qayta urinish','Повторить')}</button></div>`;
         document.getElementById('my-retry').addEventListener('click',loadMyIssues);}
 }
 
@@ -1213,9 +1163,9 @@ document.addEventListener('submit',async e=>{
     if(!(stars>=1 && stars<=5)){box.textContent=ownerTr('1–5 yulduz tanlang','Выберите 1–5 звёзд');return;}
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
-        const r=await req('/issues/'+Number(form.dataset.feedbackIssue)+'/feedback',{method:'POST',body:JSON.stringify({stars,comment,tracking_secret:form.dataset.recovery||null})});
+        const r=await req('/issues/'+Number(form.dataset.feedbackIssue)+'/feedback',{method:'POST',body:JSON.stringify({stars,comment,tracking_secret:recoveryKeys.get(form)||null})});
         box.textContent=ownerTr('✅ Bahongiz yuborildi!','✅ Оценка отправлена!');
-        if(form.dataset.recovery){form.replaceWith(Object.assign(document.createElement('p'),{textContent:'✅ '+stars+'/5 ★'}));}
+        if(recoveryKeys.has(form)){form.replaceWith(Object.assign(document.createElement('p'),{textContent:'✅ '+stars+'/5 ★'}));}
         else await loadMyIssues();
     }catch(err){box.textContent=err.message;} finally{button.disabled=false;}
 });
@@ -1870,9 +1820,35 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
             code.value='';change();
         }catch(e){message(e.message);}finally{btn.disabled=false;}
     });
+    const revoke = $('#citizen-revoke');
+    revoke.textContent = t('Boshqa qurilmalardan chiqish','Выйти на других устройствах');
+    revoke.addEventListener('click', async () => {
+        if (!confirm(t('Boshqa qurilmalardagi sessiyalar yopilsinmi?', 'Завершить остальные сеансы?'))) return;
+        revoke.disabled = true;
+        try {
+            const result = await call('sessions/revoke-others','POST',{});
+            $('#citizen-revoke-status').textContent = t('Yopilgan sessiyalar soni — ', 'Завершено сеансов — ') + result.revoked;
+        } catch (error) {
+            $('#citizen-revoke-status').textContent = error.message;
+        } finally { revoke.disabled = false; }
+    });
     $('#citizen-v32-logout').addEventListener('click',async()=>{
         const btn=$('#citizen-v32-logout');btn.disabled=true;
-        try{await call('logout','POST',{});showLogin();code.value='';
+        try{await call('logout','POST',{});
+            document.getElementById('report-phone').value = '';
+            document.getElementById('phone-code-input').value = '';
+            $('#citizen-v32-verified-phone').textContent = '';
+            $('#citizen-v32-edit-name').value = '';
+            $('#citizen-v32-greeting').textContent = '';
+            name.value = '';
+            document.getElementById('keep-photo').checked = false;
+            document.getElementById('report-draft-discard').click();
+            document.getElementById('track-form').reset();
+            document.getElementById('track-result').replaceChildren();
+            document.getElementById('success-card').replaceChildren();
+            document.getElementById('success-card').classList.add('hidden');
+            clearTrackedPhoto();
+            showLogin();code.value='';
             message(t('Akkauntdan chiqdingiz.','Вы вышли из аккаунта.'));change();}
         catch(e){message(e.message);}finally{btn.disabled=false;}
     });
@@ -2053,106 +2029,50 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
 
 ;
 /* === similar-v63.js === */
-/* Duplicate suggestions never prevent legitimate separate reports. */
+/* Suggestions never send coordinates or address details. */
 (() => {
-'use strict';const form=document.getElementById('report-form'),host=document.getElementById('smart63-similar');
-if(!form||!host)return;
-let timer,previous='',seq=0;
-const fields=['category','title','address','building_id','lat','lng'];
-async function update(){
- const f=new FormData(form),id=++seq;
- const category=String(f.get('category')||''),title=String(f.get('title')||''),address=String(f.get('address')||'');
- if(!category||title.length<5||(!address&& !f.get('lat')&&!f.get('building_id'))){host.hidden=true;return;}
- const params=new URLSearchParams({category,title,address});
- for(const key of ['building_id','lat','lng'])if(f.get(key))params.set(key,String(f.get(key)));
- const raw=params.toString();if(raw===previous)return;previous=raw;
- try{
-  const r=await fetch('/api/similar-issues?'+params.toString(),{cache:'no-store'});
-  if(!r.ok)throw Error('So‘rov bajarilmadi');const data=await r.json();if(id!==seq)return;
-  const box=document.getElementById('smart63-similar-list');box.replaceChildren();
-  for(const issue of data.similar||[]){
-   const a=document.createElement('a');a.href='#issues';a.textContent=`${window.BinoIssueLocation.label(issue)} · ${issue.title} · ${issue.votes} ta tasdiq`;a.title=issue.code;
-   a.addEventListener('click',e=>{e.preventDefault();document.querySelector('[data-page="issues"]')?.click();});box.append(a);
-  }
-  host.hidden=!box.childElementCount;
- }catch{host.hidden=true;}
-}
-function schedule(){clearTimeout(timer);timer=setTimeout(update,650);}
-form.addEventListener('input',e=>{if(e.target.matches('[name="category"],[name="title"],[name="address"]'))schedule();});
-form.addEventListener('change',schedule);
-})();
-
-;
-/* === v72-easy-ui.js === */
-/* v72: usability improvements only. Existing auth, actions and data remain unchanged. */
-(()=>{
-  'use strict';
-  if(!document.body.classList.contains('staff-page'))return;
-  const el=id=>document.getElementById(id);
-  const ru=()=>document.documentElement.lang==='ru';
-  const tr=(uz,r)=>ru()?r:uz;
-  const loc=i=>window.BinoIssueLocation?.label(i)||i?.address||tr('Manzil ko‘rsatilmagan','Адрес не указан');
-  window.binoPlaceLabel=loc;
-  const nav=el('worker-tabs');const toggle=el('sidebar-section-toggle');
-  if(!nav||!toggle)return;
-  const holder=document.createElement('div');holder.className='bs72-nav-finder';
-  const input=document.createElement('input');input.type='search';input.id='bs72-menu-search';
-  holder.append(input);nav.before(holder);
-  function showSearch(){holder.hidden=nav.hidden;}
-  toggle.addEventListener('click',()=>setTimeout(showSearch,0));showSearch();
-  nav.addEventListener('click',()=>{setTimeout(showSearch,0);});
-  const visibleButtons=()=>Array.from(nav.querySelectorAll('button.sidebar-tab, a.sidebar-tab'))
-    .filter(b=>!b.hidden&&!b.classList.contains('hidden'));
-  function filter(){
-    const term=input.value.trim().toLocaleLowerCase();
-    for(const b of nav.querySelectorAll('.sidebar-tab')){
-      const ok=!term||b.textContent.toLocaleLowerCase().includes(term);
-      b.classList.toggle('bs72-filter-hidden',!ok);
+    'use strict';
+    const form = document.getElementById('report-form');
+    const host = document.getElementById('smart63-similar');
+    const list = document.getElementById('smart63-similar-list');
+    let timer, pending;
+    function reset() {
+        clearTimeout(timer);
+        pending?.abort();
+        host.hidden = true;
+        list.replaceChildren();
     }
-    el('bs72-menu-empty').hidden=visibleButtons().some(b=>!b.classList.contains('bs72-filter-hidden'));
-  }
-  const empty=document.createElement('p');empty.id='bs72-menu-empty';empty.className='bs72-empty';empty.hidden=true;nav.append(empty);
-  input.addEventListener('input',filter);
-
-  const quick=document.createElement('nav');quick.className='bs72-quick';
-  const label=document.createElement('strong');quick.append(label);
-  const items=[
-    ['admin-command-tab','🏠 Boshqaruv','🏠 Управление','admin'],
-    ['admin-map-tab','🗺️ Shahar xaritasi','🗺️ Карта города','admin'],
-    ['admin-employees-tab','👥 Xodimlar','👥 Сотрудники','admin'],
-    ['dispatch-tab','📋 Taqsimlash','📋 Распределение','admin'],
-    ['smart-city-tab','🧠 Aqlli boshqaruv','🧠 Умное управление','admin'],
-    ['','📋 Vazifalar','📋 Задачи','worker'],
-    ['','🕒 Tarix','🕒 История','worker']
-  ];
-  const buttons=[];
-  items.forEach(([id,uz,r,role],idx)=>{
-    const b=document.createElement('button');b.type='button';b.textContent=uz;
-    b.dataset.role=role;b.dataset.uz=uz;b.dataset.ru=r;b.className='bs72-quick-btn';
-    b.addEventListener('click',()=>{
-      if(role==='worker')document.querySelectorAll('[data-worker-tab]')[idx===5?0:1]?.click();
-      else el(id)?.click();
-    });quick.append(b);buttons.push(b);
-  });
-  const content=document.querySelector('.staff-content');if(content)content.prepend(quick);
-  function translate(){
-    input.placeholder=tr('🔎 Bo‘lim nomini qidiring','🔎 Поиск раздела');
-    input.setAttribute('aria-label',tr('Menyudan bo‘lim qidirish','Поиск раздела в меню'));
-    empty.textContent=tr('Mos bo‘lim topilmadi','Раздел не найден');
-    quick.setAttribute('aria-label',tr('Tezkor harakatlar','Быстрые действия'));
-    label.textContent=tr('Tezkor o‘tish','Быстрый переход');
-    buttons.forEach(b=>{b.textContent=ru()?b.dataset.ru:b.dataset.uz;});
-  }
-  function update(){
-    const admin=typeof S!=='undefined'&&S.staff?.role==='admin';
-    quick.hidden=!(typeof S!=='undefined'&&S.staff);
-    buttons.forEach(b=>{b.hidden=b.dataset.role!==(admin?'admin':'worker');});
-    if(!input.value)filter();
-  }
-  const target=el('workspace')||el('login-view');
-  const obs=new MutationObserver(update);if(target)obs.observe(target,{attributes:true,attributeFilter:['class']});
-  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  translate();update();
+    async function suggest() {
+        const category = form.elements.category.value;
+        const title = form.elements.title.value.trim();
+        if (!S.publicSuggestions || !category || title.length < 5) return;
+        const request = pending = new AbortController();
+        try {
+            const data = await req('/similar-issues', {method:'POST', signal:request.signal,
+                body:JSON.stringify({category, title}), cache:'no-store'});
+            if (request.signal.aborted) return;
+            for (const item of data.similar) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn btn-light';
+                button.textContent = item.title + ' · ' + item.address + ' · ' + ownerTr('Tasdiqlash','Подтвердить');
+                button.addEventListener('click', async () => {
+                    button.disabled = true;
+                    if (await support(item.id)) button.textContent = ownerTr('Tasdiqlandi','Подтверждено');
+                    else button.disabled = false;
+                });
+                list.append(button);
+            }
+            host.hidden = !list.childElementCount;
+        } catch { /* Suggestions are optional, including when offline. */ }
+    }
+    form.addEventListener('input', event => {
+        if (!['category','title'].includes(event.target.name)) return;
+        reset();
+        timer = setTimeout(suggest, 700);
+    });
+    form.addEventListener('reset', reset);
+    document.getElementById('report-draft-discard').addEventListener('click',reset);
 })();
 
 ;
@@ -2175,93 +2095,28 @@ form.addEventListener('change',schedule);
         const nav = $('worker-tabs');
         const sidebarToggle = $('sidebar-section-toggle');
         if (!nav || !sidebarToggle) return;
-        const groups = [
-            {titleUz:'📋 Kundalik ishlar',titleRu:'📋 Ежедневные задачи',open:true,items:['admin-command-tab','admin-control-tab','admin-map-tab','dispatch-tab','dispatch-shortages-tab']},
-            {titleUz:'👥 Xodimlar va fuqarolar',titleRu:'👥 Сотрудники и граждане',open:false,items:['admin-employees-tab','admin-citizens-tab','staff-add-tab','admin-brigades-tab','directory-approval-tab']},
-            {titleUz:'📊 Natijalar va hisobot',titleRu:'📊 Результаты и отчёты',open:false,items:['admin-analytics-tab','admin-archive-tab','admin-reports-tab']},
-            {titleUz:'⚙️ Boshqa boshqaruv',titleRu:'⚙️ Дополнительно',open:false,items:['smart-city-tab','admin-notice-tab','admin-settings-tab']},
-        ];
-        const created = [];
-        groups.forEach((conf, index) => {
-            const details = document.createElement('details');
-            details.className='bs76-admin-group admin-only hidden';
-            details.dataset.bs76Group=String(index);
-            details.open=conf.open;
-            const summary = document.createElement('summary');
-            summary.setAttribute('data-uz',conf.titleUz);
-            summary.setAttribute('data-ru',conf.titleRu);
-            summary.textContent=conf.titleUz;
-            const content=document.createElement('div');content.className='bs76-group-content';
-            details.append(summary,content);
-            if(index===0){const all=document.createElement('button');all.type='button';all.className='sidebar-tab bs76-admin-proxy';all.dataset.bs76Nav='tasks';all.textContent='📋 Murojaatlar';all.setAttribute('data-uz','📋 Murojaatlar');all.setAttribute('data-ru','📋 Обращения');content.append(all);}
-            for (const id of conf.items) {
-                const button = $(id);
-                if (button) content.appendChild(button); // Move existing element, preserving its listeners.
-            }
-            nav.prepend(details);
-            created.push(details);
-        });
-        // prepend reverses order, restore the intended grouping order.
-        for(const element of created)nav.appendChild(element);
-        // Reinsert first to keep grouped admin actions at top of sidebar.
-        for(const element of [...created].reverse())nav.prepend(element);
-
         const search = $('bs72-menu-search');
-        const syncSearch=()=>{
-            const q=(search?.value||'').trim().toLocaleLowerCase();
-            for (const group of created){
-                const btns=Array.from(group.querySelectorAll('.sidebar-tab'));
-                const matches=btns.filter(b=>b.textContent.toLocaleLowerCase().includes(q));
-                group.classList.toggle('bs76-search-empty',Boolean(q)&&!matches.length);
-                if(q && matches.length)group.open=true;
+        const more = $('admin-more');
+        const syncSearch = () => {
+            const searching = Boolean(search?.value.trim());
+            const matches = more.querySelector('.sidebar-tab:not(.bs72-filter-hidden):not(.hidden):not([hidden])');
+            more.classList.toggle('bs76-search-empty', searching && !matches);
+            if (searching && matches) more.open = true;
+        };
+        search?.addEventListener('input', syncSearch);
+        const roleSync = () => {
+            const active = admin();
+            document.body.classList.toggle('bs76-admin-active', active);
+            if (!active) {
+                more.open = false;
+                return;
             }
+            nav.hidden = false;
+            sidebarToggle.setAttribute('aria-expanded', 'true');
+            document.querySelector('.bs72-nav-finder').hidden = false;
+            syncSearch();
         };
-        search?.addEventListener('input',syncSearch);
-        const jump = dest => {
-            if (!admin()) return;
-            if(dest==='tasks') {
-                const route = document.querySelector('[data-bs41-go="tasks"]');
-                if(route) route.click();
-                else {window.binoDirectoryMode?.('tasks'); nav.querySelector('[data-worker-tab="current"]')?.click();}
-            } else if(dest==='operations') {
-                // First open the workspace, then scroll to Ijro nazorati.
-                $('admin-command-tab')?.click();
-                window.setTimeout(() => {
-                    const ops = $('bs57-operations');
-                    if (!ops || ops.closest('.hidden, [hidden]')) return;
-
-                    const header = document.querySelector('.staff-topbar');
-                    const gap = (header ? header.getBoundingClientRect().height : 80) + 16;
-                    const top = ops.getBoundingClientRect().top + window.scrollY - gap;
-
-                    window.scrollTo({
-                        top: Math.max(0, top),
-                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                            ? 'auto' : 'smooth'
-                    });
-                }, 160);
-            } else $(dest)?.click();
-        };
-        nav.addEventListener('click',event=>{const item=event.target.closest('[data-bs76-nav]');if(item)jump(item.dataset.bs76Nav);});
-        $('bs76-admin-intro')?.addEventListener('click',event=>{
-            const item=event.target.closest('[data-bs76-nav]');
-            if(item)jump(item.dataset.bs76Nav);
-        });
-        const roleSync=()=>{
-            const active=admin();
-            for(const group of created)group.classList.toggle('hidden',!active);
-            document.body.classList.toggle('bs76-admin-active',active);
-            if(active){
-                if(nav.hidden){nav.hidden=false;sidebarToggle.setAttribute('aria-expanded','true');}
-                const finder=document.querySelector('.bs72-nav-finder');
-                if(finder) finder.hidden=false;
-                syncSearch();
-            }
-        };
-        const observer=new MutationObserver(roleSync);
-        observer.observe($('workspace'),{attributes:true,attributeFilter:['class']});
-        observer.observe(document.body,{attributes:true,attributeFilter:['class']});
-        observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+        new MutationObserver(roleSync).observe($('workspace'), {attributes:true, attributeFilter:['class']});
         // Sidebar labels are translated by the original app: keep our group labels in sync.
         const langObserver=new MutationObserver(translate);
         langObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -2386,128 +2241,6 @@ form.addEventListener('change',schedule);
  }
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  translate();
-})();
-
-;
-/* === navigation-fix-v105.js === */
-/* BINO SIGNAL v105 · Navigation repair. No new routes, roles, API endpoints or credentials.
- * Preserve the original handlers, supplementing only shortcuts that had no visible result.
- */
-(() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const languageIsRu = () => document.documentElement.lang.toLowerCase().startsWith('ru');
-  const words = (uz, ru) => languageIsRu() ? ru : uz;
-  const worker = () => document.body.classList.contains('wp53-worker-mode') &&
-    !$('workspace')?.classList.contains('hidden');
-  const admin = () => typeof S !== 'undefined' && S.staff?.role === 'admin' &&
-    !$('workspace')?.classList.contains('hidden');
-  const notice = (uz, ru) => {
-    const msg = words(uz, ru);
-    if (window.BinoShared?.toast) window.BinoShared.toast(msg);
-    else { const p=$('wp74-feedback'); if (p) p.textContent=msg; }
-  };
-  const scroll = node => {
-    if (!node || node.closest('.hidden,[hidden]')) return;
-    node.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  };
-  function initStaff() {
-    const nav=$('worker-tabs');
-    if (!nav) return;
-    const mainTask=nav.querySelector('[data-worker-tab="current"]');
-    const history=nav.querySelector('[data-worker-tab="history"]');
-    const details=$('wp73-legacy-wrap');
-    const main=$('wp53');
-
-    // bs92 adds these AFTER login. The previous shortcuts silently clicked disabled
-    // buttons, so "Xabarlar" and "Hisobotlar" appeared broken without a selected task.
-    // Capture only these four shortcuts; do not intercept admin/native navigation.
-    nav.addEventListener('click', event => {
-      if (!worker() || !(event.target instanceof Element)) return;
-      const link=event.target.closest('.bs92-nav-extra');
-      if (!link || !nav.contains(link)) return;
-      const list=[...nav.querySelectorAll('.bs92-nav-extra')];
-      const index=list.indexOf(link);
-      if (index<0 || index>3) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-
-      if (index===0) { // Home: return to the REAL current-task screen.
-        mainTask?.click();
-        setTimeout(()=>scroll(main),40);
-      } else if (index===1) { // Messages: modal works even with no chosen task.
-        const trigger=$('wp70-open-chat');
-        if (trigger) {
-          trigger.click();
-          if (!$('wp70-chat-dialog')?.open) notice('Xabarlar oynasini ochib bo‘lmadi.','Не удалось открыть сообщения.');
-        } else notice('Xabarlar bo‘limi topilmadi.','Раздел сообщений не найден.');
-      } else if (index===2) { // Reports: task-related, guide instead of a dead click.
-        const select=$('wp53-task-select');
-        const action=$('wp74-go-report');
-        if (select?.value && action && !action.disabled) {
-          action.click();
-        } else {
-          if (details) { details.hidden=false; details.open=true; }
-          const box=$('wp74-console'); if (box) box.hidden=false;
-          scroll(select || details || main);
-          notice('Hisobot uchun avval vazifani tanlang.',
-                 'Чтобы отправить отчёт, сначала выберите задачу.');
-        }
-      } else if (index===3) { // Profile: open authorized directory.
-        const profile=$('my-directory-tab');
-        if (profile && !profile.classList.contains('hidden')) profile.click();
-        else $('staff-profile-open')?.click();
-        setTimeout(()=>scroll($('directory-workspace')),30);
-      }
-    }, true);
-
-    // Original task/history filtering must run first; then reveal where the data is.
-    nav.addEventListener('click', event => {
-      if (!worker() || !(event.target instanceof Element)) return;
-      const tab=event.target.closest('[data-worker-tab]');
-      if (!tab) return;
-      if (details) { details.hidden=false; details.open=true; }
-      setTimeout(() => {
-        const goal= tab.dataset.workerTab==='history' ? $('staff-issues') || details
-                         : $('wp53') || details;
-        scroll(goal);
-      },45);
-    });
-
-    // Existing admin actions already have dedicated controllers; fallback only
-    // when their target remains hidden after the normal click has completed.
-    const adminRoutes={
-      'admin-command-tab':['command','admin-command-workspace'],
-      'admin-map-tab':['map','admin-map-workspace'],
-      'admin-control-tab':['control','admin-control-workspace'],
-      'admin-settings-tab':['settings','admin-settings-workspace'],
-      'admin-employees-tab':['employees','admin-employees-workspace'],
-      'admin-archive-tab':['archive','admin-employees-workspace'],
-      'admin-analytics-tab':['analytics','admin-analytics-workspace'],
-      'dispatch-tab':['dispatch','dispatch-workspace'],
-      'directory-approval-tab':['review','directory-review-workspace'],
-      'staff-add-tab':['create','admin-onboard-workspace'],
-    };
-    nav.addEventListener('click', event => {
-      if (!admin() || !(event.target instanceof Element)) return;
-      const link=event.target.closest('button.sidebar-tab');
-      const route=link && adminRoutes[link.id];
-      if (!route) return;
-      setTimeout(() => {
-        if (!admin()) return;
-        const pane=$(route[1]);
-        if (pane?.classList.contains('hidden') &&
-            typeof window.binoDirectoryMode === 'function') {
-          window.binoDirectoryMode(route[0]);
-        }
-        if (pane && !pane.classList.contains('hidden')) scroll(pane);
-      }, 30);
-    });
-  }
-  if (document.readyState==='loading')
-    document.addEventListener('DOMContentLoaded',initStaff,{once:true});
-  else initStaff();
 })();
 
 ;
@@ -3052,145 +2785,6 @@ form.addEventListener('change',schedule);
 })();
 
 ;
-/* === staff-private-photos-v333.js === */
-
-(() => {
-  'use strict';
-
-  const selector = 'img[data-bino-private-photo]';
-  const photoUrls = new Map();
-
-  function release(img) {
-    const url = photoUrls.get(img);
-
-    if (url) {
-      URL.revokeObjectURL(url);
-      photoUrls.delete(img);
-    }
-  }
-
-  async function loadPhoto(img) {
-    if (img.dataset.binoPhotoStarted === '1') return;
-
-    img.dataset.binoPhotoStarted = '1';
-
-    const issueId = img.dataset.binoPrivatePhoto;
-
-    if (!/^[1-9]\d*$/.test(issueId || '')) return;
-
-    let token;
-
-    try {
-      token = sessionStorage.getItem('bino_staff');
-    } catch {
-      return;
-    }
-
-    if (!token) return;
-
-    try {
-      const response = await fetch(
-        '/api/staff/issues/' + issueId + '/photo',
-        {
-          method: 'GET',
-          headers: {
-            'X-Bino-Staff-Token': token
-          },
-          cache: 'no-store',
-          credentials: 'same-origin'
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Photo request failed');
-      }
-
-      const blob = await response.blob();
-
-      if (blob.type !== 'image/jpeg') {
-        throw new Error('Unexpected image type');
-      }
-
-      if (!img.isConnected) return;
-
-      if (
-        sessionStorage.getItem('bino_staff') !== token
-      ) {
-        return;
-      }
-
-      const url = URL.createObjectURL(blob);
-
-      photoUrls.set(img, url);
-      img.src = url;
-
-    } catch {
-      if (img.isConnected) {
-        img.title = document.documentElement.lang === 'ru' ? 'Не удалось загрузить фото' : 'Rasmni yuklab bo‘lmadi';
-      }
-    }
-  }
-
-  function scan(root) {
-    if (!(root instanceof Element)) return;
-
-    if (root.matches(selector)) {
-      loadPhoto(root);
-    }
-
-    root.querySelectorAll(selector).forEach(loadPhoto);
-  }
-
-  function releaseRemoved(root) {
-    if (!(root instanceof Element)) return;
-
-    if (root.matches(selector)) {
-      release(root);
-    }
-
-    root.querySelectorAll(selector).forEach(release);
-  }
-
-  function init() {
-    if (!document.body) return;
-
-    const observer = new MutationObserver(records => {
-      for (const record of records) {
-        record.removedNodes.forEach(releaseRemoved);
-        record.addedNodes.forEach(scan);
-      }
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-
-    scan(document.body);
-
-    window.addEventListener('pagehide', () => {
-      observer.disconnect();
-
-      for (const url of photoUrls.values()) {
-        URL.revokeObjectURL(url);
-      }
-
-      photoUrls.clear();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      init,
-      { once: true }
-    );
-  } else {
-    init();
-  }
-})();
-
-;
 /* === citizen-verification-v122.js === */
 /* v21 Citizen phone verification; no personal number may be arbitrarily changed. */
 'use strict';
@@ -3207,9 +2801,12 @@ form.addEventListener('change',schedule);
     let confirmed = '';
     function T(uz, ru) { return document.documentElement.lang === 'ru' ? ru : uz; }
 
+    let revision = 0;
     async function refresh() {
+        const current = ++revision;
         try {
             const result = await req('/citizen/phone/status');
+            if (current !== revision) return;
             if (result.verified) {
                 confirmed = result.phone || '';
                 input.value = confirmed;
@@ -3219,6 +2816,7 @@ form.addEventListener('change',schedule);
                 verifyForm.classList.add('hidden');
                 if (help) help.classList.add('hidden');
             } else {
+                if (confirmed) input.value = '';
                 confirmed = '';
                 input.readOnly = false;
                 input.removeAttribute('title');
@@ -3280,14 +2878,6 @@ form.addEventListener('change',schedule);
             }, 0);
         }
     });
-
-    req('/meta').then(data => {
-        const username = data.login_bot_username || data.bot_username || '';
-        if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) return;
-        document.querySelectorAll('[data-bino-login-bot]').forEach(a => {
-            a.href = 'https://t.me/' + username;
-        });
-    }).catch(() => {});
 
     window.addEventListener('bino:citizen-changed', refresh);
     window.addEventListener('pageshow', refresh);

@@ -11,9 +11,9 @@
 <meta content="dark" name="color-scheme"/>
 <title>BINO SIGNAL — Zarafshon</title>
 <meta content="Zarafshon shahridagi muammolarni xabar qiling va ularning yechimini kuzating." name="description"/>
-<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.019845c0c2.css">
+<link id="citizen-styles" rel="stylesheet" href="/static/dist/citizen-bundle.3cb75f95f8.css">
 
-<script defer src="/static/dist/citizen-bundle.7094fe951d.js"></script>
+<script defer src="/static/dist/citizen-bundle.f2c7e4343d.js"></script>
 
 </head>
 <body class="pg101 lg104 bs90-public bs93-gold-public bs94-public">
@@ -34,7 +34,7 @@
 <span aria-hidden="true" class="lang-quick-code" id="lang-current">UZ</span>
 </button>
 </div>
-<span class="pill" id="role-pill">👤 Fuqaro</span><button class="btn btn-light" id="login-nav" type="button">Xodim uchun ↗</button><button class="btn btn-outline hidden" id="logout-nav" type="button">Chiqish</button></div>
+<span class="pill" id="role-pill">👤 Fuqaro</span><button class="btn btn-light" id="login-nav" type="button">Xodim uchun ↗</button></div>
 </header>
 <main id="main">
 <section class="page" id="page-home">
@@ -84,13 +84,18 @@
 <button class="btn btn-light hidden" id="report-draft-discard" type="button"><span data-ru="Удалить черновик" data-uz="Qoralamani o‘chirish">Qoralamani o‘chirish</span></button>
 <p class="helper" id="report-draft-status" role="status"></p>
 </div>
+<nav class="report-jumps" aria-label="Murojaat bosqichlari">
+<button type="button" data-focus="report-category" data-uz="1. Muammo" data-ru="1. Заявка">1. Muammo</button>
+<button type="button" data-focus="report-address" data-uz="2. Manzil" data-ru="2. Адрес">2. Manzil</button>
+<button type="button" data-focus="report-phone" data-uz="3. Yuborish" data-ru="3. Отправка">3. Yuborish</button>
+</nav>
 <form class="two-col" enctype="multipart/form-data" id="report-form">
 <div class="form-card">
 <h2><span class="stepno">1</span> Muammoni tasvirlang</h2>
 <label>Muammo turi <span class="required">*</span><select id="report-category" name="category" required=""><option value="">Tanlang…</option></select></label>
 <label>Muammo sarlavhasi <span class="required">*</span><input maxlength="150" minlength="5" name="title" placeholder="Masalan: 12-binoda elektr uzildi" required=""/></label>
 <label>O‘z muammongizni kiriting <span class="required">*</span><textarea maxlength="3000" minlength="10" name="description" placeholder="Nima bo‘ldi? Qachondan beri? Qaysi joyda?" required="" rows="5"></textarea></label>
-<div aria-live="polite" class="smart63-similar" hidden="" id="smart63-similar"><strong>Shunga o‘xshash murojaatlar</strong><div id="smart63-similar-list"></div><p>Muammo allaqachon yuborilgan bo‘lsa, ro‘yxatdan ochib tasdiqlang.</p></div>
+<div aria-live="polite" class="smart63-similar" hidden="" id="smart63-similar"><strong>Shunga o‘xshash murojaatlar</strong><div id="smart63-similar-list"></div><p>Muammo allaqachon yuborilgan bo‘lsa, shu yerda tasdiqlang.</p></div>
 <h2><span class="stepno">2</span> Joylashuv</h2>
 <label for="report-address">Manzil / mo‘ljal <span class="required">*</span></label>
 <div class="address-picker">
@@ -110,7 +115,7 @@
 </div>
 <div>
 <div class="form-card sideform"><h2><span class="stepno">3</span> Qo‘shimcha ma’lumot</h2>
-<label>Telefon raqami <span class="required">*</span><input autocomplete="tel" maxlength="30" minlength="9" name="phone" placeholder="+998 90 123 45 67" required="" type="tel"/></label><section aria-label="Telefon raqamini tasdiqlash" class="phone-verify sms-v29" id="phone-verify"><strong>🤖 Telegram orqali telefonni tasdiqlash</strong><p id="phone-verify-status" role="status">Telefon tekshiruvi yuklanmoqda…</p><div class="sms-v29-actions"><a class="btn btn-gold" data-bino-login-bot="" href="https://t.me/BinoSignalZarafshonBot" rel="noopener noreferrer" target="_blank">🤖 Botni ochish ↗</a><button class="btn btn-light" id="tg-open-cabinet" type="button">👤 Kabinetimga o‘tish</button></div><small>Botga faqat o‘z raqamingizni ulashing. Telefon raqamingiz hammaga ko‘rsatilmaydi.</small>
+<label>Telefon raqami <span class="required">*</span><input id="report-phone" autocomplete="tel" maxlength="30" minlength="9" name="phone" placeholder="+998 90 123 45 67" required="" type="tel"/></label><section aria-label="Telefon raqamini tasdiqlash" class="phone-verify sms-v29" id="phone-verify"><strong>🤖 Telegram orqali telefonni tasdiqlash</strong><p id="phone-verify-status" role="status">Telefon tekshiruvi yuklanmoqda…</p><div class="sms-v29-actions"><a class="btn btn-gold" data-bino-login-bot="" href="https://t.me/BinoSignalZarafshonBot" rel="noopener noreferrer" target="_blank">🤖 Botni ochish ↗</a><button class="btn btn-light" id="tg-open-cabinet" type="button">👤 Kabinetimga o‘tish</button></div><small>Botga faqat o‘z raqamingizni ulashing. Telefon raqamingiz hammaga ko‘rsatilmaydi.</small>
 <div id="phone-code-form" class="bs122-code-form">
 
   <label for="phone-code-input">
@@ -155,6 +160,8 @@
 <input accept="image/*" aria-label="Telefon kamerasidan rasm olish" capture="environment" class="visually-hidden-input" id="native-camera" type="file"/>
 <div class="camera-shell hidden" id="camera-shell"><video aria-label="Kamera ko‘rinishi" autoplay="" id="camera-video" muted="" playsinline=""></video><div class="camera-actions"><button class="btn btn-gold" id="capture-photo" type="button">📸 Suratga olish</button><button class="btn btn-light" id="close-camera" type="button">Bekor qilish</button></div></div>
 <div class="photo-preview hidden" id="photo-preview"><img alt="Tanlangan muammo fotosurati" id="preview-img"/><div><span id="photo-info"></span><button class="btn btn-light" id="remove-photo" type="button">✕ Rasmni olib tashlash</button></div></div>
+<label class="photo-opt"><input id="keep-photo" type="checkbox" autocomplete="off">
+<span data-uz="Rasmni shu oynada 30 daqiqagacha saqlash" data-ru="Сохранить фото в этой вкладке на 30 минут">Rasmni shu oynada 30 daqiqagacha saqlash</span></label>
 <p class="helper" id="photo-status" role="status"></p>
 <p class="helper" id="camera-help">Kamera uchun HTTPS yoki localhost va ruxsat talab qilinadi. Ishlamasa, telefon kamerasini yoki faylni tanlang.</p></div>
 <div class="privacy-note">🔒 Telefon raqamingiz faqat vakolatli xodimlarga ko‘rinadi. Yuklangan rasm ochiq murojaatlar ro‘yxatida ko‘rinishi mumkin, unda shaxsiy ma’lumot bo‘lmasin.</div>
@@ -193,6 +200,8 @@
 </div>
 <div class="hidden" id="citizen-account-profile">
 <div class="citizen-v32-title"><div class="citizen-v32-icon">👤</div><div><span class="kicker">TASDIQLANGAN FUQARO</span><h2 id="citizen-v32-greeting">Assalomu alaykum!</h2><p id="citizen-v32-verified-phone"></p></div><button class="btn btn-light" id="citizen-v32-logout" type="button">Chiqish</button></div>
+<button class="btn btn-light" id="citizen-revoke" type="button">Boshqa qurilmalardan chiqish</button>
+<span id="citizen-revoke-status" role="status"></span>
 <div class="citizen-v32-stats" id="citizen-v32-stats"><div><span>Jami</span><strong>—</strong></div><div><span>Jarayonda</span><strong>—</strong></div><div><span>Hal qilingan</span><strong>—</strong></div><div><span>Baholash kerak</span><strong>—</strong></div></div>
 <details class="citizen-v32-edit"><summary>✎ Profil ma’lumotlarini tahrirlash</summary><form id="citizen-v32-profile-form"><label>Ism va familiya<input autocomplete="name" id="citizen-v32-edit-name" maxlength="100" minlength="2" required=""/></label><button class="btn btn-gold" type="submit">Saqlash</button><span id="citizen-v32-profile-message" role="status"></span></form></details>
 </div>
@@ -211,26 +220,6 @@
 <p class="helper">Brauzer ma’lumotlari o‘chirilsa yoki boshqa qurilmadan kirsangiz, eski murojaatingizni maxfiy kalit orqali tekshirishingiz mumkin.</p>
 <form class="form-card track-card" id="track-form"><label>Murojaat raqami<input name="code" placeholder="BINO-XXXXXXXXXX" required=""/></label><label>Maxfiy kuzatuv kaliti<input name="key" placeholder="Murojaat yuborganda olingan kalit" required=""/></label><button class="btn btn-gold" type="submit">Holatni tekshirish →</button><div aria-live="polite" id="track-result"></div></form>
 </details>
-</section>
-<section class="page hidden" id="page-login"><div class="page-header"><span class="kicker">XODIMLAR UCHUN</span><h1>Xavfsiz kirish</h1><p>Administrator va ijrochilar uchun alohida vakolatlar mavjud.</p></div><form class="form-card login-card" id="login-form"><label>Login<input autocomplete="username" name="username" placeholder="Login" required=""/></label><label>Parol<input autocomplete="current-password" name="password" placeholder="Parol" required="" type="password"/></label><button class="btn btn-gold" type="submit">Tizimga kirish →</button><p aria-live="polite" class="message" id="login-message"></p></form></section>
-<section class="page hidden" id="page-panel"><div class="page-header"><span class="kicker" id="panel-kicker">BOSHQARUV</span><h1 id="panel-title">Boshqaruv paneli</h1><p id="panel-subtitle">Murojaatlar va ishlarning holati.</p></div>
-<div class="stats" id="staff-stats"><div class="stat"><span>Jami vazifalar</span><strong>—</strong></div><div class="stat"><span>Yangi</span><strong>—</strong></div><div class="stat"><span>Jarayonda</span><strong>—</strong></div><div class="stat"><span>Hal qilingan</span><strong>—</strong></div></div>
-<div class="worker-welcome hidden" id="worker-welcome">
-<div><span class="kicker">✦ BINO SIGNAL · ZARAFSHON</span><h2>Bugungi vazifalaringiz</h2><p>Biriktirilgan murojaatni tanlang, ishni boshlang va natijani administratorga yuboring.</p></div>
-<div aria-hidden="true" class="worker-welcome-icon">🛠️</div>
-</div>
-<div aria-label="Xodim ish bo‘limlari" class="worker-tabs hidden" id="worker-tabs" role="group">
-<button aria-pressed="true" class="worker-tab is-active" data-worker-tab="current" type="button">🛠️ Joriy vazifalar</button>
-<button aria-pressed="false" class="worker-tab" data-worker-tab="history" type="button">🕒 Mening ish tarixim <span id="worker-history-count">0</span></button>
-</div>
-<div class="staff-find-row">
-<label class="staff-search-label"><span>🔎</span><input aria-label="Vazifalarni qidirish" autocomplete="off" id="staff-search" placeholder="Vazifa, manzil yoki murojaat raqamini qidiring…" type="search"/></label>
-<label class="staff-select-label">Holat <select aria-label="Holat bo‘yicha filtrlash" id="staff-status-filter"><option value="all">Barcha holatlar</option><option value="active">Bajariladiganlar</option><option value="IN_PROGRESS">Jarayonda</option><option value="PENDING_REVIEW">Tekshiruvda</option><option value="closed">Yakunlanganlar</option></select></label>
-<label class="staff-select-label">Ustuvorlik <select aria-label="Ustuvorlik bo‘yicha filtrlash" id="staff-priority-filter"><option value="all">Barchasi</option><option value="HIGH">🔴 Yuqori</option><option value="MEDIUM">🟡 O‘rtacha</option><option value="LOW">🟢 Past</option></select></label>
-</div>
-<div class="panel-toolbar"><span aria-live="polite" class="subtle" id="staff-filter-count">Vazifalar yuklanmoqda…</span><button class="btn btn-gold" id="refresh-panel" type="button">↻ Yangilash</button><button class="btn btn-light admin-only hidden" id="add-building-btn" type="button">＋ Bino qo‘shish</button><button class="btn btn-light admin-only hidden" id="export-btn" type="button">↓ CSV hisobot</button></div>
-<div class="panel-grid"><div aria-live="polite" class="panel-list" id="staff-issues"></div><div class="panel-detail" id="staff-detail"><div class="placeholder">← Ko‘rish uchun chapdan murojaatni tanlang.</div></div></div>
-<div class="form-card popover hidden" id="add-building-modal"><h3>Yangi bino qo‘shish</h3><form id="building-form"><label>Bino nomi<input autocomplete="off" name="name" placeholder="Masalan: 12-bino" required=""/></label><label>Ko‘cha<input name="street" placeholder="Ko‘cha"/></label><label>Raqami<input name="number" placeholder="12"/></label><div class="row"><label>Latitude<input name="lat" step="any" type="number"/></label><label>Longitude<input name="lng" step="any" type="number"/></label></div><div class="row"><button class="btn btn-gold" type="submit">Saqlash</button><button class="btn btn-light" id="cancel-building" type="button">Bekor qilish</button></div><p aria-live="polite" class="message" id="building-status"></p></form></div>
 </section>
 </main>
 <footer class="footer"><span><b>✦ BINO SIGNAL</b> · Zarafshon</span><span>Oltin shahar — hammamizning mas’uliyatimiz</span><span>MVP · Pilot loyiha</span><span class="pg101-credit">Surat: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D1%80%D0%B0%D1%84%D1%88%D0%B0%D0%BD_25_%D0%BC%D0%B0%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9D%D0%B0%D0%B2%D0%BE%D0%B8).jpg" target="_blank" rel="noopener noreferrer">Upirimqulov · CC BY-SA 4.0</a></span></footer>

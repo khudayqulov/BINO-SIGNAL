@@ -122,6 +122,9 @@ def install(*, app, Base, Issue, Staff, BrigadeIssue, get_db, current_staff, web
                     if hist.has_changes():
                         changes[key] = {'before': hist.deleted[0] if hist.deleted else None,
                                         'after': hist.added[0] if hist.added else None}
+                for key in ('display_name', 'password_hash'):
+                    if state.attrs[key].history.has_changes():
+                        changes['password' if key == 'password_hash' else key] = 'CHANGED'
                 if changes:
                     _audit(db, actor_id, actor_name, 'STAFF_CHANGE', 'staff', obj.id, changes)
         for obj in list(db.new):
@@ -157,10 +160,13 @@ def install(*, app, Base, Issue, Staff, BrigadeIssue, get_db, current_staff, web
 
     @router.get('/api/staff/admin/internal/audit')
     def get_audit(limit: int = Query(50, ge=1, le=100), before_id: int | None = Query(None, ge=1),
+                  actor_id: int | None = Query(None, ge=1),
                   issue_id: int | None = Query(None, ge=1),
                   staff=Depends(current_staff), db: Session = Depends(get_db)):
         guard_admin(staff)
         q = select(AdminAuditEvent).order_by(AdminAuditEvent.id.desc()).limit(limit)
+        if actor_id:
+            q = q.where(AdminAuditEvent.actor_id == actor_id)
         if before_id:
             q = q.where(AdminAuditEvent.id < before_id)
         if issue_id:
@@ -168,7 +174,7 @@ def install(*, app, Base, Issue, Staff, BrigadeIssue, get_db, current_staff, web
         rows = db.scalars(q).all()
         return {'items': [{'id': x.id, 'actor_id': x.actor_id, 'actor': x.actor_name,
                            'action': x.action, 'target_type': x.target_type, 'target_id': x.target_id,
-                           'details': json.loads(x.details_json), 'at': x.created_at.isoformat()}
+                           'details': json.loads(x.details_json), 'at': (x.created_at if x.created_at.tzinfo else x.created_at.replace(tzinfo=timezone.utc)).isoformat()}
                           for x in rows]}
 
     @router.get('/api/staff/admin/internal/photos')

@@ -5,7 +5,7 @@ let cameraStream = null;
 let photoObjectUrl = null;
 let photoRevision = 0;
 let photoProcessing = false;
-const uploadPhotoLimit = 6 * 1024 * 1024;
+
 const photoStatus = document.getElementById('photo-status');
 const cameraVideo = document.getElementById('camera-video');
 
@@ -17,6 +17,7 @@ function stopCamera() {
 }
 function clearPhoto() {
     photoRevision++;
+    draftPhoto.remove();
     photoProcessing = false;
     photoStatus.textContent = '';
     capturedPhoto = null;
@@ -30,6 +31,7 @@ function clearPhoto() {
 function showReportPhoto(file) {
     clearPhoto();
     capturedPhoto = file;
+    draftPhoto.save();
     photoObjectUrl = URL.createObjectURL(file);
     document.getElementById('preview-img').src = photoObjectUrl;
     document.getElementById('photo-info').textContent = `${file.name} · ${(file.size/1024/1024).toFixed(2)} MB`;
@@ -37,41 +39,59 @@ function showReportPhoto(file) {
     stopCamera();
 }
 
-function resizeReportPhoto(source, width, height) {
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1800 / Math.max(width, height));
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
-    const ctx = canvas.getContext('2d', {alpha: false});
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-    return new Promise((resolve, reject) => {
-        canvas.toBlob(blob => {
-            if (blob?.type === 'image/jpeg' && blob.size <= uploadPhotoLimit) resolve(blob);
-            else reject(new Error('JPEG conversion failed'));
-        }, 'image/jpeg', 0.82);
-    });
-}
-
-async function compressReportPhoto(file) {
-    const image = new Image();
-    const source = URL.createObjectURL(file);
-    const canUploadOriginal = file.size <= uploadPhotoLimit && !/^image\/hei[cf]/i.test(file.type);
-    try {
-        image.src = source;
-        await image.decode();
-        const {naturalWidth: width, naturalHeight: height} = image;
-        const jpeg = await resizeReportPhoto(image, width, height);
-        if (canUploadOriginal && Math.max(width, height) <= 1800 && jpeg.size >= file.size) return file;
-        return new File([jpeg], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
-    } catch (error) {
-        if (canUploadOriginal && image.naturalWidth * image.naturalHeight <= 25_000_000) return file;
-        throw error;
-    } finally {
-        URL.revokeObjectURL(source);
+// Store only a re-encoded JPEG in the current tab, with explicit opt-in.
+const draftPhoto = (() => {
+    const key = 'bino:tab-photo';
+    const option = document.getElementById('keep-photo');
+    let expiry, revision = 0;
+    function remove() {
+        revision++;
+        clearTimeout(expiry);
+        try { sessionStorage.removeItem(key); } catch { /* Storage disabled. */ }
     }
-}
+    async function save() {
+        remove();
+        if (!option.checked || !capturedPhoto) return;
+        const current = revision;
+        try {
+            const image = document.getElementById('preview-img');
+            await image.decode();
+            if (current !== revision) return;
+            const blob = await resizeReportPhoto(image, image.naturalWidth, image.naturalHeight);
+            const reader = new FileReader();
+            const data = await new Promise((resolve,reject) => {
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+            if (current !== revision) return;
+            const ttl = 30 * 60 * 1000;
+            sessionStorage.setItem(key, JSON.stringify({data, end:Date.now()+ttl}));
+            expiry = setTimeout(remove, ttl);
+            photoStatus.textContent = ownerTr('Rasm qoralamada saqlandi.', 'Фото сохранено в черновике.');
+        } catch {
+            if (current === revision) photoStatus.textContent = ownerTr('Rasmni saqlab bo‘lmadi.', 'Не удалось сохранить фото.');
+        }
+    }
+    function restore() {
+        try {
+            const value = sessionStorage.getItem(key);
+            if (!value) return;
+            const {data, end} = JSON.parse(value);
+            const remaining = end-Date.now();
+            if (!(remaining > 0 && remaining <= 1800000) || !data.startsWith('data:image/jpeg;base64,')) return remove();
+            const bytes = Uint8Array.from(atob(data.split(',')[1]), ch => ch.charCodeAt(0));
+            option.checked = false;
+            showReportPhoto(new File([bytes],'draft.jpg',{type:'image/jpeg'}));
+            option.checked = true;
+            sessionStorage.setItem(key,value);
+            expiry = setTimeout(remove,remaining);
+            photoStatus.textContent = ownerTr('Qoralama rasmi tiklandi.', 'Фото восстановлено.');
+        } catch { remove(); }
+    }
+    option.addEventListener('change',save);
+    return {save,remove,restore};
+})();
 
 async function prepareReportPhoto(makePhoto) {
     const revision = ++photoRevision;
@@ -158,6 +178,39 @@ function ownerStatus(status){
     const ru={NEW:'Новое',REVIEWING:'На рассмотрении',FORWARDED:'Передано',IN_PROGRESS:'В работе',PENDING_REVIEW:'На проверке',RESOLVED:'Решено',REJECTED:'Отклонено'};
     return document.documentElement.lang==='ru'?(ru[status]||status):(statusUz[status]||status);
 }
+const recoveryKeys = new WeakMap();
+function ownerProgress(issue) {
+    if (issue.status === 'REJECTED') return '';
+    const steps = [
+        ['NEW',ownerTr('Qabul qilindi','Принято')],
+        ['FORWARDED',ownerTr('Biriktirildi','Назначено')],
+        ['IN_PROGRESS',ownerTr('Ish jarayoni','В работе')],
+        ['PENDING_REVIEW',ownerTr('Tekshiruv','Проверка')],
+        ['RESOLVED',ownerTr('Hal qilindi','Решено')]
+    ];
+    if (issue.status === 'REVIEWING') steps.splice(1,0,['REVIEWING',ownerTr('Ko‘rib chiqilmoqda','На рассмотрении')]);
+    const current = steps.findIndex(([status]) => status === issue.status);
+    const seen = new Set((issue.history || []).map(entry => entry.status));
+    return '<ol class="owner-progress">'+steps.map(([status,label],index) => {
+        const active = index === current;
+        const mark = active ? '●' : seen.has(status) && index < current ? '✓' : '○';
+        return `<li ${active?'aria-current="step"':''}>${mark} ${label}</li>`;
+    }).join('')+'</ol>';
+}
+
+document.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-recheck]');
+    if (!button || !confirm(ownerTr('Adminga qayta tekshirish so‘rovi yuborilsinmi?', 'Отправить запрос на повторную проверку?'))) return;
+    button.disabled = true;
+    try {
+        await req('/issues/'+Number(button.dataset.recheck)+'/recheck', {
+            method:'POST',body:JSON.stringify({tracking_secret:recoveryKeys.get(button) || null})
+        });
+        recoveryKeys.delete(button);
+        button.textContent = ownerTr('So‘rov yuborildi','Запрос отправлен');
+    } catch (error) { button.disabled=false; toast(error.message); }
+});
+
 function renderOwnerReport(i, recoveryKey=''){
     const responsible=i.responsible;
     let assignee='';
@@ -177,7 +230,7 @@ function renderOwnerReport(i, recoveryKey=''){
     const timeline=entries.map(e=>{
         const progress=e.kind==='PROGRESS';
         const time=e.created_at?new Date(e.created_at).toLocaleString(document.documentElement.lang==='ru'?'ru-RU':'uz-UZ'):'—';
-        const title=progress?ownerTr('📣 Ish jarayonidan yangilik','📣 Новости о ходе работ'):ownerStatus(e.status);
+        const title=e.actor==='recheck'?ownerTr('Qayta tekshirish','Повторная проверка'):progress?ownerTr('📣 Ish jarayonidan yangilik','📣 Новости о ходе работ'):ownerStatus(e.status);
         return `<li class="${progress?'owner-progress-item':''}"><div class="owner-timeline-head"><strong>${esc(title)}</strong><time>${esc(time)}</time></div>${e.message?`<p class="user-content">${esc(e.message)}</p>`:''}</li>`;
     }).join('');
     const news=entries.find(x=>x.kind==='PROGRESS');
@@ -187,7 +240,13 @@ function renderOwnerReport(i, recoveryKey=''){
         ? `<p class="issue-meta">📅 <strong>${ownerTr('Rejalashtirilgan ish sanasi','Плановая дата работ')}</strong> <time datetime="${esc(i.planned_on)}">${esc(plannedDate)}</time></p>`
         : '';
     const feedback=i.feedback;
-    const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}" data-recovery="${esc(recoveryKey)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
+    const requested = entries.some(event => event.actor === 'recheck');
+    const recheck = i.status !== 'RESOLVED' ? '' : requested
+        ? '<p>'+ownerTr('Qayta tekshirish so‘ralgan','Запрошена повторная проверка')+'</p>'
+        : `<button type="button" class="btn btn-light" data-recheck="${Number(i.id)}" >${ownerTr('Muammo qolgan · qayta tekshirishni so‘rash','Проблема осталась · запросить проверку')}</button>`;
+    const progress = ownerProgress(i);
+
+    const rateBlock=i.status==='RESOLVED' ? (feedback ? `<div class="owner-feedback-done"><strong>⭐ ${Number(feedback.stars)}/5</strong> · ${ownerTr('Sizning bahoingiz','Ваша оценка')}<p class="user-content">${esc(feedback.comment||'—')}</p></div>` : `<form class="owner-feedback-form" data-feedback-issue="${Number(i.id)}"><h4>⭐ ${ownerTr('Bajarilgan ishni baholang','Оцените выполненную работу')}</h4><div class="star-options" role="group" aria-label="1–5 yulduz">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" required><span>${n} ★</span></label>`).join('')}</div><label>${ownerTr('Izohingiz','Ваш комментарий')} <textarea name="comment" maxlength="700" rows="2" placeholder="${ownerTr('Ish sifati haqida fikringiz','Ваше мнение о качестве работ')}"></textarea></label><button class="btn btn-gold" type="submit">${ownerTr('Baholashni yuborish','Отправить оценку')}</button><p class="owner-feedback-message" aria-live="polite"></p></form>`) : '';
 
     // BINO_OWNER_PRIVATE_PHOTO_V3345
     // Recovered tracking reports use a different authorization flow.
@@ -210,13 +269,26 @@ function renderOwnerReport(i, recoveryKey=''){
            </figure>`
         : '';
 
-    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}</div>${ownerPhoto}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}`;
+    const afterPhoto = !recoveryKey && i.has_after_photo
+        ? `<figure class="worker-figure"><img loading="lazy" src="/api/my/issues/${Number(i.id)}/after-photo" alt="${ownerTr('Ishdan keyin','После работ')}"><figcaption>${ownerTr('Ishdan keyin','После работ')}</figcaption></figure>`
+        : '';
+    const photos = afterPhoto ? `<div class="proof-pair">${ownerPhoto}${afterPhoto}</div>` : ownerPhoto;
+    return `<div class="owner-report-top"><div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h3 class="user-content">${esc(i.title)}</h3><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(ownerStatus(i.status))}</span><span class="issue-meta">👥 ${Number(i.votes)||0}</span></div><p class="issue-meta">📍 <span class="user-content">${esc(i.address||ownerTr('Xaritadagi nuqta','Точка на карте'))}</span></p>${plan}${progress}</div>${photos}${assignee}${latest}<section class="owner-work-history"><h4>🕘 ${ownerTr('Murojaatning bajarilish jarayoni','Ход выполнения обращения')}</h4><ol class="timeline">${timeline||'<li>—</li>'}</ol></section>${rateBlock}${recheck}`;
 }
+let ownerEpoch = 0;
+window.addEventListener('bino:citizen-changed', () => {
+    ownerEpoch++;
+    const box = document.getElementById('my-issues');
+    box.replaceChildren();
+    delete box._v29Snapshot;
+});
 async function loadMyIssues(){
+    const epoch = ++ownerEpoch;
     const box=document.getElementById('my-issues');
     if(!box || S.page!=='track')return;
     try {
         const items=await req('/my/issues');
+        if (epoch !== ownerEpoch) return;
         // Skip rebuilding while nothing changed: preserves open forms and their focus.
         const snapshot=JSON.stringify(items)+'|'+document.documentElement.lang;
         if(box._v29Snapshot===snapshot)return;
@@ -232,7 +304,7 @@ async function loadMyIssues(){
             box.append(elem);
         }
         box.querySelectorAll('[data-owner-employee]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();page('employees');}));
-    } catch(e){box.innerHTML=`<div class="empty">${esc(e.message)} <button type="button" id="my-retry" class="btn btn-light">${ownerTr('Qayta urinish','Повторить')}</button></div>`;
+    } catch(e){if(epoch !== ownerEpoch)return; box.innerHTML=`<div class="empty">${esc(e.message)} <button type="button" id="my-retry" class="btn btn-light">${ownerTr('Qayta urinish','Повторить')}</button></div>`;
         document.getElementById('my-retry').addEventListener('click',loadMyIssues);}
 }
 
@@ -247,9 +319,9 @@ document.addEventListener('submit',async e=>{
     if(!(stars>=1 && stars<=5)){box.textContent=ownerTr('1–5 yulduz tanlang','Выберите 1–5 звёзд');return;}
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
-        const r=await req('/issues/'+Number(form.dataset.feedbackIssue)+'/feedback',{method:'POST',body:JSON.stringify({stars,comment,tracking_secret:form.dataset.recovery||null})});
+        const r=await req('/issues/'+Number(form.dataset.feedbackIssue)+'/feedback',{method:'POST',body:JSON.stringify({stars,comment,tracking_secret:recoveryKeys.get(form)||null})});
         box.textContent=ownerTr('✅ Bahongiz yuborildi!','✅ Оценка отправлена!');
-        if(form.dataset.recovery){form.replaceWith(Object.assign(document.createElement('p'),{textContent:'✅ '+stars+'/5 ★'}));}
+        if(recoveryKeys.has(form)){form.replaceWith(Object.assign(document.createElement('p'),{textContent:'✅ '+stars+'/5 ★'}));}
         else await loadMyIssues();
     }catch(err){box.textContent=err.message;} finally{button.disabled=false;}
 });

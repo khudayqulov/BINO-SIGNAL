@@ -91,7 +91,6 @@
       'admin-control-tab':['control','admin-control-workspace'],
       'admin-settings-tab':['settings','admin-settings-workspace'],
       'admin-employees-tab':['employees','admin-employees-workspace'],
-      'admin-archive-tab':['archive','admin-employees-workspace'],
       'admin-analytics-tab':['analytics','admin-analytics-workspace'],
       'dispatch-tab':['dispatch','dispatch-workspace'],
       'directory-approval-tab':['review','directory-review-workspace'],

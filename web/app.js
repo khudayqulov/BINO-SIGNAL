@@ -3,7 +3,7 @@
 const API = '/api';
 const $ = window.BinoShared.select;
 const $$ = window.BinoShared.selectAll;
-const S = { workerTab:'current', page:'home', categories:[], issues:[], staffIssues:[], staff:null, token:sessionStorage.getItem('bino_staff')||'', members:[], selectedIssue:null, map:null, mapIssue:null, marker:null, markers:[] };
+const S = { page:'home', categories:[], issues:[], map:null, mapIssue:null, marker:null, markers:[] };
 const initialCoords = [41.5716,64.2053];
 const citizenPages = new Set(['home', 'new', 'issues', 'track', 'employees']);
 const locationPicker = $('#report-map-picker');
@@ -27,7 +27,6 @@ function timeOf(iso){return iso?new Date(iso).toLocaleDateString('ru-RU',{day:'2
 
 async function req(path,opts={}){
     const headers={...(opts.headers||{})};
-    if(S.token && opts.staff) headers['X-Bino-Staff-Token']=S.token;
     if(!(opts.body instanceof FormData) && opts.body && !headers['Content-Type']) headers['Content-Type']='application/json';
     const r=await fetch(API+path,{...opts,headers,credentials:'same-origin'});
     const ct=r.headers.get('content-type')||'';
@@ -75,11 +74,13 @@ function syncCitizenPage(){
 }
 async function boot(){
     // Staff works on a completely separate URL with no citizen menus.
-    if(S.token){window.location.replace('/xodim');return;}
+    if(sessionStorage.getItem('bino_staff')){window.location.replace('/xodim');return;}
     reportDraft.restore();
+    draftPhoto.restore();
     if(!syncCitizenPage())return;
     try{
         const meta=await req('/meta'); S.categories=meta.categories;
+        S.publicSuggestions = meta.public_suggestions === true;
         // Use the configured login bot, not an outdated hardcoded username.
         if(/^[a-zA-Z0-9_]{5,32}$/.test(meta.login_bot_username||'')){
             document.querySelectorAll('[data-bino-login-bot]').forEach(a=>{
@@ -92,7 +93,6 @@ async function boot(){
         reportDraft.restoreCategory();
         if(S.page==='issues')renderIssues();
         else await loadIssues(false);
-        if(S.token){try{S.staff=await req('/staff/me',{staff:true});showStaff();}catch{sessionStorage.removeItem('bino_staff');S.token='';}}
     }catch(e){toast('Server ulanmagan: '+e.message);}
 }
 async function loadIssues(render=true){
@@ -119,7 +119,7 @@ function renderIssues(){
         box.append(card);
     });
 }
-async function support(id){try{const issue=await req(`/issues/${id}/support`,{method:'POST'});toast(`Tasdiq qabul qilindi! Jami: ${issue.votes} ta`);await loadIssues();}catch(e){toast(e.message);}}
+async function support(id){try{const issue=await req(`/issues/${id}/support`,{method:'POST'});toast(`Tasdiq qabul qilindi! Jami: ${issue.votes} ta`);await loadIssues();return true;}catch(e){toast(e.message);return false;}}
 /* Leaflet is loaded from a CDN. If the first CDN is unavailable, retry with a second.
    Both map tabs initialize only when visible; resizing is observed after display changes. */
 let leafletPromise=null;
@@ -597,6 +597,9 @@ async function trackIssue(e) {
             renderOwnerReport(i, key) +
             `</article>`;
 
+        for (const control of box.querySelectorAll('[data-recheck],.owner-feedback-form')) {
+            recoveryKeys.set(control, key);
+        }
         await loadTrackedPhoto(i, code, key, box, epoch);
 
     } catch (error) {
@@ -606,179 +609,19 @@ async function trackIssue(e) {
     }
 }
 
-function showStaff(){
-    if(!S.staff)return;
-    $('#role-pill').textContent=S.staff.role==='admin'?'🛡️ Administrator':'🛠️ Ijrochi';
-    $('#login-nav').classList.add('hidden');$('#logout-nav').classList.remove('hidden');
-    $$('.admin-only').forEach(x=>x.classList.toggle('hidden',S.staff.role!=='admin'));
-    $('#panel-kicker').textContent=S.staff.role==='admin'?'ADMINISTRATOR':'ISH BAJARUVCHI';
-    $('#panel-title').textContent=S.staff.role==='admin'?'Administrator paneli':'Mening vazifalarim';
-    $('#panel-subtitle').textContent=S.staff.role==='admin'?'Murojaatlarni ko‘rib chiqing, vazifa biriktiring, hisobotni tasdiqlang.':'Sizga biriktirilgan ishlarni bajaring va hisobot yuboring.';
-    $('#worker-welcome').classList.toggle('hidden',S.staff.role!=='worker');
-    $('#worker-tabs').classList.toggle('hidden',S.staff.role!=='worker');
-    if(!$('#panel-nav')){const bt=document.createElement('button');bt.id='panel-nav';bt.type='button';bt.className='navbtn';bt.dataset.page='panel';bt.textContent='⚙ Boshqaruv';$('.topnav').append(bt);}
-}
-async function login(e){e.preventDefault();const form=e.currentTarget,fd=new FormData(form);const box=$('#login-message');box.textContent='Tekshirilmoqda…';
-    try{const r=await req('/staff/login',{method:'POST',body:JSON.stringify({username:fd.get('username'),password:fd.get('password')})});
-        S.token=r.token;sessionStorage.setItem('bino_staff',S.token);S.staff=await req('/staff/me',{staff:true});box.textContent='';form.reset();window.location.assign('/xodim');
-    }catch(err){box.textContent=err.message;}
-}
-function logout(){if(workerProofUrl){URL.revokeObjectURL(workerProofUrl);workerProofUrl=null;} $('#worker-welcome').classList.add('hidden'); S.selectedIssue=null;S.staffIssues=[];S.workerTab='current'; S.staff=null;S.token='';sessionStorage.removeItem('bino_staff');$('#login-nav').classList.remove('hidden');$('#logout-nav').classList.add('hidden');$('#role-pill').textContent='👤 Fuqaro';$('#panel-nav')?.remove();page('home');}
-async function loadPanel(){
-    if(!S.staff)return;
-    try{const [items,stats]=await Promise.all([req('/staff/issues',{staff:true}),req('/staff/stats',{staff:true})]);
-        S.staffIssues=items;
-        updateWorkerTabUI();
-        const n=[stats.total,stats.new,stats.in_progress,stats.done];$$('#staff-stats .stat strong').forEach((node,i)=>node.textContent=n[i]);
-        if(S.staff.role==='admin')S.members=await req('/staff/members',{staff:true});
-        renderStaffList();
-        if(S.selectedIssue && filteredStaffIssues().some(x=>x.id===S.selectedIssue))selectStaffIssue(S.selectedIssue);
-        else if(filteredStaffIssues().length){
-            selectStaffIssue(filteredStaffIssues()[0].id);
-        } else $('#staff-detail').innerHTML='<div class="placeholder">Hozircha vazifa mavjud emas.</div>';
-    }catch(e){toast(e.message); if(e.message.includes('Sessiya'))logout();}
-}
-// v9 Worker work-history view. Only tasks assigned to the signed-in worker
-// are returned by /api/staff/issues, so these counts are not public.
-function updateWorkerTabUI(){
-    if(S.staff?.role!=='worker')return;
-    const closed=S.staffIssues.filter(i=>['RESOLVED','REJECTED'].includes(i.status));
-    $('#worker-history-count').textContent=String(closed.length);
-    $$('#worker-tabs .worker-tab').forEach(b=>{
-        const active=b.dataset.workerTab===S.workerTab;
-        b.classList.toggle('is-active',active);
-        b.setAttribute('aria-pressed',String(active));
-    });
-}
-function changeWorkerTab(tab){
-    if(S.staff?.role!=='worker'||!['current','history'].includes(tab))return;
-    S.workerTab=tab;
-    // Keep the explicit search text while resetting incompatible status filter.
-    $('#staff-status-filter').value='all';
-    updateWorkerTabUI();
-    updateStaffFilters();
-}
-// v8 Employee workspace. Permission checks always happen again on the server.
-let workerProofUrl=null;
-function workerSort(a,b){
-    const p={HIGH:0,MEDIUM:1,LOW:2};
-    const group=x=>['RESOLVED','REJECTED'].includes(x.status)?3:x.status==='PENDING_REVIEW'?2:x.status==='IN_PROGRESS'?0:1;
-    return group(a)-group(b) || (p[a.priority]??3)-(p[b.priority]??3) || new Date(a.created_at)-new Date(b.created_at);
-}
-function filteredStaffIssues(){
-    const q=($('#staff-search')?.value||'').trim().toLocaleLowerCase();
-    const st=$('#staff-status-filter')?.value||'all', pr=$('#staff-priority-filter')?.value||'all';
-    return [...S.staffIssues].filter(i=>{
-        if(S.staff?.role==='worker'){
-            const closed=['RESOLVED','REJECTED'].includes(i.status);
-            if(S.workerTab==='history'?!closed:closed)return false;
-        }
-        const match=!q||[i.code,i.title,i.address,catName(i.category)].some(v=>String(v||'').toLocaleLowerCase().includes(q));
-        const state=st==='all'||(st==='active'&&['NEW','REVIEWING','FORWARDED'].includes(i.status))||
-            (st==='closed'&&['RESOLVED','REJECTED'].includes(i.status))||i.status===st;
-        return match&&state&&(pr==='all'||i.priority===pr);
-    }).sort(S.staff?.role==='worker'?workerSort:(a,b)=>new Date(b.created_at)-new Date(a.created_at));
-}
-function updateStaffFilters(){
-    renderStaffList();
-    const visible=filteredStaffIssues();
-    if(!visible.some(i=>i.id===S.selectedIssue)){
-        if(visible.length)selectStaffIssue(visible[0].id);
-        else {S.selectedIssue=null;$('#staff-detail').innerHTML='<div class="placeholder">Filtr bo‘yicha vazifa topilmadi.</div>';}
-    }
-}
-function renderStaffList(){
-    const box=$('#staff-issues');box.innerHTML='';
-    const filtered=filteredStaffIssues();
-    const totalInTab=S.staff?.role==='worker'?S.staffIssues.filter(i=>S.workerTab==='history'?['RESOLVED','REJECTED'].includes(i.status):!['RESOLVED','REJECTED'].includes(i.status)).length:S.staffIssues.length;
-    $('#staff-filter-count').textContent=`${filtered.length} ta / ${totalInTab} ta vazifa`;
-    if(!filtered.length){box.innerHTML='<div class="empty">🔎 '+(S.workerTab==='history'?'Yakunlangan ishlar topilmadi.':'Mos vazifa topilmadi. Filtrlarni o‘zgartiring.')+'</div>';return;}
-    filtered.forEach(i=>{
-        const bt=el('div',`<button type="button" data-issue-id="${i.id}" data-status="${esc(i.status)}" class="task worker-task ${S.selectedIssue===i.id?'selected':''}" aria-pressed="${S.selectedIssue===i.id}"><div class="row between"><small title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</small>${priorityBadge(i.priority)}</div><strong>${esc(i.title)}</strong><small class="staff-address">📍 ${esc(i.address||'Xaritadagi nuqta')}</small><div class="row between"><span class="badge" data-status="${esc(i.status)}">${esc(statusUz[i.status]||i.status)}</span><small>👥 ${i.votes} · ${esc(timeOf(i.created_at))}</small></div></button>`).firstElementChild;
-        bt.addEventListener('click',()=>{selectStaffIssue(i.id);if(window.matchMedia('(max-width:870px)').matches){$('#staff-detail').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}});box.append(bt);
-    });
-}
-function selectStaffIssue(id){
-    const i=S.staffIssues.find(x=>x.id===id);if(!i){S.selectedIssue=null;return;}
-    if(workerProofUrl){URL.revokeObjectURL(workerProofUrl);workerProofUrl=null;}
-    S.selectedIssue=id;
-    $$('#staff-issues .task').forEach(n=>{
-        const isSelected=Number(n.dataset.issueId)===id;
-        n.classList.toggle('selected',isSelected);n.setAttribute('aria-pressed',String(isSelected));
-    });
-    const isAdmin=S.staff.role==='admin';const canEdit=!['RESOLVED','REJECTED'].includes(i.status);
-    const staffList=isAdmin?`<label>Ijrochi biriktirish<select name="assigned_to"><option value="">O‘zgartirilmasin</option>${S.members.filter(x=>x.role==='worker').map(x=>`<option value="${x.id}" ${i.assigned_to===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:'';
-    const safeCoords=i.lat!==null&&i.lat!==undefined&&i.lng!==null&&i.lng!==undefined&&Number.isFinite(Number(i.lat))&&Number.isFinite(Number(i.lng));
-    const mapHref=safeCoords?`https://www.openstreetmap.org/?mlat=${encodeURIComponent(i.lat)}&mlon=${encodeURIComponent(i.lng)}#map=17/${encodeURIComponent(i.lat)}/${encodeURIComponent(i.lng)}`:null;
-    const phone=String(i.phone||'');const dial=/^\+?[0-9 ()\-]{9,30}$/.test(phone)?phone.replace(/[^+0-9]/g,''):null;
-    const history=(i.history||[]).slice().reverse().map(h=>`<li><strong>${esc(statusUz[h.status]||h.status)}</strong><small>${esc(timeOf(h.created_at))}</small>${h.message?`<p class="user-content">${esc(h.message)}</p>`:''}</li>`).join('');
-    const proofs=(i.proofs||[]).map(p=>`<div class="proof-entry"><button type="button" class="btn btn-light proof-open" data-proof-id="${Number(p.id)}">📷 ${esc(timeOf(p.created_at))} — Suratni ko‘rish</button></div>`).join('');
-    const actions=isAdmin?`<form id="update-form">${staffList}<label>Holat<select name="status"><option value="">O‘zgartirilmasin</option>${['NEW','REVIEWING','FORWARDED','IN_PROGRESS','PENDING_REVIEW','RESOLVED','REJECTED'].map(x=>`<option value="${x}">${esc(statusUz[x])}</option>`).join('')}</select></label><label>Izoh / bajarilgan ish hisoboti<textarea name="note" rows="3" maxlength="1000" placeholder="Nima ish bajarildi?"></textarea></label><button type="submit" class="btn btn-gold btn-wide">Saqlash →</button><p id="update-status" class="message" role="status"></p></form>`:
-        (['NEW','REVIEWING','FORWARDED'].includes(i.status)?`<div class="work-action"><h3>Vazifani boshlash</h3><p>Barcha ma’lumotlarni ko‘rib chiqing va ishni boshlang.</p><button type="button" class="btn btn-gold btn-wide" id="worker-start">▶ Ishni boshlash</button><p id="worker-action-status" class="message" role="status"></p></div>`:
-        i.status==='IN_PROGRESS'?`<form id="worker-finish-form" class="work-action" enctype="multipart/form-data"><h3>📋 Bajarilgan ish hisoboti</h3><label>Nima ish bajarildi? <span class="required">*</span><textarea name="note" minlength="10" maxlength="1000" required rows="4" placeholder="Masalan: nosoz kabel almashtirildi va ta’minot tiklandi…"></textarea></label><label>📸 Bajarilgan ish fotosurati <small>(ixtiyoriy, 6 MB gacha)</small><input name="photo" type="file" accept="image/*" capture="environment" id="worker-photo"></label><p class="helper">Telefoningizda «Suratga olish» imkoniyati paydo bo‘ladi. Foto administrator tekshiruvi uchun maxfiy saqlanadi.</p><div id="worker-photo-preview" class="worker-photo-preview hidden"></div><button type="submit" class="btn btn-gold btn-wide" id="worker-submit-report">✓ Tekshiruvga yuborish</button><p id="worker-action-status" class="message" role="status"></p></form>`:
-        `<div class="detail-note">${i.status==='PENDING_REVIEW'?'⏳ Hisobotingiz administrator tekshiruvida.':'✅ Bu vazifa yakunlangan yoki yopilgan.'}</div>`);
-    $('#staff-detail').innerHTML=`<div class="row between"><span class="issue-meta issue-location-v71" title="${esc(i.code)}">${esc(window.BinoIssueLocation.label(i))}</span>${priorityBadge(i.priority)}</div><h2 class="detail-title">${esc(i.title)}</h2><div class="worker-meta-row"><span class="badge" data-status="${esc(i.status)}">${esc(statusUz[i.status]||i.status)}</span><span>👥 ${i.votes} ta tasdiq</span><span>🕒 ${esc(timeOf(i.created_at))}</span></div><div class="worker-address"><b>📍 ${esc(i.address||'Koordinatalar orqali')}</b>${mapHref?`<a class="btn btn-light" href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">🧭 Xaritada ko‘rish ↗</a>`:''}</div><div class="worker-detail-body"><div><h3>Muammo tavsifi</h3><p class="user-content">${esc(i.description)}</p></div><div class="worker-side-data"><div><small>Muammo turi</small><strong>${esc(catName(i.category))}</strong></div><div><small>Fuqaro bilan bog‘lanish</small><strong>${dial?`<a href="tel:${esc(dial)}">☎ ${esc(phone)}</a>`:esc(phone||'—')}</strong></div></div></div>${i.photo_url?`<figure class="worker-figure"><img data-bino-private-photo="${Number(i.id)}" alt="Murojaat rasmi" loading="lazy"><figcaption>Fuqaro biriktirgan foto</figcaption></figure>`:''}${i.resolution_note?`<div class="detail-note user-content"><b>So‘nggi hisobot:</b><br>${esc(i.resolution_note)}</div>`:''}<div class="worker-section">${actions}</div>${proofs?`<div class="worker-section"><h3>📷 Ish bo‘yicha fotosuratlar</h3>${proofs}<div id="proof-view" aria-live="polite"></div></div>`:''}<div class="worker-section"><h3>🕒 Jarayon tarixi</h3><ol class="timeline">${history||'<li>Hozircha tarix yo‘q.</li>'}</ol></div>`;
-    if($('#update-form'))$('#update-form').addEventListener('submit',e=>updateStaffIssue(e,i.id));
-    if($('#worker-start'))$('#worker-start').addEventListener('click',()=>workerStart(i.id));
-    if($('#worker-finish-form')){
-        $('#worker-finish-form').addEventListener('submit',e=>workerFinish(e,i.id));
-        $('#worker-photo').addEventListener('change',e=>{
-            const file=e.target.files?.[0];const box=$('#worker-photo-preview');
-            if(!file){box.classList.add('hidden');return;}
-            box.classList.remove('hidden');box.textContent=`📎 ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
-        });
-    }
-    $$('.proof-open').forEach(b=>b.addEventListener('click',()=>openProof(Number(b.dataset.proofId),i.id)));
-    // Select card even if sorted or filtered (index would be incorrect).
-    $$('#staff-issues .task').forEach(n=>{const selected=n.dataset.issueId===String(id);n.classList.toggle('selected',selected);n.setAttribute('aria-pressed',String(selected));});
-}
-async function workerStart(id){
-    const btn=$('#worker-start'),box=$('#worker-action-status');btn.disabled=true;box.textContent='Saqlanmoqda…';
-    try{await req('/staff/issues/'+id,{method:'PATCH',staff:true,body:JSON.stringify({status:'IN_PROGRESS'})});toast('Ish boshlandi');await loadPanel();}
-    catch(err){btn.disabled=false;box.textContent=err.message;}
-}
-async function workerFinish(e,id){
-    e.preventDefault();const form=e.currentTarget,box=$('#worker-action-status'),btn=$('#worker-submit-report');
-    const fd=new FormData(form);const note=String(fd.get('note')||'').trim();
-    const photo=fd.get('photo');
-    if(note.length<10){box.textContent='Bajarilgan ish haqida kamida 10 belgi yozing.';return;}
-    if(photo instanceof File&&photo.size>6*1024*1024){box.textContent='Rasm hajmi 6 MB dan oshmasin.';return;}
-    if(photo instanceof File && photo.size===0)fd.delete('photo');
-    btn.disabled=true;box.textContent='Hisobot yuborilmoqda…';
-    try{await req('/staff/issues/'+id+'/finish',{method:'POST',staff:true,body:fd});toast('Hisobot administrator tekshiruviga yuborildi');await loadPanel();}
-    catch(err){btn.disabled=false;box.textContent=err.message;}
-}
-async function openProof(proofId,issueId){
-    const box=$('#proof-view');if(!box)return;
-    box.textContent='Rasm yuklanmoqda…';
-    try{
-        const r=await fetch(API+'/staff/proofs/'+proofId,{headers:{'X-Bino-Staff-Token':S.token}});
-        if(!r.ok)throw Error('Rasmni ochib bo‘lmadi ('+r.status+')');
-        const blob=await r.blob();if(blob.type!=='image/jpeg')throw Error('Fayl rasm emas');
-        if(S.selectedIssue!==issueId)return;
-        if(workerProofUrl)URL.revokeObjectURL(workerProofUrl);
-        workerProofUrl=URL.createObjectURL(blob);
-        box.innerHTML=`<img class="worker-proof-img" alt="Xodimning bajarilgan ish fotosurati">`;
-        box.querySelector('img').src=workerProofUrl;
-    }catch(e){box.textContent=e.message;}
-}
-async function updateStaffIssue(e,id){e.preventDefault();const fd=new FormData(e.currentTarget),status=fd.get('status'),assigned=fd.get('assigned_to'),note=fd.get('note');
-    if(!status&&!assigned&&!note){toast('O‘zgarish tanlanmagan');return;}
-    const data={note};if(status)data.status=status;if(assigned)data.assigned_to=Number(assigned);
-    try{await req('/staff/issues/'+id,{method:'PATCH',staff:true,body:JSON.stringify(data)});toast('O‘zgarish saqlandi');await loadPanel();}catch(err){$('#update-status').textContent=err.message;}
-}
-async function addBuilding(e){e.preventDefault();const form=e.currentTarget,data=Object.fromEntries(new FormData(form));for(const k of ['lat','lng']){if(data[k]==='')data[k]=null;else data[k]=Number(data[k]);}
-    try{const r=await req('/staff/buildings',{method:'POST',staff:true,body:JSON.stringify(data)});$('#building-status').textContent=`✅ ${r.name} qo‘shildi`;form.reset();toast('Bino bazaga qo‘shildi');}catch(err){$('#building-status').textContent=err.message;}
-}
-async function exportCsv(){try{
-    const response=await fetch(API+'/staff/export.csv',{headers:{'X-Bino-Staff-Token':S.token}});
-    if(!response.ok)throw Error('Hisobot olinmadi');const blob=await response.blob();const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download='bino_reports.csv';a.click();URL.revokeObjectURL(url);
-}catch(err){toast(err.message);}}
-
 $$('[data-page]').filter(button=>!button.closest('.topnav')).forEach(button=>button.addEventListener('click',()=>page(button.dataset.page)));
 $('.topnav').addEventListener('click',e=>{const btn=e.target.closest('[data-page]');if(btn)page(btn.dataset.page);});
 window.addEventListener('hashchange',syncCitizenPage);
 window.addEventListener('popstate',syncCitizenPage);
+// Reuse the same controls and listeners outside the desktop sidebar on phones.
+const citizenNav = $('.topnav');
+const accountTools = $('.top .account');
+function placeNavigation() {
+    if (compactCitizenLayout.matches) document.body.append(citizenNav);
+    else accountTools.before(citizenNav);
+}
+placeNavigation();
+compactCitizenLayout.addEventListener('change', placeNavigation);
 function syncLocationPicker(){
     locationPicker.open=!compactCitizenLayout.matches;
 }
@@ -786,7 +629,6 @@ syncLocationPicker();
 compactCitizenLayout.addEventListener('change',syncLocationPicker);
 locationPicker.addEventListener('toggle',initLocationMap);
 $('#login-nav').addEventListener('click',()=>window.location.assign('/xodim'));
-$('#logout-nav').addEventListener('click',logout);
 $('#geo-button').addEventListener('click',()=>{
     const btn=$('#geo-button'),msg=$('#gps-accuracy');
     if(!window.isSecureContext){msg.textContent=ruAddress()?'🔒 Для GPS нужен HTTPS или localhost.':'🔒 GPS uchun HTTPS yoki localhost kerak.';return;}
@@ -845,6 +687,11 @@ $('#map-clear').addEventListener('click',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGpsTracking();});
 window.addEventListener('pagehide',stopGpsTracking);
+$('.report-jumps').addEventListener('click', event => {
+    const field = document.getElementById(event.target.closest('button')?.dataset.focus);
+    field?.focus({preventScroll:true});
+    field?.scrollIntoView({block:'center'});
+});
 $('#report-form').addEventListener('submit',createReport);
 $('#track-form').addEventListener('submit',trackIssue);
 $('#filter-category').addEventListener('change',()=>loadIssues());
@@ -854,12 +701,4 @@ $('#issues-map-toggle').addEventListener('click',()=>{$('#issues-map').classList
 $('#issues-list-toggle').addEventListener('click',()=>{$('#issues-list').classList.toggle('hidden');$('#issues-list-toggle').setAttribute('aria-pressed',String(!$('#issues-list').classList.contains('hidden')));});
 $('#reload-issues').addEventListener('click',()=>loadIssues());
 $$('.map-retry').forEach(b=>b.addEventListener('click',()=>retryMap(b.dataset.target)));
-$('#login-form').addEventListener('submit',login);
-$('#refresh-panel').addEventListener('click',loadPanel);
-$$('#worker-tabs [data-worker-tab]').forEach(b=>b.addEventListener('click',()=>changeWorkerTab(b.dataset.workerTab)));
-['staff-search','staff-status-filter','staff-priority-filter'].forEach(id=>{const node=$('#'+id);node.addEventListener(id==='staff-search'?'input':'change',updateStaffFilters);});
-$('#add-building-btn').addEventListener('click',()=>$('#add-building-modal').classList.remove('hidden'));
-$('#cancel-building').addEventListener('click',()=>$('#add-building-modal').classList.add('hidden'));
-$('#building-form').addEventListener('submit',addBuilding);
-$('#export-btn').addEventListener('click',exportCsv);
 document.addEventListener('DOMContentLoaded',boot,{once:true});
