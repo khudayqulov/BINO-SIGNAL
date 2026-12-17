@@ -1,9 +1,5 @@
-if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-    window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations()
-    .then(registrations => Promise.all(
-        registrations
-            .filter(reg => reg.scope.startsWith(location.origin + '/'))
-            .map(reg => reg.unregister())
-    ))
-    .catch(()=>{}),{once:true});
+/* Public offline resources only. Notification permission requires an explicit user action. */
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', {scope:'/', updateViaCache:'none'})
+        .catch(() => console.warn('Offline support is unavailable in this browser.'));
 }

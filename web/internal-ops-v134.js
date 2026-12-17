@@ -12,7 +12,13 @@
   function card(root, name, value) { const el=document.createElement('div'); el.className='card'; const h=document.createElement('strong');h.textContent=name;const p=document.createElement('p');p.className='status';p.textContent=String(value);el.append(h,p);root.append(el); }
   async function health() {
     const d=await api('/api/staff/admin/internal/health'); const root=$('#health');root.replaceChildren();
-    card(root,'Backend',d.backend); card(root,'PostgreSQL',d.database);card(root,'Backup',d.backup.status + (d.backup.age_hours==null?'':' · '+d.backup.age_hours+' soat'));
+    card(root,'Backend',d.backend); card(root,'PostgreSQL',d.database);
+    const labels = {ok:'Yangi',stale:'36 soatdan eski',unknown:'Tekshirib bo‘lmadi'};
+    for(const [key,title] of [['postgres','Baza zaxirasi'],['media','Media zaxirasi']]){
+      const archive = d.backup.archives?.[key] || {status:'unknown'};
+      card(root,title,labels[archive.status]+(archive.age_hours == null ? '' : ' · '+archive.age_hours+' soat'));
+      root.lastElementChild.querySelector('.status').classList.add(archive.status==='ok'?'ok':'warn');
+    }
     card(root,'Disk',d.disk_used_pct==null?'Noma’lum':d.disk_used_pct+'%');card(root,'Error tracking',d.error_tracking);card(root,'CloudWatch','AWS Console');
     for(const [n,s] of Object.entries(d.services)) card(root,n,s);
   }

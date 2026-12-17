@@ -2264,17 +2264,15 @@ translator.observe(document.body,{subtree:true,childList:true,characterData:true
         }catch {status.textContent=T('Telefon tekshiruvi holatini olishda xato.','Не удалось проверить статус подтверждения телефона.');}
     }
     if(!document.getElementById('sms-send'))updatePhoneNotice();
-    const supported='serviceWorker' in navigator;
-    if(supported && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-        window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations()
-    .then(registrations => Promise.all(
-        registrations
-            .filter(reg => reg.scope.startsWith(location.origin + '/'))
-            .map(reg => reg.unregister())
-    ))
-    .catch(()=>{}),{once:true});
-    }
 })();
+
+;
+/* === pwa-register-v28.js === */
+/* Public offline resources only. Notification permission requires an explicit user action. */
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', {scope:'/', updateViaCache:'none'})
+        .catch(() => console.warn('Offline support is unavailable in this browser.'));
+}
 
 ;
 /* === bsa-motion.js === */

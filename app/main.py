@@ -1023,7 +1023,8 @@ def health():
     return {'ok': True, 'name': 'BINO SIGNAL', 'mode': 'mvp', 'build': RELEASE_BUILD}
 
 @app.get('/healthz', include_in_schema=False)
-def healthz(db: Session = Depends(get_db)):
+def healthz(response: Response, db: Session = Depends(get_db)):
+    response.headers['Cache-Control'] = 'no-store'
     # No user/admin or Telegram secrets in health responses.
     db.execute(select(1)).scalar_one()
     return {'ok': True}

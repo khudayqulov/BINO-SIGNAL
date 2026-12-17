@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Run as the repository owner after fetching and verifying the reviewed commit.
+# Run as the repository owner after fetching and verifying the reviewed main commit.
 set -Eeuo pipefail
 target=${1:?Supply the full reviewed commit}
-old=$(git rev-parse HEAD)
 domain=bino-signal.duckdns.org
 web=bino-signal.service
 bot=bino-signal-bot.service
@@ -13,9 +12,10 @@ stop() { echo "XATO — $*" >&2; exit 1; }
 [[ $(git rev-parse FETCH_HEAD) == "$target" ]] || stop "PR versiyasi o‘zgargan"
 exec 9>"$(git rev-parse --git-path bino-deploy.lock)"
 flock -n 9 || stop "Boshqa deploy davom etmoqda"
+old=$(git rev-parse HEAD)
 if ! git diff --quiet || ! git diff --cached --quiet; then stop "Mahalliy o‘zgarishlar bor"; fi
-[[ "$old" == 8bcff8595052f4c64f94e615391f508c0738ac16 || "$old" == "$target" ]] ||
-    stop "Server kutilgan PR #35 versiyasida emas"
+[[ "$old" == 1439a1facc15b85f22b6c755cb53775fcbb687c6 || "$old" == "$target" ]] ||
+    stop "Server kutilgan PR #36 versiyasida emas"
 git merge-base --is-ancestor "$old" "$target" || stop "Git tarixi mos kelmadi"
 if ! systemctl is-active --quiet "$web" || ! systemctl is-active --quiet "$bot"; then
     stop "Sayt yoki bot avvaldan faol emas"
@@ -40,14 +40,18 @@ ready() {
     return 1
 }
 verify_site() {
-    local base=$1 home staff asset
-    home=$(curl -fsS --max-time 10 -H "Host: $domain" "$base/") || return 1
-    staff=$(curl -fsS --max-time 10 -H "Host: $domain" "$base/xodim") || return 1
-    [[ "$home" == *citizen-bundle.f2c7e4343d.js* && "$staff" == *staff-bundle.a5201425b7.js* &&
-       "$staff" == *security-chat* ]] || return 1
-    for asset in citizen-bundle.f2c7e4343d.js staff-bundle.a5201425b7.js; do
-        curl -fsS --max-time 15 -H "Host: $domain" "$base/static/dist/$asset" |
-            cmp -s - "web/dist/$asset" || return 1
+    local base=$1 path asset
+    local files=(web/dist/{citizen,staff}-bundle.*.{css,js})
+    [[ ${#files[@]} == 4 ]] || return 1
+    for asset in web/index.html web/staff.html web/sw.js web/offline.html "${files[@]}"; do
+        case "$asset" in
+            web/index.html) path=/ ;;
+            web/staff.html) path=/xodim ;;
+            web/sw.js) path=/sw.js ;;
+            *) path=/static/${asset#web/} ;;
+        esac
+        curl -fsS --max-time 15 -H "Host: $domain" -H 'Cache-Control: no-cache' "$base$path" |
+            cmp -s - "$asset" || return 1
     done
 }
 rollback() {
