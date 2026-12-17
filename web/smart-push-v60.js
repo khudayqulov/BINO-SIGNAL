@@ -11,7 +11,10 @@ button.addEventListener('click',async()=>{
  if(!window.isSecureContext)throw Error(tr('Push uchun HTTPS yoki localhost kerak','Для Push требуется HTTPS или localhost'));
  const cfg=await call('config');if(!cfg.available)throw Error(tr('Push server hali sozlanmagan: VAPID kalitlarini kiriting','Сервер Push пока не настроен: укажите VAPID-ключи'));
  const permission=await Notification.requestPermission();if(permission!=='granted')throw Error(tr('Bildirishnoma ruxsati berilmadi','Разрешение на уведомления не выдано'));
- const sw=await navigator.serviceWorker.ready;
+ const sw=await Promise.race([
+   navigator.serviceWorker.ready,
+   new Promise((_,reject)=>setTimeout(()=>reject(Error(tr('Brauzer xizmati tayyor emas. Sahifani yangilang.','Служба браузера не готова. Обновите страницу.'))),10000))
+ ]);
  let sub=await sw.pushManager.getSubscription();
  if(!sub)sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:fromBase64Url(cfg.public_key)});
  const json=sub.toJSON();await call('subscribe',{endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth});

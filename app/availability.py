@@ -36,9 +36,11 @@ class Availability:
 
 async def check(client: httpx.AsyncClient, url: str) -> bool:
     try:
-        response = await client.get(url, headers={'Cache-Control': 'no-cache'})
+        response = await asyncio.wait_for(
+            client.get(url, headers={'Cache-Control': 'no-cache'}), timeout=10
+        )
         return response.status_code == 200 and response.json().get('ok') is True
-    except (httpx.HTTPError, ValueError, AttributeError):
+    except (httpx.HTTPError, ValueError, AttributeError, asyncio.TimeoutError):
         return False
 
 
@@ -61,7 +63,7 @@ async def monitor(recipients: Callable[[], set[int]]) -> None:
         while True:
             healthy = await check(client, base + '/healthz')
             try:
-                admins = await asyncio.to_thread(recipients)
+                admins = await asyncio.wait_for(asyncio.to_thread(recipients), timeout=8)
             except Exception:
                 # Retain the last verified recipients for generic outage notices during a DB outage.
                 print('BINO SIGNAL monitor: admin lookup failed', flush=True)

@@ -20,6 +20,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, event, inspect, or_, select, func, text as sql_text
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from .backup_health import backup_status
+
 log = logging.getLogger('bino.ops')
 
 
@@ -244,18 +246,6 @@ def install(*, app, Base, Issue, Staff, BrigadeIssue, get_db, current_staff, web
         except (OSError, subprocess.TimeoutExpired):
             return 'unknown'
 
-    def _backup_status():
-        path = Path(os.getenv('BINO_BACKUP_DIR', '/var/backups/bino-signal'))
-        try:
-            files = [p for p in path.glob('bino_signal_*.dump') if p.is_file()]
-            if not files:
-                return {'status': 'unknown', 'reason': 'No accessible backup file'}
-            newest = max(files, key=lambda p: p.stat().st_mtime)
-            age = max(0, (datetime.now(timezone.utc).timestamp() - newest.stat().st_mtime) / 3600)
-            return {'status': 'ok' if age <= 36 else 'stale', 'age_hours': round(age, 1)}
-        except (PermissionError, OSError):
-            return {'status': 'unknown', 'reason': 'Backup directory not readable'}
-
     @router.get('/api/staff/admin/internal/health')
     def health(staff=Depends(current_staff), db: Session = Depends(get_db)):
         guard_admin(staff)
@@ -275,7 +265,7 @@ def install(*, app, Base, Issue, Staff, BrigadeIssue, get_db, current_staff, web
                 'services': {n: _unit(n) for n in ('bino-signal.service', 'bino-signal-bot.service',
                                                    'nginx.service', 'postgresql.service',
                                                    'bino-signal-monitor.timer', 'bino-signal-backup.timer')},
-                'backup': _backup_status(),
+                'backup': backup_status(),
                 'error_tracking': 'sentry+journald' if sentry_active else 'journald',
                 'cloudwatch': 'external'}
 

@@ -1030,3 +1030,9 @@ def test_citizen_revoke_others_keeps_current_and_other_people(client):
     client.cookies.clear()
     with m.SessionLocal() as db:
         assert [bool(db.get(m.SmsCitizenSession, key)) for key in hashes] == [True, False, True]
+
+
+def test_health_not_cached(client):
+    result = client.get('/healthz')
+    assert result.json() == {'ok': True}
+    assert result.headers['cache-control'] == 'no-store'

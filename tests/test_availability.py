@@ -42,3 +42,14 @@ def test_nginx_read_only_summary():
     assert flags['request_rate'] and flags['body_size'] and not flags['connection_limit']
     assert not traffic_flags(text + ' limit_req_dry_run on;')['request_rate']
     assert not traffic_flags('# limit_req zone=login;')['request_rate']
+
+
+def test_health_timeout_counts_as_failure():
+    async def timeout(request):
+        raise asyncio.TimeoutError()
+
+    async def scenario():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(timeout)) as client:
+            assert not await check(client, 'https://example.test/healthz')
+
+    asyncio.run(scenario())
